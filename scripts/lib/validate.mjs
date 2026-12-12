@@ -152,6 +152,29 @@ export function validateLesson(courseId, lesson) {
   return { label, errors, warnings, status: meta.status };
 }
 
+export function validateGlossary(glossary, lessonLabels) {
+  const errors = [];
+  if (glossary === null) return errors; // optional
+  if (!glossary || !Array.isArray(glossary.terms)) return ['glossary.json: terms 配列がありません'];
+  const ids = new Set();
+  const terms = new Set();
+  glossary.terms.forEach((t, i) => {
+    const p = `glossary.json terms[${i}]${t && t.id ? ' (' + t.id + ')' : ''}: `;
+    if (!t || typeof t !== 'object') return errors.push(p + 'オブジェクトではありません');
+    if (!ID_RE.test(String(t.id))) errors.push(p + 'id は英小文字・数字・ハイフンのみ使用できます');
+    else if (ids.has(t.id)) errors.push(p + 'id が重複しています');
+    ids.add(t.id);
+    if (!isNonEmptyString(t.term)) errors.push(p + 'term がありません');
+    else if (terms.has(t.term)) errors.push(p + '同じ用語が重複しています');
+    terms.add(t.term);
+    if (!isNonEmptyString(t.reading) || !/^[\u3041-\u309f\u30fcー]+$/.test(t.reading)) errors.push(p + 'reading はひらがなで指定してください');
+    if (!isNonEmptyString(t.description)) errors.push(p + 'description がありません');
+    if (!Array.isArray(t.lessons)) errors.push(p + 'lessons は配列にしてください');
+    else t.lessons.forEach((l) => { if (!lessonLabels.has(l)) errors.push(p + `存在しないレッスン ${l} を参照しています`); });
+  });
+  return errors;
+}
+
 export function validateAll(content = loadContent()) {
   const results = [];
   const globalErrors = [...content.problems];
@@ -169,6 +192,8 @@ export function validateAll(content = loadContent()) {
     cerr.forEach((e) => globalErrors.push(`${c.dir}: ${e}`));
     for (const lesson of c.lessons) results.push({ course: c.dir, dir: lesson.dir, ...validateLesson(c.dir, lesson) });
   }
+  const labels = new Set(content.courses.flatMap((c) => c.lessons.map((l) => `${c.dir}/${l.dir}`)));
+  validateGlossary(content.glossary === undefined ? null : content.glossary, labels).forEach((e) => globalErrors.push(e));
   const errorCount = globalErrors.length + results.reduce((n, r) => n + r.errors.length, 0);
   return { ok: errorCount === 0, errorCount, globalErrors, lessons: results };
 }

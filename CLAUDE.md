@@ -69,6 +69,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/markdown.js     安全な最小 Markdown レンダラ（生 HTML は常にエスケープ）
   js/runner*.js      Web Worker での隔離実行（3 秒でタイムアウト）
   js/app.js          画面ロジック（進捗は localStorage に保存）
+content/glossary.json                           用語集（lessons で関連レッスンを "<course>/<lesson>" 形式で参照）
 content/courses/<course>/course.json            コース定義（lessons の順番が表示順）
 content/courses/<course>/lessons/<id>/          レッスン 1 件
   meta.json  body.md  exercise.md  starter.js  solution.js

@@ -141,6 +141,25 @@ try {
   await page.waitForSelector('.error-box');
   check(true, 'unknown course shows an error box');
 
+  console.log('Glossary');
+  {
+    const glossary = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'data', 'glossary.json'), 'utf8'));
+    await page.goto(base + 'glossary.html');
+    await page.waitForSelector('#glossary-list dt');
+    check(await page.locator('#glossary-list dt').count() === glossary.terms.length, 'glossary lists every term');
+    await page.fill('#glossary-search', '配列');
+    const visible = await page.locator('#glossary-list dt:visible').count();
+    check(visible > 0 && visible < glossary.terms.length, 'glossary search filters terms');
+    const withLesson = glossary.terms.find((t) => t.lessons.length);
+    await page.fill('#glossary-search', '');
+    await page.locator(`#${withLesson.id} + dd .term-lessons a`).first().click();
+    await page.waitForSelector('#lesson-terms:not([hidden]) a');
+    check(page.url().includes('l=' + withLesson.lessons[0].lesson), 'glossary links to its lesson');
+    await page.locator('#terms-list a', { hasText: withLesson.term }).click();
+    await page.waitForSelector('#glossary-list dt.highlight');
+    check((await page.locator('#glossary-list dt.highlight').getAttribute('id')) === withLesson.id, 'lesson term links back to the highlighted glossary entry');
+  }
+
   console.log('Quiz');
   const quizLesson = [...sources.entries()].find(([, l]) => Array.isArray(l.meta.quiz) && l.meta.quiz.length);
   if (quizLesson) {
@@ -207,7 +226,7 @@ try {
   console.log('Mobile layout');
   const mobile = await browser.newPage({ viewport: { width: 375, height: 740 } });
   mobile.on('pageerror', (e) => consoleErrors.push(e.message));
-  for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl]) {
+  for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html']) {
     await mobile.goto(url);
     await mobile.waitForLoadState('networkidle');
     const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

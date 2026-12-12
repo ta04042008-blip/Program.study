@@ -184,6 +184,7 @@
       $('#lesson-step').textContent = 'レッスン ' + (idx + 1) + ' / ' + course.lessons.length;
       $('#lesson-body').innerHTML = PSMarkdown.render(lesson.body);
       renderQuiz(lesson.quiz || []);
+      renderLessonTerms(course.id, meta.id);
       setupNav(course, idx);
       setupExercise(course, lesson);
     }).catch(function (e) { showError(e.message); });
@@ -451,9 +452,69 @@
     }
   }
 
+  // ---------- glossary ----------
+  function lessonHref(ref) {
+    return 'lesson.html?c=' + encodeURIComponent(ref.course) + '&l=' + encodeURIComponent(ref.lesson);
+  }
+
+  function renderGlossary(glossary) {
+    var list = $('#glossary-list');
+    var search = $('#glossary-search');
+    var count = $('#glossary-count');
+    var entries = glossary.terms.map(function (t) {
+      var dt = el('dt', { id: t.id }, [el('span', { text: t.term }), el('small', { className: 'muted', text: '（' + t.reading + '）' })]);
+      var desc = el('p');
+      desc.innerHTML = PSMarkdown.inline(t.description);
+      var links = t.lessons.length ? el('p', { className: 'term-lessons' }, [el('span', { className: 'muted', text: '関連レッスン: ' })]) : null;
+      t.lessons.forEach(function (ref, i) {
+        if (i) links.appendChild(document.createTextNode('、'));
+        links.appendChild(el('a', { href: lessonHref(ref), text: ref.title }));
+      });
+      var dd = el('dd', {}, [desc, links]);
+      list.appendChild(dt);
+      list.appendChild(dd);
+      return { dt: dt, dd: dd, text: (t.term + ' ' + t.reading + ' ' + t.description).toLowerCase() };
+    });
+    function filter() {
+      var q = search.value.trim().toLowerCase();
+      var shown = 0;
+      entries.forEach(function (e) {
+        var hit = !q || e.text.indexOf(q) !== -1;
+        e.dt.hidden = !hit;
+        e.dd.hidden = !hit;
+        if (hit) shown++;
+      });
+      count.textContent = q ? shown + ' 件見つかりました' : glossary.terms.length + ' 語';
+    }
+    search.addEventListener('input', filter);
+    filter();
+    if (location.hash) {
+      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) { target.classList.add('highlight'); target.scrollIntoView(); }
+    }
+  }
+
+  function renderLessonTerms(courseId, lessonId) {
+    getJSON('data/glossary.json').then(function (glossary) {
+      var terms = glossary.terms.filter(function (t) {
+        return t.lessons.some(function (r) { return r.course === courseId && r.lesson === lessonId; });
+      });
+      var list = $('#terms-list');
+      list.innerHTML = '';
+      terms.forEach(function (t) {
+        list.appendChild(el('li', {}, [el('a', { href: 'glossary.html#' + encodeURIComponent(t.id), text: t.term })]));
+      });
+      $('#lesson-terms').hidden = terms.length === 0;
+    }).catch(function () { /* glossary is optional */ });
+  }
+
   // ---------- boot ----------
   document.addEventListener('DOMContentLoaded', function () {
     var page = document.body.getAttribute('data-page');
+    if (page === 'glossary') {
+      getJSON('data/glossary.json').then(renderGlossary).catch(function (e) { showError(e.message); });
+      return;
+    }
     getJSON('data/catalog.json').then(function (catalog) {
       if (page === 'index') { renderIndex(catalog); setupDataTools(catalog); }
       else if (page === 'course') renderCourse(catalog);

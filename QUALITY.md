@@ -18,6 +18,7 @@ CI（`.github/workflows/ci.yml`）が全ゲートを実行する。デプロイ�
 自動検査（`scripts/lib/validate.mjs`）：
 - `meta.json` の必須項目（id = ディレクトリ名、title、status、objectives、各演習の hints と tests ≥ 2）
 - `quiz`（任意）：各問に question・2 つ以上の重複しない choices・範囲内の answer・explanation がある
+- 用語集（`content/glossary.json`）：id・用語の重複がない、よみはひらがな、参照先のレッスンが存在する
 - 演習が複数ある場合、すべての演習で以下の検査を行う。対応する演習のない `exercise-N.md` / `starter-N.js` / `solution-N.js` があればエラー
 - `body.md` は 200 文字以上、コードブロックが閉じている、TODO/FIXME が残っていない、描画結果に `<script>` がない
 - 模範解答 `solution.js` が全テストに 2 回連続で合格（決定性）
@@ -33,6 +34,7 @@ CI（`.github/workflows/ci.yml`）が全ゲートを実行する。デプロイ�
 - [ ] ヒントは段階的（1 つ目は方針、最後はほぼ答えの形）
 - [ ] テスト名は学習者が読んで意味がわかる日本語
 - [ ] 専門用語は初出時に **太字** で説明している
+- [ ] 新しく登場した用語を用語集に追加し、lessons にこのレッスンを登録した
 - [ ] クイズの正解は実際にコードを実行して確かめた（「結果は？」型の問題）
 
 ## 3. コードの基準

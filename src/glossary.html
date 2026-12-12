@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'">
+  <meta name="description" content="ブラウザだけで学べるプログラミング学習サイト">
+  <title>用語集 | Program.study</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="glossary">
+  <header class="site-header">
+    <a class="logo" href="index.html">Program<span>.study</span></a>
+    <nav><a href="index.html">コース一覧</a><a href="glossary.html">用語集</a></nav>
+  </header>
+  <main>
+    <h1>用語集</h1>
+    <p class="muted">レッスンに出てくる用語をまとめています。リンクから、その用語を学ぶレッスンに移動できます。</p>
+    <label for="glossary-search" class="visually-hidden">用語を検索</label>
+    <input id="glossary-search" class="search" type="search" placeholder="用語・よみ・説明で検索" autocomplete="off">
+    <p id="glossary-count" class="muted" role="status"></p>
+    <dl id="glossary-list" class="glossary"></dl>
+  </main>
+  <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
+  <script src="js/markdown.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

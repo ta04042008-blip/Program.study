@@ -63,5 +63,15 @@ for (const c of content.courses) {
   });
 }
 fs.writeFileSync(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog, null, 2));
+
+// Glossary: only keep references to lessons that are actually published.
+const published = new Map();
+for (const c of catalog.courses) for (const l of c.lessons) published.set(`${c.id}/${l.id}`, { course: c.id, lesson: l.id, title: l.title });
+const glossary = {
+  terms: (content.glossary ? content.glossary.terms : [])
+    .map((t) => ({ id: t.id, term: t.term, reading: t.reading, description: t.description, lessons: t.lessons.filter((l) => published.has(l)).map((l) => published.get(l)) }))
+    .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
+};
+fs.writeFileSync(path.join(DIST, 'data', 'glossary.json'), JSON.stringify(glossary));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
-console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s).`);
+console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s).`);

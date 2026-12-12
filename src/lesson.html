@@ -11,7 +11,7 @@
 <body data-page="lesson">
   <header class="site-header">
     <a class="logo" href="index.html">Program<span>.study</span></a>
-    <nav><a href="index.html">コース一覧</a></nav>
+    <nav><a href="index.html">コース一覧</a><a href="glossary.html">用語集</a></nav>
   </header>
   <main class="lesson">
     <p class="crumbs"><a href="index.html">コース一覧</a> / <a id="crumb-course" href="index.html"></a></p>
@@ -20,6 +20,10 @@
     <div class="lesson-grid">
       <div class="lesson-main">
         <article id="lesson-body" class="prose"></article>
+        <aside id="lesson-terms" class="lesson-terms" aria-labelledby="terms-heading" hidden>
+          <h2 id="terms-heading">このレッスンの用語</h2>
+          <ul id="terms-list"></ul>
+        </aside>
         <section id="quiz" class="quiz" aria-labelledby="quiz-heading" hidden>
           <h2 id="quiz-heading">理解度チェック</h2>
           <div id="quiz-list"></div>

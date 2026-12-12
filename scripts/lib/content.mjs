@@ -92,5 +92,7 @@ export function loadContent(contentDir = CONTENT_DIR) {
     courses.push({ dir: cdir, path: coursePath, course, lessons, orphans });
   }
   courses.sort((a, b) => (a.course.order ?? 999) - (b.course.order ?? 999) || a.dir.localeCompare(b.dir));
-  return { courses, problems };
+  const glossaryFile = path.join(contentDir, '..', 'glossary.json');
+  const glossary = fs.existsSync(glossaryFile) ? parseJSON(glossaryFile, problems) : null;
+  return { courses, problems, glossary };
 }

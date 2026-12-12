@@ -115,3 +115,16 @@ test('quiz validation', () => {
   assert.ok(run([{ ...ok, explanation: '' }]).some((e) => e.includes('explanation')));
   assert.ok(run([{ ...ok, question: ' ' }]).some((e) => e.includes('question')));
 });
+
+test('glossary validation', async () => {
+  const { validateGlossary } = await import('../scripts/lib/validate.mjs');
+  const labels = new Set(['c/l1']);
+  const ok = { id: 'term-a', term: '用語', reading: 'ようご', description: '説明', lessons: ['c/l1'] };
+  assert.deepEqual(validateGlossary({ terms: [ok] }, labels), []);
+  assert.deepEqual(validateGlossary(null, labels), []);
+  const errs = validateGlossary({ terms: [ok, { ...ok }, { ...ok, id: 'b', term: 'x', reading: 'Yougo', lessons: ['c/missing'] }] }, labels);
+  assert.ok(errs.some((e) => e.includes('id が重複')));
+  assert.ok(errs.some((e) => e.includes('同じ用語')));
+  assert.ok(errs.some((e) => e.includes('ひらがな')));
+  assert.ok(errs.some((e) => e.includes('c/missing')));
+});
