@@ -40,6 +40,7 @@ for (const c of content.courses) {
       title: l.meta.title,
       objectives: l.meta.objectives,
       body: l.body,
+      quiz: l.meta.quiz || [],
       exercises: l.exercises.map((ex) => ({
         title: ex.meta.title || null,
         instructions: ex.instructions,

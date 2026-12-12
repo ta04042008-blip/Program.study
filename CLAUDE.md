@@ -81,6 +81,7 @@ tests/               ユニットテスト
 ## 8. 教材の追加手順（生成 → 検査 → 修正 → 登録 を一括で）
 
 1. `content/courses/<course>/lessons/<id>/` に 5 ファイルを作成。`meta.json` の `status` は最初 `draft`。
+   理解度チェックは任意で `"quiz": [{question, choices, answer(0 始まりの番号), explanation}]`。
    演習が 1 つなら `"exercise": {hints, tests}`、複数なら `"exercises": [{title, hints, tests}, ...]`（2 件目以降は `-2` 付きのファイル）。
 2. `course.json` の `lessons` に ID を追加。
 3. `npm run validate` が通るまで修正（再試行上限 3 回のルールを適用）。

@@ -144,9 +144,53 @@
       $('#lesson-title').textContent = lesson.title;
       $('#lesson-step').textContent = 'レッスン ' + (idx + 1) + ' / ' + course.lessons.length;
       $('#lesson-body').innerHTML = PSMarkdown.render(lesson.body);
+      renderQuiz(lesson.quiz || []);
       setupNav(course, idx);
       setupExercise(course, lesson);
     }).catch(function (e) { showError(e.message); });
+  }
+
+  // Multiple-choice self check. Text goes through PSMarkdown.inline, which escapes HTML.
+  function renderQuiz(quiz) {
+    var section = $('#quiz');
+    var list = $('#quiz-list');
+    list.innerHTML = '';
+    section.hidden = quiz.length === 0;
+    quiz.forEach(function (q, qi) {
+      var fieldset = el('fieldset', { className: 'quiz-item' });
+      var legend = el('legend');
+      legend.innerHTML = 'Q' + (qi + 1) + '. ' + PSMarkdown.inline(q.question);
+      fieldset.appendChild(legend);
+      var labels = q.choices.map(function (choice, ci) {
+        var input = el('input', { type: 'radio', name: 'quiz-' + qi, value: String(ci) });
+        var span = el('span');
+        span.innerHTML = PSMarkdown.inline(choice);
+        var label = el('label', { className: 'quiz-choice' }, [input, span]);
+        fieldset.appendChild(label);
+        return label;
+      });
+      var result = el('div', { className: 'quiz-result', role: 'status' });
+      var button = el('button', { type: 'button', text: '答え合わせ' });
+      button.addEventListener('click', function () {
+        var picked = fieldset.querySelector('input:checked');
+        result.innerHTML = '';
+        labels.forEach(function (l) { l.classList.remove('correct', 'wrong'); });
+        if (!picked) {
+          result.appendChild(el('p', { className: 'muted', text: '選択肢を1つ選んでください。' }));
+          return;
+        }
+        var ok = Number(picked.value) === q.answer;
+        labels[q.answer].classList.add('correct');
+        if (!ok) labels[Number(picked.value)].classList.add('wrong');
+        result.appendChild(el('p', { className: ok ? 'result-pass' : 'quiz-wrong', text: ok ? '⭕ 正解！' : '❌ 不正解' }));
+        var exp = el('p', { className: 'quiz-explanation' });
+        exp.innerHTML = PSMarkdown.inline(q.explanation);
+        result.appendChild(exp);
+      });
+      fieldset.appendChild(button);
+      fieldset.appendChild(result);
+      list.appendChild(fieldset);
+    });
   }
 
   function setupNav(course, idx) {

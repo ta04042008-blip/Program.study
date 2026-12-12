@@ -18,7 +18,13 @@
     <p id="lesson-step" class="muted"></p>
     <h1 id="lesson-title">読み込み中…</h1>
     <div class="lesson-grid">
-      <article id="lesson-body" class="prose"></article>
+      <div class="lesson-main">
+        <article id="lesson-body" class="prose"></article>
+        <section id="quiz" class="quiz" aria-labelledby="quiz-heading" hidden>
+          <h2 id="quiz-heading">理解度チェック</h2>
+          <div id="quiz-list"></div>
+        </section>
+      </div>
       <section class="exercise" aria-labelledby="exercise-heading">
         <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden>✓ 完了</span></h2>
         <div id="exercise-tabs" class="tabs" role="tablist" aria-label="演習の切り替え" hidden></div>

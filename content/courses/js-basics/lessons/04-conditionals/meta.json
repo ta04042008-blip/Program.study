@@ -2,19 +2,63 @@
   "id": "04-conditionals",
   "title": "条件分岐：場合によって処理を変える",
   "status": "published",
-  "objectives": ["if / else if / else を使い分けられる", "比較演算子を使える"],
+  "objectives": [
+    "if / else if / else を使い分けられる",
+    "比較演算子を使える"
+  ],
+  "quiz": [
+    {
+      "question": "`score` が 80 のとき、`if (score > 80) { ... } else { ... }` はどちらが実行されますか？",
+      "choices": [
+        "if の { } の中",
+        "else の { } の中",
+        "どちらも実行される",
+        "どちらも実行されない"
+      ],
+      "answer": 1,
+      "explanation": "`80 > 80` は false です。「80 以上」を表したいときは `>=` を使います。"
+    },
+    {
+      "question": "値が等しいかどうかを調べるとき、基本的に使う演算子はどれですか？",
+      "choices": [
+        "=",
+        "==",
+        "==="
+      ],
+      "answer": 2,
+      "explanation": "`===` を使います。`=` は代入、`==` は型を自動変換して比べるため思わぬ結果になることがあります。"
+    }
+  ],
   "exercise": {
     "hints": [
       "大きい条件から順番に調べます。まず score >= 80 かどうかを確認しましょう。",
       "if (...) { return \"A\"; } else if (...) { return \"B\"; } else { return \"C\"; } の形になります。"
     ],
     "tests": [
-      { "name": "grade(95) は \"A\"", "code": "assert.equal(grade(95), 'A');" },
-      { "name": "grade(80) は \"A\"（境界値）", "code": "assert.equal(grade(80), 'A');" },
-      { "name": "grade(79) は \"B\"", "code": "assert.equal(grade(79), 'B');" },
-      { "name": "grade(60) は \"B\"（境界値）", "code": "assert.equal(grade(60), 'B');" },
-      { "name": "grade(59) は \"C\"", "code": "assert.equal(grade(59), 'C');" },
-      { "name": "grade(0) は \"C\"", "code": "assert.equal(grade(0), 'C');" }
+      {
+        "name": "grade(95) は \"A\"",
+        "code": "assert.equal(grade(95), 'A');"
+      },
+      {
+        "name": "grade(80) は \"A\"（境界値）",
+        "code": "assert.equal(grade(80), 'A');"
+      },
+      {
+        "name": "grade(79) は \"B\"",
+        "code": "assert.equal(grade(79), 'B');"
+      },
+      {
+        "name": "grade(60) は \"B\"（境界値）",
+        "code": "assert.equal(grade(60), 'B');"
+      },
+      {
+        "name": "grade(59) は \"C\"",
+        "code": "assert.equal(grade(59), 'C');"
+      },
+      {
+        "name": "grade(0) は \"C\"",
+        "code": "assert.equal(grade(0), 'C');"
+      }
     ]
   }
 }

@@ -2,18 +2,60 @@
   "id": "03-functions",
   "title": "関数：処理をまとめて名前をつける",
   "status": "published",
-  "objectives": ["関数を定義して呼び出せる", "引数と戻り値（return）がわかる"],
+  "objectives": [
+    "関数を定義して呼び出せる",
+    "引数と戻り値（return）がわかる"
+  ],
+  "quiz": [
+    {
+      "question": "関数の結果を呼び出し元に返すために使うキーワードはどれですか？",
+      "choices": [
+        "console.log",
+        "return",
+        "function",
+        "const"
+      ],
+      "answer": 1,
+      "explanation": "`return` で返した値が **戻り値** になります。`console.log` は表示するだけで値を返しません。"
+    },
+    {
+      "question": "`function add(a, b) { return a + b; }` のとき、`add(2, 5)` の結果は？",
+      "choices": [
+        "7",
+        "25",
+        "2",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "引数 `a` に 2、`b` に 5 が入り、`2 + 5` の結果 7 が返されます。"
+    }
+  ],
   "exercise": {
     "hints": [
       "結果は console.log ではなく return で返します。",
       "greet はテンプレートリテラルで `こんにちは、${name}さん` を返すと簡単です。"
     ],
     "tests": [
-      { "name": "double が定義されている", "code": "assert.isFunction(typeof double === 'function' ? double : undefined, 'double');" },
-      { "name": "double(4) は 8", "code": "assert.equal(double(4), 8);" },
-      { "name": "double(-3) は -6", "code": "assert.equal(double(-3), -6);" },
-      { "name": "greet(\"さくら\") は「こんにちは、さくらさん」", "code": "assert.equal(greet('さくら'), 'こんにちは、さくらさん');" },
-      { "name": "greet(\"Taro\") は「こんにちは、Taroさん」", "code": "assert.equal(greet('Taro'), 'こんにちは、Taroさん');" }
+      {
+        "name": "double が定義されている",
+        "code": "assert.isFunction(typeof double === 'function' ? double : undefined, 'double');"
+      },
+      {
+        "name": "double(4) は 8",
+        "code": "assert.equal(double(4), 8);"
+      },
+      {
+        "name": "double(-3) は -6",
+        "code": "assert.equal(double(-3), -6);"
+      },
+      {
+        "name": "greet(\"さくら\") は「こんにちは、さくらさん」",
+        "code": "assert.equal(greet('さくら'), 'こんにちは、さくらさん');"
+      },
+      {
+        "name": "greet(\"Taro\") は「こんにちは、Taroさん」",
+        "code": "assert.equal(greet('Taro'), 'こんにちは、Taroさん');"
+      }
     ]
   }
 }

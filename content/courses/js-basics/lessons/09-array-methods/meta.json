@@ -2,18 +2,61 @@
   "id": "09-array-methods",
   "title": "配列メソッド：map・filter・reduce",
   "status": "published",
-  "objectives": ["map で配列の各要素を変換できる", "filter で条件に合う要素を取り出せる", "reduce で配列を1つの値にまとめられる"],
+  "objectives": [
+    "map で配列の各要素を変換できる",
+    "filter で条件に合う要素を取り出せる",
+    "reduce で配列を1つの値にまとめられる"
+  ],
+  "quiz": [
+    {
+      "question": "`[1, 2, 3].map((n) => n * 10)` の結果は？",
+      "choices": [
+        "[10, 20, 30]",
+        "60",
+        "[1, 2, 3]",
+        "[10]"
+      ],
+      "answer": 0,
+      "explanation": "`map` は各要素に関数を適用した結果を並べた **新しい配列** を返します。"
+    },
+    {
+      "question": "`[3, 8, 1, 6].filter((n) => n > 4)` の結果は？",
+      "choices": [
+        "[3, 1]",
+        "[8, 6]",
+        "2",
+        "true"
+      ],
+      "answer": 1,
+      "explanation": "`filter` は関数が true を返した要素だけを残した新しい配列を返します。4 より大きいのは 8 と 6 です。"
+    }
+  ],
   "exercise": {
     "hints": [
       "合格者は students.filter((s) => s.score >= 60) で取り出せます。名前だけの配列は .map((s) => s.name) で作れます。",
       "平均は students.reduce((sum, s) => sum + s.score, 0) を students.length で割ります。空の配列のときは先に 0 を返しましょう。"
     ],
     "tests": [
-      { "name": "passedNames：60点以上の名前を順番どおりに返す", "code": "assert.deepEqual(passedNames([{ name: 'さくら', score: 80 }, { name: 'たろう', score: 45 }, { name: 'はなこ', score: 60 }]), ['さくら', 'はなこ']);" },
-      { "name": "passedNames：合格者がいなければ []", "code": "assert.deepEqual(passedNames([{ name: 'たろう', score: 10 }]), []);" },
-      { "name": "averageScore：平均点を返す", "code": "assert.equal(averageScore([{ name: 'A', score: 80 }, { name: 'B', score: 60 }, { name: 'C', score: 70 }]), 70);" },
-      { "name": "averageScore：1人なら本人の点数", "code": "assert.equal(averageScore([{ name: 'A', score: 55 }]), 55);" },
-      { "name": "averageScore：空の配列なら 0", "code": "assert.equal(averageScore([]), 0);" }
+      {
+        "name": "passedNames：60点以上の名前を順番どおりに返す",
+        "code": "assert.deepEqual(passedNames([{ name: 'さくら', score: 80 }, { name: 'たろう', score: 45 }, { name: 'はなこ', score: 60 }]), ['さくら', 'はなこ']);"
+      },
+      {
+        "name": "passedNames：合格者がいなければ []",
+        "code": "assert.deepEqual(passedNames([{ name: 'たろう', score: 10 }]), []);"
+      },
+      {
+        "name": "averageScore：平均点を返す",
+        "code": "assert.equal(averageScore([{ name: 'A', score: 80 }, { name: 'B', score: 60 }, { name: 'C', score: 70 }]), 70);"
+      },
+      {
+        "name": "averageScore：1人なら本人の点数",
+        "code": "assert.equal(averageScore([{ name: 'A', score: 55 }]), 55);"
+      },
+      {
+        "name": "averageScore：空の配列なら 0",
+        "code": "assert.equal(averageScore([]), 0);"
+      }
     ]
   }
 }

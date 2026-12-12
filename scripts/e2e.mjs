@@ -118,6 +118,31 @@ try {
   await page.waitForSelector('.error-box');
   check(true, 'unknown course shows an error box');
 
+  console.log('Quiz');
+  const quizLesson = [...sources.entries()].find(([, l]) => Array.isArray(l.meta.quiz) && l.meta.quiz.length);
+  if (quizLesson) {
+    const [label, l] = quizLesson;
+    const [cId, lId] = label.split('/');
+    const q = l.meta.quiz[0];
+    await page.goto(base + `lesson.html?c=${cId}&l=${lId}`);
+    await page.waitForSelector('#quiz .quiz-item');
+    check(await page.locator('#quiz .quiz-item').count() === l.meta.quiz.length, 'all quiz questions rendered');
+    const item = page.locator('#quiz .quiz-item').first();
+    await item.locator('button').click();
+    check((await item.locator('.quiz-result').textContent()).includes('選んでください'), 'quiz asks for a choice when none is selected');
+    const wrong = q.answer === 0 ? 1 : 0;
+    await item.locator('input[type=radio]').nth(wrong).check();
+    await item.locator('button').click();
+    check((await item.locator('.quiz-result').textContent()).includes('不正解'), 'wrong answer is marked incorrect');
+    check(await item.locator('.quiz-choice.correct').count() === 1, 'correct choice is highlighted after answering');
+    await item.locator('input[type=radio]').nth(q.answer).check();
+    await item.locator('button').click();
+    check((await item.locator('.quiz-result').textContent()).includes('正解！'), 'right answer is marked correct');
+    check(await item.locator('.quiz-choice.wrong').count() === 0, 'previous wrong mark is cleared');
+  } else {
+    check(false, 'at least one lesson has a quiz');
+  }
+
   console.log('Multi-exercise progress');
   const multiLesson = [...sources.entries()].find(([, l]) => l.exercises.length > 1);
   if (multiLesson) {

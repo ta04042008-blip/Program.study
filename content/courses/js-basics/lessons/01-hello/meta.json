@@ -2,15 +2,48 @@
   "id": "01-hello",
   "title": "はじめてのプログラム：画面に表示する",
   "status": "published",
-  "objectives": ["console.log で値を表示できる", "文字列と数値の違いがわかる"],
+  "objectives": [
+    "console.log で値を表示できる",
+    "文字列と数値の違いがわかる"
+  ],
+  "quiz": [
+    {
+      "question": "`console.log(\"3\" + \"4\");` を実行すると何が表示されますか？",
+      "choices": [
+        "7",
+        "34",
+        "\"3\" + \"4\"",
+        "エラーになる"
+      ],
+      "answer": 1,
+      "explanation": "`\"3\"` と `\"4\"` はどちらも **文字列** なので、`+` は足し算ではなく文字列の連結になり `34` と表示されます。"
+    },
+    {
+      "question": "`//` から行末までの部分は何と呼ばれますか？",
+      "choices": [
+        "文字列",
+        "変数",
+        "コメント",
+        "関数"
+      ],
+      "answer": 2,
+      "explanation": "`//` 以降は **コメント** です。プログラムの動作には影響せず、メモとして使います。"
+    }
+  ],
   "exercise": {
     "hints": [
       "文字列は \"\" か '' で囲みます。例: console.log(\"こんにちは\");",
       "計算結果を表示するときは、式をそのまま console.log の ( ) に入れます。例: console.log(1 + 1);"
     ],
     "tests": [
-      { "name": "「Hello, World!」と表示している", "code": "assert.includes(__logs, 'Hello, World!', '出力に Hello, World! がありません');" },
-      { "name": "3 + 4 の計算結果を表示している", "code": "assert.includes(__logs, '7', '出力に 7 がありません');" }
+      {
+        "name": "「Hello, World!」と表示している",
+        "code": "assert.includes(__logs, 'Hello, World!', '出力に Hello, World! がありません');"
+      },
+      {
+        "name": "3 + 4 の計算結果を表示している",
+        "code": "assert.includes(__logs, '7', '出力に 7 がありません');"
+      }
     ]
   }
 }

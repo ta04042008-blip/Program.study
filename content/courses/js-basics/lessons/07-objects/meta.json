@@ -2,17 +2,55 @@
   "id": "07-objects",
   "title": "オブジェクト：名前つきでデータをまとめる",
   "status": "published",
-  "objectives": ["オブジェクトを作り、プロパティを読み書きできる", "オブジェクトの配列を繰り返しで処理できる"],
+  "objectives": [
+    "オブジェクトを作り、プロパティを読み書きできる",
+    "オブジェクトの配列を繰り返しで処理できる"
+  ],
+  "quiz": [
+    {
+      "question": "`const user = { name: \"さくら\", age: 20 };` のとき、名前を取り出す書き方は？",
+      "choices": [
+        "user[0]",
+        "user.name",
+        "user(name)",
+        "name.user"
+      ],
+      "answer": 1,
+      "explanation": "オブジェクトのプロパティは `オブジェクト.キー` の形で読み取ります。"
+    },
+    {
+      "question": "`const book = { title: \"JS\" }; book.price = 980;` を実行するとどうなりますか？",
+      "choices": [
+        "エラーになる（const なので）",
+        "book に price プロパティが追加される",
+        "book.title が 980 になる"
+      ],
+      "answer": 1,
+      "explanation": "`const` は変数に別のオブジェクトを代入し直すことを禁止するだけで、プロパティの追加や書き換えはできます。"
+    }
+  ],
   "exercise": {
     "hints": [
       "合計用の変数 let total = 0; を用意し、for...of で items を1つずつ取り出します。",
       "1つの商品の金額は item.price * item.quantity です。これを total に足していき、最後に return total; します。"
     ],
     "tests": [
-      { "name": "商品が1つのとき", "code": "assert.equal(totalPrice([{ name: 'ペン', price: 100, quantity: 3 }]), 300);" },
-      { "name": "商品が複数のとき", "code": "assert.equal(totalPrice([{ name: 'ノート', price: 150, quantity: 2 }, { name: '消しゴム', price: 80, quantity: 1 }]), 380);" },
-      { "name": "数量が0の商品は0円", "code": "assert.equal(totalPrice([{ name: 'のり', price: 120, quantity: 0 }, { name: 'ペン', price: 100, quantity: 1 }]), 100);" },
-      { "name": "空の配列なら0", "code": "assert.equal(totalPrice([]), 0);" }
+      {
+        "name": "商品が1つのとき",
+        "code": "assert.equal(totalPrice([{ name: 'ペン', price: 100, quantity: 3 }]), 300);"
+      },
+      {
+        "name": "商品が複数のとき",
+        "code": "assert.equal(totalPrice([{ name: 'ノート', price: 150, quantity: 2 }, { name: '消しゴム', price: 80, quantity: 1 }]), 380);"
+      },
+      {
+        "name": "数量が0の商品は0円",
+        "code": "assert.equal(totalPrice([{ name: 'のり', price: 120, quantity: 0 }, { name: 'ペン', price: 100, quantity: 1 }]), 100);"
+      },
+      {
+        "name": "空の配列なら0",
+        "code": "assert.equal(totalPrice([]), 0);"
+      }
     ]
   }
 }

@@ -91,6 +91,28 @@ function validateExercise(ex, files, prefix, errors, warnings) {
   if (ex.solution.trim() === String(ex.starter).trim()) errors.push(`${prefix}${files.starter} と ${files.solution} が同一です`);
 }
 
+export function validateQuiz(quiz, errors) {
+  if (quiz === undefined) return;
+  if (!Array.isArray(quiz) || quiz.length === 0) {
+    errors.push('quiz は 1 問以上の配列にしてください');
+    return;
+  }
+  quiz.forEach((q, i) => {
+    const p = `quiz[${i}]: `;
+    if (!q || typeof q !== 'object') return errors.push(p + 'オブジェクトではありません');
+    if (!isNonEmptyString(q.question)) errors.push(p + 'question がありません');
+    if (!Array.isArray(q.choices) || q.choices.length < 2 || !q.choices.every(isNonEmptyString)) {
+      errors.push(p + 'choices は 2 つ以上の文字列にしてください');
+    } else {
+      if (new Set(q.choices.map((c) => c.trim())).size !== q.choices.length) errors.push(p + '同じ選択肢があります');
+      if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) {
+        errors.push(p + `answer は正解の選択肢の番号（0〜${q.choices.length - 1}）にしてください`);
+      }
+    }
+    if (!isNonEmptyString(q.explanation)) errors.push(p + 'explanation（解説）がありません');
+  });
+}
+
 export function validateLesson(courseId, lesson) {
   const errors = [];
   const warnings = [];
@@ -110,6 +132,7 @@ export function validateLesson(courseId, lesson) {
   if (isNonEmptyString(lesson.body) && lesson.body.trim().length < MIN_BODY_CHARS) {
     errors.push(`body.md が短すぎます（${MIN_BODY_CHARS}文字以上）`);
   }
+  validateQuiz(meta.quiz, errors);
   if (meta.exercise !== undefined && meta.exercises !== undefined) errors.push('exercise と exercises は同時に指定できません');
   const exercises = lessonExercises(lesson);
   if (exercises.length === 0) {

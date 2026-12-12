@@ -2,18 +2,60 @@
   "id": "06-arrays",
   "title": "配列：たくさんの値をまとめて扱う",
   "status": "published",
-  "objectives": ["配列を作り、要素を取り出せる", "for...of と push を使って新しい配列を作れる"],
+  "objectives": [
+    "配列を作り、要素を取り出せる",
+    "for...of と push を使って新しい配列を作れる"
+  ],
+  "quiz": [
+    {
+      "question": "`const a = [\"x\", \"y\", \"z\"];` のとき、`a[1]` の値は？",
+      "choices": [
+        "\"x\"",
+        "\"y\"",
+        "\"z\"",
+        "undefined"
+      ],
+      "answer": 1,
+      "explanation": "配列の番号（インデックス）は **0 から** 始まるので、`a[1]` は2番目の `\"y\"` です。"
+    },
+    {
+      "question": "`const nums = [1, 2]; nums.push(3);` の後、`nums.length` は？",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "エラーになる"
+      ],
+      "answer": 1,
+      "explanation": "`push` で末尾に要素が追加され `[1, 2, 3]` になるので、長さは 3 です。`const` でも中身の追加はできます。"
+    }
+  ],
   "exercise": {
     "hints": [
       "空の配列 const result = []; を用意し、条件に合う値だけ result.push(n) で追加します。",
       "偶数かどうかは n % 2 === 0 で調べられます。"
     ],
     "tests": [
-      { "name": "evens([1, 2, 3, 4]) は [2, 4]", "code": "assert.deepEqual(evens([1, 2, 3, 4]), [2, 4]);" },
-      { "name": "evens([10, 15, 20]) は [10, 20]", "code": "assert.deepEqual(evens([10, 15, 20]), [10, 20]);" },
-      { "name": "偶数がない場合は空の配列 []", "code": "assert.deepEqual(evens([1, 3, 5]), []);" },
-      { "name": "空の配列を渡すと []", "code": "assert.deepEqual(evens([]), []);" },
-      { "name": "元の配列を書き換えない", "code": "const input = [1, 2, 3]; evens(input); assert.deepEqual(input, [1, 2, 3], '引数の配列が変更されています');" }
+      {
+        "name": "evens([1, 2, 3, 4]) は [2, 4]",
+        "code": "assert.deepEqual(evens([1, 2, 3, 4]), [2, 4]);"
+      },
+      {
+        "name": "evens([10, 15, 20]) は [10, 20]",
+        "code": "assert.deepEqual(evens([10, 15, 20]), [10, 20]);"
+      },
+      {
+        "name": "偶数がない場合は空の配列 []",
+        "code": "assert.deepEqual(evens([1, 3, 5]), []);"
+      },
+      {
+        "name": "空の配列を渡すと []",
+        "code": "assert.deepEqual(evens([]), []);"
+      },
+      {
+        "name": "元の配列を書き換えない",
+        "code": "const input = [1, 2, 3]; evens(input); assert.deepEqual(input, [1, 2, 3], '引数の配列が変更されています');"
+      }
     ]
   }
 }

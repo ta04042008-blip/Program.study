@@ -102,3 +102,16 @@ test('validator rejects exercise and exercises together', () => {
   l.meta.exercise = {};
   assert.ok(validateLesson('c', l).errors.some((e) => e.includes('同時に指定できません')));
 });
+
+test('quiz validation', () => {
+  const ok = { question: 'Q', choices: ['a', 'b'], answer: 1, explanation: 'E' };
+  const run = (quiz) => { const l = lesson(); l.meta.quiz = quiz; return validateLesson('c', l).errors; };
+  assert.deepEqual(run([ok]), []);
+  assert.ok(run([]).some((e) => e.includes('1 問以上')));
+  assert.ok(run([{ ...ok, answer: 2 }]).some((e) => e.includes('answer')));
+  assert.ok(run([{ ...ok, answer: '1' }]).some((e) => e.includes('answer')));
+  assert.ok(run([{ ...ok, choices: ['a'] }]).some((e) => e.includes('choices')));
+  assert.ok(run([{ ...ok, choices: ['a', 'a '] }]).some((e) => e.includes('同じ選択肢')));
+  assert.ok(run([{ ...ok, explanation: '' }]).some((e) => e.includes('explanation')));
+  assert.ok(run([{ ...ok, question: ' ' }]).some((e) => e.includes('question')));
+});
