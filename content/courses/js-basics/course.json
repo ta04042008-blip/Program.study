@@ -5,5 +5,5 @@
   "level": "初級",
   "language": "javascript",
   "order": 1,
-  "lessons": ["01-hello", "02-variables", "03-functions", "04-conditionals", "05-loops", "06-arrays"]
+  "lessons": ["01-hello", "02-variables", "03-functions", "04-conditionals", "05-loops", "06-arrays", "07-objects"]
 }

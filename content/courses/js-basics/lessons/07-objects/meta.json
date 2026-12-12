@@ -1,0 +1,18 @@
+{
+  "id": "07-objects",
+  "title": "オブジェクト：名前つきでデータをまとめる",
+  "status": "published",
+  "objectives": ["オブジェクトを作り、プロパティを読み書きできる", "オブジェクトの配列を繰り返しで処理できる"],
+  "exercise": {
+    "hints": [
+      "合計用の変数 let total = 0; を用意し、for...of で items を1つずつ取り出します。",
+      "1つの商品の金額は item.price * item.quantity です。これを total に足していき、最後に return total; します。"
+    ],
+    "tests": [
+      { "name": "商品が1つのとき", "code": "assert.equal(totalPrice([{ name: 'ペン', price: 100, quantity: 3 }]), 300);" },
+      { "name": "商品が複数のとき", "code": "assert.equal(totalPrice([{ name: 'ノート', price: 150, quantity: 2 }, { name: '消しゴム', price: 80, quantity: 1 }]), 380);" },
+      { "name": "数量が0の商品は0円", "code": "assert.equal(totalPrice([{ name: 'のり', price: 120, quantity: 0 }, { name: 'ペン', price: 100, quantity: 1 }]), 100);" },
+      { "name": "空の配列なら0", "code": "assert.equal(totalPrice([]), 0);" }
+    ]
+  }
+}
