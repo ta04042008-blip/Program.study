@@ -1,0 +1,19 @@
+{
+  "id": "08-strings",
+  "title": "文字列操作：文字を調べる・切り出す・分ける",
+  "status": "published",
+  "objectives": ["length / slice / includes / toUpperCase / trim を使える", "split で文字列を配列に分割できる"],
+  "exercise": {
+    "hints": [
+      "まず text.trim() で前後の空白を取り除きます。結果が空文字列 \"\" なら 0 を返しましょう。",
+      "空白1つで区切られているので、trim した文字列を split(\" \") して、できた配列の length を返します。"
+    ],
+    "tests": [
+      { "name": "\"I like JavaScript\" は 3", "code": "assert.equal(countWords('I like JavaScript'), 3);" },
+      { "name": "1単語なら 1", "code": "assert.equal(countWords('hello'), 1);" },
+      { "name": "前後の空白は無視する", "code": "assert.equal(countWords('  good morning  '), 2);" },
+      { "name": "空文字列は 0", "code": "assert.equal(countWords(''), 0);" },
+      { "name": "空白だけなら 0", "code": "assert.equal(countWords('   '), 0);" }
+    ]
+  }
+}

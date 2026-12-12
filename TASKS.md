@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P1 T-011 文字列操作のレッスン追加（08-strings） — length / slice / includes / toUpperCase / split。演習：単語数カウント
 - [ ] P1 T-012 配列メソッドのレッスン追加（09-array-methods） — map / filter / reduce。演習：成績データの集計
 - [ ] P2 T-013 エラーメッセージの日本語解説 — ReferenceError / TypeError / SyntaxError の典型例に「よくある原因」を表示
 - [ ] P2 T-014 エディタの行番号表示 — 依存なしで textarea と同期スクロールする行番号ガター
@@ -23,6 +22,7 @@
 
 ## 完了
 
+- [x] P1 T-011 文字列操作のレッスン追加（08-strings） — 演習：単語数カウント countWords
 - [x] P1 T-010 オブジェクトのレッスン追加（07-objects） — 演習：買い物かごの合計金額 totalPrice
 - [x] P1 T-001 静的サイトの骨格（トップ・コース・レッスン画面）
 - [x] P1 T-002 Web Worker によるコード実行と自動採点（3 秒タイムアウト、DOM 非接触）
