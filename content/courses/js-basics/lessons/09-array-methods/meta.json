@@ -1,0 +1,19 @@
+{
+  "id": "09-array-methods",
+  "title": "配列メソッド：map・filter・reduce",
+  "status": "published",
+  "objectives": ["map で配列の各要素を変換できる", "filter で条件に合う要素を取り出せる", "reduce で配列を1つの値にまとめられる"],
+  "exercise": {
+    "hints": [
+      "合格者は students.filter((s) => s.score >= 60) で取り出せます。名前だけの配列は .map((s) => s.name) で作れます。",
+      "平均は students.reduce((sum, s) => sum + s.score, 0) を students.length で割ります。空の配列のときは先に 0 を返しましょう。"
+    ],
+    "tests": [
+      { "name": "passedNames：60点以上の名前を順番どおりに返す", "code": "assert.deepEqual(passedNames([{ name: 'さくら', score: 80 }, { name: 'たろう', score: 45 }, { name: 'はなこ', score: 60 }]), ['さくら', 'はなこ']);" },
+      { "name": "passedNames：合格者がいなければ []", "code": "assert.deepEqual(passedNames([{ name: 'たろう', score: 10 }]), []);" },
+      { "name": "averageScore：平均点を返す", "code": "assert.equal(averageScore([{ name: 'A', score: 80 }, { name: 'B', score: 60 }, { name: 'C', score: 70 }]), 70);" },
+      { "name": "averageScore：1人なら本人の点数", "code": "assert.equal(averageScore([{ name: 'A', score: 55 }]), 55);" },
+      { "name": "averageScore：空の配列なら 0", "code": "assert.equal(averageScore([]), 0);" }
+    ]
+  }
+}
