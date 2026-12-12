@@ -1,5 +1,5 @@
 /* Program.study front-end. Pages: index (course list), course (lesson list), lesson (study + exercise). */
-/* global PSMarkdown, PSRunner */
+/* global PSMarkdown, PSRunner, PSExplain */
 (function () {
   'use strict';
 
@@ -240,8 +240,17 @@
       output.appendChild(el('h4', { text: 'コンソール出力' }));
       output.appendChild(el('pre', { className: 'console', text: res.logs.join('\n') }));
     }
+    var shownExplanations = {};
+    function explanation(message) {
+      var text = typeof PSExplain !== 'undefined' ? PSExplain.explain(message) : null;
+      if (!text || shownExplanations[text]) return null;
+      shownExplanations[text] = true;
+      return el('p', { className: 'explain', text: '💡 ' + text });
+    }
     if (res.error) {
       output.appendChild(el('p', { className: 'result-error', role: 'alert', text: res.error }));
+      var ex = explanation(res.error);
+      if (ex) output.appendChild(ex);
     }
     if (withTests) {
       var list = el('ul', { className: 'test-results' });
@@ -249,7 +258,8 @@
         list.appendChild(el('li', { className: r.passed ? 'pass' : 'fail' }, [
           el('span', { className: 'mark', text: r.passed ? '✓' : '✗' }),
           el('span', { text: r.name }),
-          r.passed ? null : el('div', { className: 'detail', text: r.message })
+          r.passed ? null : el('div', { className: 'detail', text: r.message }),
+          r.passed || res.error ? null : explanation(r.message)
         ]));
       });
       output.appendChild(el('h4', { text: 'テスト結果' }));

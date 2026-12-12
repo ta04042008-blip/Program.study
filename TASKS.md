@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P2 T-013 エラーメッセージの日本語解説 — ReferenceError / TypeError / SyntaxError の典型例に「よくある原因」を表示
 - [ ] P2 T-014 エディタの行番号表示 — 依存なしで textarea と同期スクロールする行番号ガター
 - [ ] P2 T-015 1 レッスン複数演習への対応 — meta.json の exercise を exercises 配列に拡張（後方互換を保つ）
 - [ ] P2 T-016 理解度チェック（選択式クイズ） — meta.json に quiz を追加、validate で正答の存在を検査
@@ -21,6 +20,7 @@
 
 ## 完了
 
+- [x] P2 T-013 エラーメッセージの日本語解説 — src/js/explain.js（Chrome/Firefox/Safari の文言に対応）、実行エラーと不合格テストの下に表示
 - [x] P1 T-012 配列メソッドのレッスン追加（09-array-methods） — アロー関数・map/filter/reduce。演習：成績データの集計
 - [x] P1 T-011 文字列操作のレッスン追加（08-strings） — 演習：単語数カウント countWords
 - [x] P1 T-010 オブジェクトのレッスン追加（07-objects） — 演習：買い物かごの合計金額 totalPrice

@@ -90,6 +90,15 @@ try {
   await page.click('#run-btn');
   await page.waitForSelector('#output .result-error');
   check((await page.locator('#output .result-error').textContent()).includes('構文エラー'), 'syntax error is reported');
+  check(await page.locator('#output .explain').count() === 1, 'syntax error has a Japanese explanation');
+  await page.fill('#editor', 'consol.log(1)');
+  await page.click('#run-btn');
+  await page.waitForSelector('#output .result-error');
+  check((await page.locator('#output .explain').textContent()).includes('「consol」'), 'ReferenceError is explained with the misspelled name');
+  await page.fill('#editor', '');
+  await page.click('#check-btn');
+  await page.waitForSelector('#output .result-fail');
+  check(await page.locator('#output .result-error').count() === 0, 'empty code: failing tests, no runtime error');
   await page.fill('#editor', 'document.title = "x"');
   await page.click('#run-btn');
   await page.waitForSelector('#output .result-error');

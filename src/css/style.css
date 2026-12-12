@@ -151,6 +151,8 @@ button small { font-weight: 400; opacity: 0.8; }
 .result-pass { color: var(--pass); font-weight: 700; }
 .result-fail { color: var(--muted); }
 .result-error { color: var(--fail); font-family: var(--mono); font-size: 0.9rem; white-space: pre-wrap; }
+.explain { margin: 6px 0 8px 1.5em; padding: 8px 12px; background: var(--code-bg); border-radius: 8px; font-size: 0.9rem; line-height: 1.6; }
+.output > .explain { margin-left: 0; }
 .error-box { padding: 20px; border: 1px solid var(--fail); border-radius: var(--radius); background: var(--surface); }
 
 .lesson-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
