@@ -107,6 +107,24 @@ try {
   await page.waitForSelector('.error-box');
   check(true, 'unknown course shows an error box');
 
+  console.log('Editor gutter');
+  await page.goto(lessonUrl);
+  await page.waitForSelector('#lesson-body p');
+  const lines = Array.from({ length: 60 }, (_, i) => `console.log(${i + 1});`).join('\n');
+  await page.fill('#editor', lines);
+  check((await page.locator('#gutter').textContent()).split('\n').length === 60, 'gutter shows one number per line');
+  await page.locator('#editor').evaluate((t) => { t.scrollTop = t.scrollHeight; t.dispatchEvent(new Event('scroll')); });
+  const sync = await page.evaluate(() => {
+    const t = document.getElementById('editor'); const g = document.getElementById('gutter');
+    return Math.abs(t.scrollTop - g.scrollTop);
+  });
+  check(sync <= 1, 'gutter scroll follows the editor');
+  const rowsAligned = await page.evaluate(() => {
+    const t = getComputedStyle(document.getElementById('editor')); const g = getComputedStyle(document.getElementById('gutter'));
+    return t.lineHeight === g.lineHeight && t.fontSize === g.fontSize && t.paddingTop === g.paddingTop;
+  });
+  check(rowsAligned, 'gutter rows align with editor rows');
+
   console.log('Mobile layout');
   const mobile = await browser.newPage({ viewport: { width: 375, height: 740 } });
   mobile.on('pageerror', (e) => consoleErrors.push(e.message));

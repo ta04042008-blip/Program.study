@@ -123,11 +123,22 @@ code, pre, textarea { font-family: var(--mono); }
 }
 @media (max-width: 900px) { .exercise { position: static; } }
 .exercise h2 { margin-top: 0; }
-#editor {
-  width: 100%; min-height: 260px; resize: vertical; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--editor-bg); color: var(--editor-text); font-size: 0.92rem; line-height: 1.55; tab-size: 2;
+.editor-wrap {
+  display: flex; border-radius: 8px; border: 1px solid var(--border); background: var(--editor-bg); overflow: hidden;
+  resize: vertical; min-height: 260px; height: 300px;
 }
-#editor:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.editor-wrap:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gutter, #editor { font-family: var(--mono); font-size: 0.92rem; line-height: 1.55; padding: 12px 0; margin: 0; }
+.gutter {
+  flex: 0 0 auto; min-width: 3em; padding-left: 8px; padding-right: 10px; text-align: right; overflow: hidden;
+  color: #7d869a; background: rgba(255, 255, 255, 0.04); border-right: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none; padding-bottom: 40px; /* room to follow the textarea past its horizontal scrollbar */
+}
+#editor {
+  flex: 1; min-width: 0; height: 100%; resize: none; border: 0; padding-left: 12px; padding-right: 12px;
+  background: transparent; color: var(--editor-text); tab-size: 2; white-space: pre; overflow: auto;
+}
+#editor:focus-visible { outline: none; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 button {
   font: inherit; font-size: 0.92rem; padding: 8px 14px; border-radius: 8px; cursor: pointer;

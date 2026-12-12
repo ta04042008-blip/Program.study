@@ -163,9 +163,24 @@
   function setupExercise(course, lesson) {
     var key = lessonKey(course.id, lesson.id);
     var editor = $('#editor');
+    var gutter = $('#gutter');
+    var lineCount = 0;
+    function updateGutter() {
+      var n = editor.value.split('\n').length;
+      if (n !== lineCount) {
+        var nums = [];
+        for (var i = 1; i <= n; i++) nums.push(i);
+        gutter.textContent = nums.join('\n');
+        lineCount = n;
+      }
+      gutter.scrollTop = editor.scrollTop;
+    }
+    editor.addEventListener('input', updateGutter);
+    editor.addEventListener('scroll', function () { gutter.scrollTop = editor.scrollTop; });
     var progress = loadProgress();
     var saved = progress[key] && typeof progress[key].code === 'string' ? progress[key].code : null;
     editor.value = saved !== null ? saved : lesson.exercise.starter;
+    updateGutter();
     updateCompletedBadge(isCompleted(progress, course.id, lesson.id));
 
     var saveTimer = null;
@@ -202,6 +217,7 @@
     $('#reset-btn').addEventListener('click', function () {
       if (!confirm('コードを最初の状態に戻しますか？')) return;
       editor.value = lesson.exercise.starter;
+      updateGutter();
       var p = loadProgress();
       if (p[key]) { delete p[key].code; saveProgress(p); }
     });

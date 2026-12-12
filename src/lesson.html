@@ -23,7 +23,10 @@
         <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden>✓ 完了</span></h2>
         <div id="exercise-instructions" class="prose"></div>
         <label for="editor" class="visually-hidden">コードエディタ</label>
-        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <div class="editor-wrap">
+          <pre id="gutter" class="gutter" aria-hidden="true">1</pre>
+          <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        </div>
         <div class="toolbar">
           <button id="run-btn" type="button">▶ 実行</button>
           <button id="check-btn" type="button" class="primary">✓ 採点する <small>(Ctrl+Enter)</small></button>
