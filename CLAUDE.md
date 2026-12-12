@@ -72,6 +72,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
 content/courses/<course>/course.json            コース定義（lessons の順番が表示順）
 content/courses/<course>/lessons/<id>/          レッスン 1 件
   meta.json  body.md  exercise.md  starter.js  solution.js
+  （演習が複数あるとき：meta.json の "exercises" 配列の 2 件目以降は exercise-2.md / starter-2.js / solution-2.js …）
 scripts/             validate / build / e2e / serve / next-task
 tests/               ユニットテスト
 .github/workflows/   ci / deploy / autonomous-dev
@@ -80,6 +81,7 @@ tests/               ユニットテスト
 ## 8. 教材の追加手順（生成 → 検査 → 修正 → 登録 を一括で）
 
 1. `content/courses/<course>/lessons/<id>/` に 5 ファイルを作成。`meta.json` の `status` は最初 `draft`。
+   演習が 1 つなら `"exercise": {hints, tests}`、複数なら `"exercises": [{title, hints, tests}, ...]`（2 件目以降は `-2` 付きのファイル）。
 2. `course.json` の `lessons` に ID を追加。
 3. `npm run validate` が通るまで修正（再試行上限 3 回のルールを適用）。
 4. `QUALITY.md` の教材チェックリストを自己レビューし、満たしたら `status` を `published` にする。

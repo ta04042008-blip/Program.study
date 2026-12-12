@@ -19,9 +19,19 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e) { /* storage full or disabled */ }
   }
   function lessonKey(courseId, lessonId) { return courseId + '/' + lessonId; }
-  function isCompleted(p, courseId, lessonId) {
-    var entry = p[lessonKey(courseId, lessonId)];
+  // The first exercise keeps the historic key so progress saved before multi-exercise lessons still counts.
+  function exerciseKey(courseId, lessonId, index) {
+    return lessonKey(courseId, lessonId) + (index === 0 ? '' : '#' + (index + 1));
+  }
+  function isExerciseCompleted(p, courseId, lessonId, index) {
+    var entry = p[exerciseKey(courseId, lessonId, index)];
     return !!(entry && entry.completed);
+  }
+  // `lesson` is a catalog entry { id, exercises }; a lesson is complete when every exercise is.
+  function isCompleted(p, courseId, lesson) {
+    var n = lesson.exercises || 1;
+    for (var i = 0; i < n; i++) if (!isExerciseCompleted(p, courseId, lesson.id, i)) return false;
+    return true;
   }
 
   // ---------- helpers ----------
@@ -62,7 +72,7 @@
     var list = $('#course-list');
     list.innerHTML = '';
     catalog.courses.forEach(function (course) {
-      var done = course.lessons.filter(function (l) { return isCompleted(progress, course.id, l.id); }).length;
+      var done = course.lessons.filter(function (l) { return isCompleted(progress, course.id, l); }).length;
       var total = course.lessons.length;
       var card = el('a', { className: 'card', href: 'course.html?c=' + encodeURIComponent(course.id) }, [
         el('h3', { text: course.title }),
@@ -98,14 +108,14 @@
     var progress = loadProgress();
     $('#course-title').textContent = course.title;
     $('#course-description').textContent = course.description;
-    var done = course.lessons.filter(function (l) { return isCompleted(progress, course.id, l.id); }).length;
+    var done = course.lessons.filter(function (l) { return isCompleted(progress, course.id, l); }).length;
     var holder = $('#course-progress');
     holder.innerHTML = '';
     holder.appendChild(progressBar(done, course.lessons.length));
     var list = $('#lesson-list');
     list.innerHTML = '';
     course.lessons.forEach(function (lesson, idx) {
-      var completed = isCompleted(progress, course.id, lesson.id);
+      var completed = isCompleted(progress, course.id, lesson);
       list.appendChild(el('li', { className: completed ? 'completed' : '' }, [
         el('a', { href: 'lesson.html?c=' + encodeURIComponent(course.id) + '&l=' + encodeURIComponent(lesson.id) }, [
           el('span', { className: 'num', text: String(idx + 1) }),
@@ -134,7 +144,6 @@
       $('#lesson-title').textContent = lesson.title;
       $('#lesson-step').textContent = 'レッスン ' + (idx + 1) + ' / ' + course.lessons.length;
       $('#lesson-body').innerHTML = PSMarkdown.render(lesson.body);
-      $('#exercise-instructions').innerHTML = PSMarkdown.render(lesson.exercise.instructions);
       setupNav(course, idx);
       setupExercise(course, lesson);
     }).catch(function (e) { showError(e.message); });
@@ -161,10 +170,18 @@
   }
 
   function setupExercise(course, lesson) {
-    var key = lessonKey(course.id, lesson.id);
+    var exercises = lesson.exercises || [];
     var editor = $('#editor');
     var gutter = $('#gutter');
+    var hintBtn = $('#hint-btn');
+    var current = 0;
+    var hintIndex = 0;
     var lineCount = 0;
+    var saveTimer = null;
+
+    function ex() { return exercises[current]; }
+    function key() { return exerciseKey(course.id, lesson.id, current); }
+
     function updateGutter() {
       var n = editor.value.split('\n').length;
       if (n !== lineCount) {
@@ -175,23 +192,74 @@
       }
       gutter.scrollTop = editor.scrollTop;
     }
-    editor.addEventListener('input', updateGutter);
-    editor.addEventListener('scroll', function () { gutter.scrollTop = editor.scrollTop; });
-    var progress = loadProgress();
-    var saved = progress[key] && typeof progress[key].code === 'string' ? progress[key].code : null;
-    editor.value = saved !== null ? saved : lesson.exercise.starter;
-    updateGutter();
-    updateCompletedBadge(isCompleted(progress, course.id, lesson.id));
 
-    var saveTimer = null;
-    editor.addEventListener('input', function () {
+    function saveDraftNow() {
+      if (saveTimer === null) return;
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(function () {
-        var p = loadProgress();
-        p[key] = Object.assign({}, p[key], { code: editor.value });
-        saveProgress(p);
-      }, 400);
+      saveTimer = null;
+      var p = loadProgress();
+      p[key()] = Object.assign({}, p[key()], { code: editor.value });
+      saveProgress(p);
+    }
+
+    // Tabs are only shown when the lesson has more than one exercise.
+    var tabs = $('#exercise-tabs');
+    tabs.innerHTML = '';
+    tabs.hidden = exercises.length < 2;
+    exercises.forEach(function (e, i) {
+      var b = el('button', {
+        type: 'button', role: 'tab', id: 'exercise-tab-' + (i + 1),
+        'aria-controls': 'exercise-panel', className: 'tab'
+      });
+      b.addEventListener('click', function () { select(i); });
+      tabs.appendChild(b);
     });
+
+    function refreshTabs() {
+      var p = loadProgress();
+      Array.prototype.forEach.call(tabs.children, function (b, i) {
+        var done = isExerciseCompleted(p, course.id, lesson.id, i);
+        var title = exercises[i].title ? '：' + exercises[i].title : '';
+        b.textContent = (done ? '✓ ' : '') + '演習 ' + (i + 1) + title;
+        b.setAttribute('aria-selected', i === current ? 'true' : 'false');
+        b.tabIndex = i === current ? 0 : -1;
+        b.classList.toggle('done', done);
+      });
+      updateCompletedBadge(isExerciseCompleted(p, course.id, lesson.id, current));
+    }
+
+    function select(i) {
+      saveDraftNow();
+      current = i;
+      var p = loadProgress();
+      var saved = p[key()] && typeof p[key()].code === 'string' ? p[key()].code : null;
+      $('#exercise-instructions').innerHTML = PSMarkdown.render(ex().instructions);
+      editor.value = saved !== null ? saved : ex().starter;
+      editor.scrollTop = 0;
+      updateGutter();
+      hintIndex = 0;
+      $('#hints').innerHTML = '';
+      hintBtn.hidden = (ex().hints || []).length === 0;
+      hintBtn.disabled = false;
+      $('#output').innerHTML = '';
+      if (exercises.length > 1) $('#exercise-panel').setAttribute('aria-labelledby', 'exercise-tab-' + (current + 1));
+      refreshTabs();
+    }
+
+    tabs.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      var next = (current + (e.key === 'ArrowRight' ? 1 : exercises.length - 1)) % exercises.length;
+      select(next);
+      tabs.children[next].focus();
+    });
+
+    editor.addEventListener('input', function () {
+      updateGutter();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveDraftNow, 400);
+    });
+    editor.addEventListener('scroll', function () { gutter.scrollTop = editor.scrollTop; });
     editor.addEventListener('keydown', function (e) {
       if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
@@ -199,15 +267,12 @@
         editor.setRangeText('  ', s, editor.selectionEnd, 'end');
       } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
-        check();
+        execute(true);
       }
     });
 
-    var hintIndex = 0;
-    var hints = lesson.exercise.hints || [];
-    var hintBtn = $('#hint-btn');
-    hintBtn.hidden = hints.length === 0;
     hintBtn.addEventListener('click', function () {
+      var hints = ex().hints || [];
       if (hintIndex >= hints.length) return;
       $('#hints').appendChild(el('li', { text: hints[hintIndex] }));
       hintIndex++;
@@ -216,33 +281,46 @@
 
     $('#reset-btn').addEventListener('click', function () {
       if (!confirm('コードを最初の状態に戻しますか？')) return;
-      editor.value = lesson.exercise.starter;
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      editor.value = ex().starter;
       updateGutter();
       var p = loadProgress();
-      if (p[key]) { delete p[key].code; saveProgress(p); }
+      if (p[key()]) { delete p[key()].code; saveProgress(p); }
     });
     $('#run-btn').addEventListener('click', function () { execute(false); });
-    $('#check-btn').addEventListener('click', check);
-
-    function check() { execute(true); }
+    $('#check-btn').addEventListener('click', function () { execute(true); });
 
     function execute(withTests) {
+      var index = current;
       var output = $('#output');
       var buttons = [$('#run-btn'), $('#check-btn')];
       buttons.forEach(function (b) { b.disabled = true; });
       output.innerHTML = '';
       output.appendChild(el('p', { className: 'muted', text: '実行中…' }));
-      PSRunner.run(editor.value, withTests ? lesson.exercise.tests : []).then(function (res) {
+      var code = editor.value;
+      PSRunner.run(code, withTests ? ex().tests : []).then(function (res) {
         buttons.forEach(function (b) { b.disabled = false; });
+        if (index !== current) return; // the learner switched exercises while this was running
         renderResult(res, withTests);
         if (withTests && res.passed) {
           var p = loadProgress();
-          p[key] = Object.assign({}, p[key], { code: editor.value, completed: true, completedAt: new Date().toISOString() });
+          p[key()] = Object.assign({}, p[key()], { code: code, completed: true, completedAt: new Date().toISOString() });
           saveProgress(p);
-          updateCompletedBadge(true);
+          refreshTabs();
+          if (exercises.length > 1 && isCompleted(p, course.id, { id: lesson.id, exercises: exercises.length })) {
+            output.appendChild(el('p', { className: 'result-pass', text: 'このレッスンの演習をすべて完了しました！' }));
+          } else if (index + 1 < exercises.length) {
+            var nextBtn = el('button', { type: 'button', className: 'primary', text: '次の演習へ →' });
+            nextBtn.addEventListener('click', function () { select(index + 1); tabs.children[index + 1].focus(); });
+            output.appendChild(nextBtn);
+          }
         }
       });
     }
+
+    window.addEventListener('pagehide', saveDraftNow);
+    select(0);
   }
 
   function updateCompletedBadge(done) {

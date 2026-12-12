@@ -21,6 +21,8 @@
       <article id="lesson-body" class="prose"></article>
       <section class="exercise" aria-labelledby="exercise-heading">
         <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden>✓ 完了</span></h2>
+        <div id="exercise-tabs" class="tabs" role="tablist" aria-label="演習の切り替え" hidden></div>
+        <div id="exercise-panel" role="tabpanel">
         <div id="exercise-instructions" class="prose"></div>
         <label for="editor" class="visually-hidden">コードエディタ</label>
         <div class="editor-wrap">
@@ -35,6 +37,7 @@
         </div>
         <ol id="hints" class="hints"></ol>
         <div id="output" class="output" aria-live="polite"></div>
+        </div>
       </section>
     </div>
     <nav class="lesson-nav">

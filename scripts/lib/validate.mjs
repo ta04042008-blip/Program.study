@@ -1,7 +1,7 @@
 // Semantic validation of course content. Pure function: returns a report, never exits.
 import { createRequire } from 'node:module';
 import { runCode } from './node-runner.mjs';
-import { loadContent } from './content.mjs';
+import { loadContent, exerciseFiles, exerciseMetas } from './content.mjs';
 
 const require = createRequire(import.meta.url);
 const markdown = require('../../src/js/markdown.js');
@@ -26,6 +26,71 @@ function checkMarkdown(label, src, errors) {
   if (/\b(TODO|FIXME|TBD)\b/.test(src)) errors.push(`${label}: TODO/FIXME などの未完成マーカーが残っています`);
 }
 
+/** Lessons from loadContent() carry `exercises`; hand-built fixtures may use the legacy flat shape. */
+function lessonExercises(lesson) {
+  if (Array.isArray(lesson.exercises)) return lesson.exercises;
+  return exerciseMetas(lesson.meta).map((m, i) => ({
+    index: i,
+    meta: m,
+    files: exerciseFiles(i),
+    instructions: i === 0 ? lesson.instructions : null,
+    starter: i === 0 ? lesson.starter : null,
+    solution: i === 0 ? lesson.solution : null
+  }));
+}
+
+function validateExercise(ex, files, prefix, errors, warnings) {
+  const start = errors.length;
+  const meta = ex.meta;
+  if (!meta || typeof meta !== 'object') {
+    errors.push(prefix + '演習の定義がオブジェクトではありません');
+    return;
+  }
+  if (meta.title !== undefined && !isNonEmptyString(meta.title)) errors.push(prefix + 'title は空でない文字列にしてください');
+  const mdErrors = [];
+  checkMarkdown(files.instructions, ex.instructions, mdErrors);
+  mdErrors.forEach((e) => errors.push(prefix + e));
+  if (!Array.isArray(meta.hints) || !meta.hints.every(isNonEmptyString)) errors.push(prefix + 'hints は文字列の配列にしてください');
+  else if (meta.hints.length === 0) warnings.push(prefix + 'ヒントがありません');
+
+  const tests = meta.tests;
+  if (!Array.isArray(tests) || tests.length < MIN_TESTS) {
+    errors.push(`${prefix}tests は ${MIN_TESTS} 件以上必要です`);
+    return;
+  }
+  const names = new Set();
+  tests.forEach((t, i) => {
+    if (!t || !isNonEmptyString(t.name) || !isNonEmptyString(t.code)) errors.push(`${prefix}tests[${i}] に name と code が必要です`);
+    else if (names.has(t.name)) errors.push(`${prefix}テスト名が重複しています: ${t.name}`);
+    else names.add(t.name);
+  });
+  if (typeof ex.starter !== 'string') errors.push(`${prefix}${files.starter} がありません`);
+  if (!isNonEmptyString(ex.solution)) errors.push(`${prefix}${files.solution} がありません`);
+  if (errors.length > start) return;
+
+  // The reference solution must pass every test, twice (determinism).
+  for (let round = 1; round <= 2; round++) {
+    const res = runCode(ex.solution, tests);
+    if (!res.passed) {
+      const failed = res.results.filter((r) => !r.passed).map((r) => `「${r.name}」: ${r.message}`);
+      errors.push(`${prefix}模範解答がテストに合格しません（${round}回目）${res.error ? ' ' + res.error : ''} ${failed.join(' / ')}`.trim());
+      break;
+    }
+  }
+  // The starter code must run without a syntax error and must NOT pass (otherwise the exercise is trivial).
+  const starterRes = runCode(ex.starter, tests);
+  if (starterRes.error && starterRes.error.startsWith('構文エラー')) errors.push(`${prefix}${files.starter} に構文エラーがあります: ${starterRes.error}`);
+  if (starterRes.passed) errors.push(`${prefix}初期コード（${files.starter}）のままでテストに合格してしまいます`);
+  // Every test must be able to fail: each must fail on the starter OR on an empty program.
+  const emptyRes = runCode('', tests);
+  tests.forEach((t, i) => {
+    if (starterRes.results[i] && starterRes.results[i].passed && emptyRes.results[i] && emptyRes.results[i].passed) {
+      errors.push(`${prefix}テスト「${t.name}」は何も書かなくても合格してしまいます`);
+    }
+  });
+  if (ex.solution.trim() === String(ex.starter).trim()) errors.push(`${prefix}${files.starter} と ${files.solution} が同一です`);
+}
+
 export function validateLesson(courseId, lesson) {
   const errors = [];
   const warnings = [];
@@ -45,54 +110,22 @@ export function validateLesson(courseId, lesson) {
   if (isNonEmptyString(lesson.body) && lesson.body.trim().length < MIN_BODY_CHARS) {
     errors.push(`body.md が短すぎます（${MIN_BODY_CHARS}文字以上）`);
   }
-  checkMarkdown('exercise.md', lesson.instructions, errors);
-
-  const ex = meta.exercise;
-  if (!ex || typeof ex !== 'object') {
-    errors.push('exercise がありません');
+  if (meta.exercise !== undefined && meta.exercises !== undefined) errors.push('exercise と exercises は同時に指定できません');
+  const exercises = lessonExercises(lesson);
+  if (exercises.length === 0) {
+    errors.push('exercise（または exercises）がありません');
     return { label, errors, warnings, status: meta.status };
   }
-  if (!Array.isArray(ex.hints) || !ex.hints.every(isNonEmptyString)) errors.push('exercise.hints は文字列の配列にしてください');
-  else if (ex.hints.length === 0) warnings.push('ヒントがありません');
-
-  const tests = ex.tests;
-  if (!Array.isArray(tests) || tests.length < MIN_TESTS) {
-    errors.push(`exercise.tests は ${MIN_TESTS} 件以上必要です`);
-    return { label, errors, warnings, status: meta.status };
-  }
-  const names = new Set();
-  tests.forEach((t, i) => {
-    if (!t || !isNonEmptyString(t.name) || !isNonEmptyString(t.code)) errors.push(`tests[${i}] に name と code が必要です`);
-    else if (names.has(t.name)) errors.push(`テスト名が重複しています: ${t.name}`);
-    else names.add(t.name);
+  const expected = new Set();
+  exercises.forEach((ex) => {
+    const prefix = exercises.length > 1 ? `演習${ex.index + 1}: ` : '';
+    const files = ex.files || exerciseFiles(ex.index);
+    Object.values(files).forEach((f) => expected.add(f));
+    validateExercise(ex, files, prefix, errors, warnings);
   });
-
-  if (typeof lesson.starter !== 'string') errors.push('starter.js がありません');
-  if (!isNonEmptyString(lesson.solution)) errors.push('solution.js がありません');
-  if (errors.length) return { label, errors, warnings, status: meta.status };
-
-  // The reference solution must pass every test, twice (determinism).
-  for (let round = 1; round <= 2; round++) {
-    const res = runCode(lesson.solution, tests);
-    if (!res.passed) {
-      const failed = res.results.filter((r) => !r.passed).map((r) => `「${r.name}」: ${r.message}`);
-      errors.push(`模範解答がテストに合格しません（${round}回目）${res.error ? ' ' + res.error : ''} ${failed.join(' / ')}`.trim());
-      break;
-    }
+  for (const f of lesson.extraFiles || []) {
+    if (!expected.has(f)) errors.push(`${f} に対応する演習が meta.json にありません`);
   }
-  // The starter code must run without a syntax error and must NOT pass (otherwise the exercise is trivial).
-  const starterRes = runCode(lesson.starter, tests);
-  if (starterRes.error && starterRes.error.startsWith('構文エラー')) errors.push(`starter.js に構文エラーがあります: ${starterRes.error}`);
-  if (starterRes.passed) errors.push('初期コード（starter.js）のままでテストに合格してしまいます');
-  // Every test must be able to fail: each must fail on the starter OR on an empty program.
-  const emptyRes = runCode('', tests);
-  tests.forEach((t, i) => {
-    if (starterRes.results[i] && starterRes.results[i].passed && emptyRes.results[i] && emptyRes.results[i].passed) {
-      errors.push(`テスト「${t.name}」は何も書かなくても合格してしまいます`);
-    }
-  });
-  if (lesson.solution.trim() === String(lesson.starter).trim()) errors.push('starter.js と solution.js が同一です');
-
   return { label, errors, warnings, status: meta.status };
 }
 

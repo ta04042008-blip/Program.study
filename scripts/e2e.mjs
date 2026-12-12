@@ -61,16 +61,27 @@ try {
       const src = sources.get(`${course.id}/${lesson.id}`);
       await page.goto(base + `lesson.html?c=${course.id}&l=${lesson.id}`);
       await page.waitForSelector('#lesson-body h2, #lesson-body p');
-      check((await page.locator('#editor').inputValue()) === src.starter, `${lesson.id}: starter code loaded`);
-      check(!(await page.locator('#completed-badge').isVisible()), `${lesson.id}: completed badge hidden before solving`);
-      await page.click('#check-btn');
-      await page.waitForSelector('#output .result-fail, #output .result-pass');
-      check(await page.locator('#output .result-fail').count() === 1, `${lesson.id}: starter does not pass`);
-      await page.fill('#editor', src.solution);
-      await page.click('#check-btn');
-      await page.waitForSelector('#output .result-pass, #output .result-fail');
-      check(await page.locator('#output .result-pass').count() === 1, `${lesson.id}: solution passes in the browser`);
-      check(await page.locator('#completed-badge').isVisible(), `${lesson.id}: completed badge shown`);
+      const multi = src.exercises.length > 1;
+      check((await page.locator('#exercise-tabs').isVisible()) === multi, `${lesson.id}: exercise tabs ${multi ? 'shown' : 'hidden'}`);
+      for (const ex of src.exercises) {
+        const tag = `${lesson.id}${multi ? ' #' + (ex.index + 1) : ''}`;
+        if (multi) await page.click(`#exercise-tab-${ex.index + 1}`);
+        check((await page.locator('#editor').inputValue()) === ex.starter, `${tag}: starter code loaded`);
+        check(!(await page.locator('#completed-badge').isVisible()), `${tag}: completed badge hidden before solving`);
+        await page.click('#check-btn');
+        await page.waitForSelector('#output .result-fail, #output .result-pass');
+        check(await page.locator('#output .result-fail').count() === 1, `${tag}: starter does not pass`);
+        await page.fill('#editor', ex.solution);
+        await page.click('#check-btn');
+        await page.waitForSelector('#output .result-pass, #output .result-fail');
+        check(await page.locator('#output .result-pass').count() >= 1, `${tag}: solution passes in the browser`);
+        check(await page.locator('#completed-badge').isVisible(), `${tag}: completed badge shown`);
+      }
+      if (multi) {
+        await page.click('#exercise-tab-1');
+        check((await page.locator('#editor').inputValue()) === src.exercises[0].solution, `${lesson.id}: switching tabs restores each exercise's code`);
+        check((await page.locator('#exercise-tabs .tab.done').count()) === src.exercises.length, `${lesson.id}: every tab marked done`);
+      }
     }
     await page.goto(base + 'course.html?c=' + course.id);
     await page.waitForSelector('#lesson-list li');
@@ -106,6 +117,26 @@ try {
   await page.goto(base + 'lesson.html?c=nope&l=nope');
   await page.waitForSelector('.error-box');
   check(true, 'unknown course shows an error box');
+
+  console.log('Multi-exercise progress');
+  const multiLesson = [...sources.entries()].find(([, l]) => l.exercises.length > 1);
+  if (multiLesson) {
+    const [label] = multiLesson;
+    const [cId, lId] = label.split('/');
+    // Only the first exercise solved (legacy key) → lesson must not count as completed.
+    await page.evaluate(([c, l]) => localStorage.setItem('ps.progress.v1', JSON.stringify({ [c + '/' + l]: { completed: true } })), [cId, lId]);
+    await page.goto(base + 'course.html?c=' + cId);
+    await page.waitForSelector('#lesson-list li');
+    check(await page.locator('#lesson-list li.completed').count() === 0, 'lesson with an unsolved exercise is not completed');
+    await page.goto(base + `lesson.html?c=${cId}&l=${lId}`);
+    await page.waitForSelector('#exercise-tabs .tab');
+    check((await page.locator('#exercise-tab-1').textContent()).startsWith('✓'), 'legacy progress key marks exercise 1 done');
+    await page.focus('#exercise-tab-1');
+    await page.keyboard.press('ArrowRight');
+    check((await page.locator('#exercise-tab-2').getAttribute('aria-selected')) === 'true', 'arrow keys switch exercise tabs');
+  } else {
+    check(false, 'at least one lesson has multiple exercises');
+  }
 
   console.log('Editor gutter');
   await page.goto(lessonUrl);

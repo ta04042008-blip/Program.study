@@ -62,3 +62,43 @@ test('validator rejects bad metadata', () => {
   assert.ok(errs.some((e) => e.includes('status')));
   assert.ok(errs.some((e) => e.includes('meta.id')));
 });
+
+function multiLesson() {
+  const ex = (i, solution) => ({
+    index: i,
+    meta: { hints: ['h'], tests: [{ name: 'a', code: 'assert.equal(f(), 1);' }, { name: 'b', code: 'assert.equal(f() * 2, 2);' }] },
+    instructions: '関数 f を作る',
+    starter: 'function f() {}',
+    solution
+  });
+  const l = lesson();
+  delete l.meta.exercise;
+  l.meta.exercises = [{}, {}];
+  l.exercises = [ex(0, 'function f() { return 1; }'), ex(1, 'function f() { return 1; }')];
+  l.extraFiles = ['exercise-2.md', 'solution-2.js', 'starter-2.js'];
+  return l;
+}
+
+test('validator accepts a lesson with several exercises', () => {
+  assert.deepEqual(validateLesson('c', multiLesson()).errors, []);
+});
+
+test('validator reports which exercise is broken', () => {
+  const l = multiLesson();
+  l.exercises[1].solution = 'function f() { return 3; }';
+  const errs = validateLesson('c', l).errors;
+  assert.ok(errs.some((e) => e.startsWith('演習2: 模範解答')), errs.join('\n'));
+  assert.ok(!errs.some((e) => e.startsWith('演習1')));
+});
+
+test('validator rejects exercise files without a matching exercise', () => {
+  const l = multiLesson();
+  l.extraFiles.push('starter-3.js');
+  assert.ok(validateLesson('c', l).errors.some((e) => e.includes('starter-3.js')));
+});
+
+test('validator rejects exercise and exercises together', () => {
+  const l = multiLesson();
+  l.meta.exercise = {};
+  assert.ok(validateLesson('c', l).errors.some((e) => e.includes('同時に指定できません')));
+});

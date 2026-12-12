@@ -25,6 +25,34 @@ function parseJSON(file, problems) {
   }
 }
 
+/** File names of the n-th exercise (0-based). The first one keeps the historic names. */
+export function exerciseFiles(index) {
+  const suffix = index === 0 ? '' : `-${index + 1}`;
+  return { instructions: `exercise${suffix}.md`, starter: `starter${suffix}.js`, solution: `solution${suffix}.js` };
+}
+
+/** meta.exercises (array) or the legacy meta.exercise (object) → array of exercise metadata. */
+export function exerciseMetas(meta) {
+  if (!meta) return [];
+  if (Array.isArray(meta.exercises)) return meta.exercises;
+  if (meta.exercise && typeof meta.exercise === 'object') return [meta.exercise];
+  return [];
+}
+
+function loadExercises(lessonPath, meta) {
+  return exerciseMetas(meta).map((m, i) => {
+    const f = exerciseFiles(i);
+    return {
+      index: i,
+      meta: m,
+      files: f,
+      instructions: readIfExists(path.join(lessonPath, f.instructions)),
+      starter: readIfExists(path.join(lessonPath, f.starter)),
+      solution: readIfExists(path.join(lessonPath, f.solution))
+    };
+  });
+}
+
 /**
  * Returns { courses: [{ dir, course, lessons: [{ dir, meta, body, instructions, starter, solution }] , orphans }], problems }
  * `problems` here only covers files that could not be read/parsed; semantic checks live in validate.mjs.
@@ -50,14 +78,14 @@ export function loadContent(contentDir = CONTENT_DIR) {
         problems.push(`${cdir}: course.json に記載されたレッスン ${ldir} のディレクトリがありません`);
         continue;
       }
+      const meta = parseJSON(path.join(lp, 'meta.json'), problems);
       lessons.push({
         dir: String(ldir),
         path: lp,
-        meta: parseJSON(path.join(lp, 'meta.json'), problems),
+        meta,
         body: readIfExists(path.join(lp, 'body.md')),
-        instructions: readIfExists(path.join(lp, 'exercise.md')),
-        starter: readIfExists(path.join(lp, 'starter.js')),
-        solution: readIfExists(path.join(lp, 'solution.js'))
+        exercises: loadExercises(lp, meta),
+        extraFiles: fs.readdirSync(lp).filter((f) => /^(exercise|starter|solution)-\d+\.(md|js)$/.test(f)).sort()
       });
     }
     const orphans = existing.filter((d) => !listed.includes(d)).sort();

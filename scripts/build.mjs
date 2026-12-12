@@ -40,13 +40,14 @@ for (const c of content.courses) {
       title: l.meta.title,
       objectives: l.meta.objectives,
       body: l.body,
-      exercise: {
-        instructions: l.instructions,
-        starter: l.starter,
-        hints: l.meta.exercise.hints,
-        tests: l.meta.exercise.tests
-      }
-      // solution.js is intentionally not published.
+      exercises: l.exercises.map((ex) => ({
+        title: ex.meta.title || null,
+        instructions: ex.instructions,
+        starter: ex.starter,
+        hints: ex.meta.hints,
+        tests: ex.meta.tests
+      }))
+      // solution*.js are intentionally not published.
     };
     fs.writeFileSync(path.join(outDir, `${l.meta.id}.json`), JSON.stringify(data));
     lessonCount++;
@@ -57,7 +58,7 @@ for (const c of content.courses) {
     description: c.course.description,
     level: c.course.level,
     language: c.course.language,
-    lessons: lessons.map((l) => ({ id: l.meta.id, title: l.meta.title }))
+    lessons: lessons.map((l) => ({ id: l.meta.id, title: l.meta.title, exercises: l.exercises.length }))
   });
 }
 fs.writeFileSync(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog, null, 2));

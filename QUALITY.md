@@ -16,7 +16,8 @@ CI（`.github/workflows/ci.yml`）が全ゲートを実行する。デプロイ�
 ## 2. 教材の基準
 
 自動検査（`scripts/lib/validate.mjs`）：
-- `meta.json` の必須項目（id = ディレクトリ名、title、status、objectives、exercise.hints、exercise.tests ≥ 2）
+- `meta.json` の必須項目（id = ディレクトリ名、title、status、objectives、各演習の hints と tests ≥ 2）
+- 演習が複数ある場合、すべての演習で以下の検査を行う。対応する演習のない `exercise-N.md` / `starter-N.js` / `solution-N.js` があればエラー
 - `body.md` は 200 文字以上、コードブロックが閉じている、TODO/FIXME が残っていない、描画結果に `<script>` がない
 - 模範解答 `solution.js` が全テストに 2 回連続で合格（決定性）
 - 初期コード `starter.js` は構文エラーがなく、かつテストに **合格しない**

@@ -2,17 +2,65 @@
   "id": "05-loops",
   "title": "繰り返し：for 文で何度も実行する",
   "status": "published",
-  "objectives": ["for 文で決まった回数の繰り返しができる", "繰り返しの中で値を足し合わせられる"],
-  "exercise": {
-    "hints": [
-      "合計を入れる変数を let sum = 0; で用意しておきます。",
-      "for (let i = 1; i <= n; i++) { sum = sum + i; } のように足していき、最後に return sum; します。"
-    ],
-    "tests": [
-      { "name": "sumTo(1) は 1", "code": "assert.equal(sumTo(1), 1);" },
-      { "name": "sumTo(10) は 55", "code": "assert.equal(sumTo(10), 55);" },
-      { "name": "sumTo(100) は 5050", "code": "assert.equal(sumTo(100), 5050);" },
-      { "name": "sumTo(0) は 0", "code": "assert.equal(sumTo(0), 0);" }
-    ]
-  }
+  "objectives": [
+    "for 文で決まった回数の繰り返しができる",
+    "繰り返しの中で値を足し合わせられる",
+    "繰り返しの中で値を掛け合わせられる"
+  ],
+  "exercises": [
+    {
+      "title": "合計を求める",
+      "hints": [
+        "合計を入れる変数を let sum = 0; で用意しておきます。",
+        "for (let i = 1; i <= n; i++) { sum = sum + i; } のように足していき、最後に return sum; します。"
+      ],
+      "tests": [
+        {
+          "name": "sumTo(1) は 1",
+          "code": "assert.equal(sumTo(1), 1);"
+        },
+        {
+          "name": "sumTo(10) は 55",
+          "code": "assert.equal(sumTo(10), 55);"
+        },
+        {
+          "name": "sumTo(100) は 5050",
+          "code": "assert.equal(sumTo(100), 5050);"
+        },
+        {
+          "name": "sumTo(0) は 0",
+          "code": "assert.equal(sumTo(0), 0);"
+        }
+      ]
+    },
+    {
+      "title": "掛け算を繰り返す",
+      "hints": [
+        "掛け算の結果を入れる変数は 0 ではなく 1 から始めます（0 に何を掛けても 0 になるため）。",
+        "let result = 1; for (let i = 1; i <= n; i++) { result *= i; } のように掛けていき、最後に return result; します。"
+      ],
+      "tests": [
+        {
+          "name": "factorial(1) は 1",
+          "code": "assert.equal(factorial(1), 1);"
+        },
+        {
+          "name": "factorial(3) は 6",
+          "code": "assert.equal(factorial(3), 6);"
+        },
+        {
+          "name": "factorial(5) は 120",
+          "code": "assert.equal(factorial(5), 120);"
+        },
+        {
+          "name": "factorial(10) は 3628800",
+          "code": "assert.equal(factorial(10), 3628800);"
+        },
+        {
+          "name": "factorial(0) は 1",
+          "code": "assert.equal(factorial(0), 1);"
+        }
+      ]
+    }
+  ]
 }
