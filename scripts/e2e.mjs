@@ -88,6 +88,29 @@ try {
     check(await page.locator('#lesson-list li.completed').count() === course.lessons.length, 'completion persisted in localStorage');
   }
 
+  console.log('Progress export / import');
+  {
+    const first = catalog.courses[0];
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#export-btn')]);
+    const exported = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+    check(exported.app === 'program.study' && Object.keys(exported.progress).length >= first.lessons.length, 'export contains the completed lessons');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await page.waitForSelector('#course-list .card');
+    check((await page.locator('.progress-label').first().textContent()).startsWith('0 /'), 'progress cleared');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-btn')]);
+    await chooser.setFiles({ name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
+    await page.waitForSelector('#data-status.result-pass');
+    const label = await page.locator('.progress-label').first().textContent();
+    check(label.startsWith(first.lessons.length + ' /'), 'import restores progress (' + label + ')');
+    const [chooser2] = await Promise.all([page.waitForEvent('filechooser'), page.click('#import-btn')]);
+    await chooser2.setFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+    await page.waitForSelector('#data-status.result-error');
+    check((await page.locator('#data-status').textContent()).includes('進捗ファイルではありません'), 'invalid file is rejected with a message');
+  }
+
   const first = catalog.courses[0];
   const lessonUrl = base + `lesson.html?c=${first.id}&l=${first.lessons[0].id}`;
   console.log('Error handling');

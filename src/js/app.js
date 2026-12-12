@@ -1,5 +1,5 @@
 /* Program.study front-end. Pages: index (course list), course (lesson list), lesson (study + exercise). */
-/* global PSMarkdown, PSRunner, PSExplain */
+/* global PSMarkdown, PSRunner, PSExplain, PSProgress */
 (function () {
   'use strict';
 
@@ -86,6 +86,45 @@
       list.appendChild(card);
     });
     if (!catalog.courses.length) list.appendChild(el('p', { text: '公開中のコースはまだありません。' }));
+  }
+
+  function setupDataTools(catalog) {
+    var status = $('#data-status');
+    var fileInput = $('#import-file');
+    $('#export-btn').addEventListener('click', function () {
+      var data = PSProgress.exportData(loadProgress());
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var a = el('a', { href: URL.createObjectURL(blob), download: 'program-study-progress-' + data.exportedAt.slice(0, 10) + '.json' });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      status.className = 'muted';
+      status.textContent = Object.keys(data.progress).length + ' 件の記録を書き出しました。';
+    });
+    $('#import-btn').addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        status.className = 'result-error';
+        status.textContent = 'ファイルが大きすぎます（5MB まで）。';
+        return;
+      }
+      file.text().then(function (text) {
+        var imported = PSProgress.parseImport(text);
+        var count = Object.keys(imported.progress).length;
+        if (!confirm(count + ' 件の記録を読み込み、今の進捗と統合します。よろしいですか？')) return;
+        saveProgress(PSProgress.merge(loadProgress(), imported.progress));
+        renderIndex(catalog);
+        status.className = 'result-pass';
+        status.textContent = count + ' 件の記録を読み込みました。' + (imported.skipped ? '（形式が正しくない ' + imported.skipped + ' 件はスキップ）' : '');
+      }).catch(function (e) {
+        status.className = 'result-error';
+        status.textContent = e.message;
+      });
+    });
   }
 
   function progressBar(done, total) {
@@ -416,7 +455,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var page = document.body.getAttribute('data-page');
     getJSON('data/catalog.json').then(function (catalog) {
-      if (page === 'index') renderIndex(catalog);
+      if (page === 'index') { renderIndex(catalog); setupDataTools(catalog); }
       else if (page === 'course') renderCourse(catalog);
       else if (page === 'lesson') renderLesson(catalog);
     }).catch(function (e) { showError(e.message); });
