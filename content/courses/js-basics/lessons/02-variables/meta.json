@@ -1,0 +1,16 @@
+{
+  "id": "02-variables",
+  "title": "変数と定数：値に名前をつける",
+  "status": "published",
+  "objectives": ["let と const の使い分けがわかる", "テンプレートリテラルで文字列を組み立てられる"],
+  "exercise": {
+    "hints": [
+      "合計は price と count を掛け算（*）して求めます。",
+      "テンプレートリテラルはバッククォート ` で囲み、${total} のように変数を埋め込みます。"
+    ],
+    "tests": [
+      { "name": "変数 total に合計金額が入っている", "code": "assert.equal(total, 360, 'total の値が正しくありません');" },
+      { "name": "「合計は360円です」と表示している", "code": "assert.includes(__logs, '合計は360円です', '出力に「合計は360円です」がありません');" }
+    ]
+  }
+}

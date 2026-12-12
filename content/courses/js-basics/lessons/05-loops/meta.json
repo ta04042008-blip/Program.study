@@ -1,0 +1,18 @@
+{
+  "id": "05-loops",
+  "title": "繰り返し：for 文で何度も実行する",
+  "status": "published",
+  "objectives": ["for 文で決まった回数の繰り返しができる", "繰り返しの中で値を足し合わせられる"],
+  "exercise": {
+    "hints": [
+      "合計を入れる変数を let sum = 0; で用意しておきます。",
+      "for (let i = 1; i <= n; i++) { sum = sum + i; } のように足していき、最後に return sum; します。"
+    ],
+    "tests": [
+      { "name": "sumTo(1) は 1", "code": "assert.equal(sumTo(1), 1);" },
+      { "name": "sumTo(10) は 55", "code": "assert.equal(sumTo(10), 55);" },
+      { "name": "sumTo(100) は 5050", "code": "assert.equal(sumTo(100), 5050);" },
+      { "name": "sumTo(0) は 0", "code": "assert.equal(sumTo(0), 0);" }
+    ]
+  }
+}

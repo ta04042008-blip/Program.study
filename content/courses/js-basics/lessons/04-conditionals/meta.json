@@ -1,0 +1,20 @@
+{
+  "id": "04-conditionals",
+  "title": "条件分岐：場合によって処理を変える",
+  "status": "published",
+  "objectives": ["if / else if / else を使い分けられる", "比較演算子を使える"],
+  "exercise": {
+    "hints": [
+      "大きい条件から順番に調べます。まず score >= 80 かどうかを確認しましょう。",
+      "if (...) { return \"A\"; } else if (...) { return \"B\"; } else { return \"C\"; } の形になります。"
+    ],
+    "tests": [
+      { "name": "grade(95) は \"A\"", "code": "assert.equal(grade(95), 'A');" },
+      { "name": "grade(80) は \"A\"（境界値）", "code": "assert.equal(grade(80), 'A');" },
+      { "name": "grade(79) は \"B\"", "code": "assert.equal(grade(79), 'B');" },
+      { "name": "grade(60) は \"B\"（境界値）", "code": "assert.equal(grade(60), 'B');" },
+      { "name": "grade(59) は \"C\"", "code": "assert.equal(grade(59), 'C');" },
+      { "name": "grade(0) は \"C\"", "code": "assert.equal(grade(0), 'C');" }
+    ]
+  }
+}

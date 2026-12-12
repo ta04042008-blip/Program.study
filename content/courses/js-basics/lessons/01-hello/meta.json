@@ -1,0 +1,16 @@
+{
+  "id": "01-hello",
+  "title": "はじめてのプログラム：画面に表示する",
+  "status": "published",
+  "objectives": ["console.log で値を表示できる", "文字列と数値の違いがわかる"],
+  "exercise": {
+    "hints": [
+      "文字列は \"\" か '' で囲みます。例: console.log(\"こんにちは\");",
+      "計算結果を表示するときは、式をそのまま console.log の ( ) に入れます。例: console.log(1 + 1);"
+    ],
+    "tests": [
+      { "name": "「Hello, World!」と表示している", "code": "assert.includes(__logs, 'Hello, World!', '出力に Hello, World! がありません');" },
+      { "name": "3 + 4 の計算結果を表示している", "code": "assert.includes(__logs, '7', '出力に 7 がありません');" }
+    ]
+  }
+}

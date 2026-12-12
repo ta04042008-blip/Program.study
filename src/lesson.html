@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'">
+  <meta name="description" content="ブラウザだけで学べるプログラミング学習サイト">
+  <title>レッスン | Program.study</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="lesson">
+  <header class="site-header">
+    <a class="logo" href="index.html">Program<span>.study</span></a>
+    <nav><a href="index.html">コース一覧</a></nav>
+  </header>
+  <main class="lesson">
+    <p class="crumbs"><a href="index.html">コース一覧</a> / <a id="crumb-course" href="index.html"></a></p>
+    <p id="lesson-step" class="muted"></p>
+    <h1 id="lesson-title">読み込み中…</h1>
+    <div class="lesson-grid">
+      <article id="lesson-body" class="prose"></article>
+      <section class="exercise" aria-labelledby="exercise-heading">
+        <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden>✓ 完了</span></h2>
+        <div id="exercise-instructions" class="prose"></div>
+        <label for="editor" class="visually-hidden">コードエディタ</label>
+        <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <div class="toolbar">
+          <button id="run-btn" type="button">▶ 実行</button>
+          <button id="check-btn" type="button" class="primary">✓ 採点する <small>(Ctrl+Enter)</small></button>
+          <button id="hint-btn" type="button" class="ghost">💡 ヒント</button>
+          <button id="reset-btn" type="button" class="ghost">↺ リセット</button>
+        </div>
+        <ol id="hints" class="hints"></ol>
+        <div id="output" class="output" aria-live="polite"></div>
+      </section>
+    </div>
+    <nav class="lesson-nav">
+      <a id="prev-lesson" href="#" hidden></a>
+      <a id="next-lesson" href="#" class="primary" hidden></a>
+    </nav>
+  </main>
+  <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
+  <script src="js/markdown.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

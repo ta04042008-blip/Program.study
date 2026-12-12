@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// Builds the static site into dist/.
+// Only lessons with status "published" that pass validation are included.
+// If ANY lesson has a validation error the build fails, so unverified content is never deployed.
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, loadContent } from './lib/content.mjs';
+import { validateAll } from './lib/validate.mjs';
+
+const DIST = path.join(ROOT, 'dist');
+const SRC = path.join(ROOT, 'src');
+const allowInvalid = process.argv.includes('--allow-invalid-drafts');
+
+const content = loadContent();
+const report = validateAll(content);
+const broken = report.lessons.filter((l) => l.errors.length);
+const blocking = allowInvalid ? broken.filter((l) => l.status === 'published') : broken;
+if (report.globalErrors.length || blocking.length) {
+  console.error('Build aborted: content validation failed. Run `npm run validate` for details.');
+  for (const e of report.globalErrors) console.error('  ✗ ' + e);
+  for (const l of blocking) console.error('  ✗ ' + l.label + ': ' + l.errors.join(' / '));
+  process.exit(1);
+}
+const valid = new Set(report.lessons.filter((l) => !l.errors.length).map((l) => l.label));
+
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.cpSync(SRC, DIST, { recursive: true, filter: (p) => path.basename(p) !== 'package.json' });
+fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
+
+const catalog = { generatedAt: new Date().toISOString(), courses: [] };
+let lessonCount = 0;
+for (const c of content.courses) {
+  const lessons = c.lessons.filter((l) => l.meta && l.meta.status === 'published' && valid.has(`${c.dir}/${l.dir}`));
+  if (!lessons.length) continue;
+  const outDir = path.join(DIST, 'data', c.course.id);
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const l of lessons) {
+    const data = {
+      id: l.meta.id,
+      title: l.meta.title,
+      objectives: l.meta.objectives,
+      body: l.body,
+      exercise: {
+        instructions: l.instructions,
+        starter: l.starter,
+        hints: l.meta.exercise.hints,
+        tests: l.meta.exercise.tests
+      }
+      // solution.js is intentionally not published.
+    };
+    fs.writeFileSync(path.join(outDir, `${l.meta.id}.json`), JSON.stringify(data));
+    lessonCount++;
+  }
+  catalog.courses.push({
+    id: c.course.id,
+    title: c.course.title,
+    description: c.course.description,
+    level: c.course.level,
+    language: c.course.language,
+    lessons: lessons.map((l) => ({ id: l.meta.id, title: l.meta.title }))
+  });
+}
+fs.writeFileSync(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog, null, 2));
+fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
+console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s).`);

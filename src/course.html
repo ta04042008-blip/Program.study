@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'">
+  <meta name="description" content="ブラウザだけで学べるプログラミング学習サイト">
+  <title>コース | Program.study</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="course">
+  <header class="site-header">
+    <a class="logo" href="index.html">Program<span>.study</span></a>
+    <nav><a href="index.html">コース一覧</a></nav>
+  </header>
+  <main>
+    <p class="crumbs"><a href="index.html">コース一覧</a></p>
+    <h1 id="course-title">読み込み中…</h1>
+    <p id="course-description"></p>
+    <div id="course-progress"></div>
+    <ol id="lesson-list" class="lesson-list"></ol>
+  </main>
+  <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
+  <script src="js/markdown.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

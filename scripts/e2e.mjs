@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+// Browser end-to-end check of the built site (run `npm run build` first).
+// Solves every published lesson with its reference solution through the real UI,
+// and checks error handling, persistence, console errors and mobile layout.
+// Requires Playwright + Chromium. Exit code 2 = Playwright unavailable (skipped).
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, loadContent } from './lib/content.mjs';
+import { createServer } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try {
+  ({ chromium } = require('playwright'));
+} catch {
+  try { ({ chromium } = await import('playwright')); } catch {
+    console.log('SKIP: playwright is not installed (npm i --no-save playwright && npx playwright install chromium).');
+    process.exit(2);
+  }
+}
+if (!fs.existsSync(path.join(ROOT, 'dist', 'data', 'catalog.json'))) {
+  console.error('dist/ is missing. Run `npm run build` first.');
+  process.exit(1);
+}
+
+const failures = [];
+function check(cond, msg) {
+  if (cond) console.log('  ✓ ' + msg);
+  else { console.log('  ✗ ' + msg); failures.push(msg); }
+}
+
+const server = createServer();
+await new Promise((r) => server.listen(0, r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const browser = await chromium.launch();
+const context = await browser.newContext();
+const page = await context.newPage();
+const consoleErrors = [];
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('pageerror', (e) => consoleErrors.push(e.message));
+page.on('dialog', (d) => d.accept());
+
+try {
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'data', 'catalog.json'), 'utf8'));
+  const sources = new Map();
+  for (const c of loadContent().courses) for (const l of c.lessons) sources.set(`${c.dir}/${l.dir}`, l);
+
+  console.log('Index page');
+  await page.goto(base + 'index.html');
+  await page.waitForSelector('#course-list .card');
+  check(await page.locator('#course-list .card').count() === catalog.courses.length, 'all courses listed');
+
+  for (const course of catalog.courses) {
+    console.log(`Course ${course.id}`);
+    await page.goto(base + 'course.html?c=' + course.id);
+    await page.waitForSelector('#lesson-list li');
+    check(await page.locator('#lesson-list li').count() === course.lessons.length, 'all lessons listed');
+
+    for (const lesson of course.lessons) {
+      const src = sources.get(`${course.id}/${lesson.id}`);
+      await page.goto(base + `lesson.html?c=${course.id}&l=${lesson.id}`);
+      await page.waitForSelector('#lesson-body h2, #lesson-body p');
+      check((await page.locator('#editor').inputValue()) === src.starter, `${lesson.id}: starter code loaded`);
+      check(!(await page.locator('#completed-badge').isVisible()), `${lesson.id}: completed badge hidden before solving`);
+      await page.click('#check-btn');
+      await page.waitForSelector('#output .result-fail, #output .result-pass');
+      check(await page.locator('#output .result-fail').count() === 1, `${lesson.id}: starter does not pass`);
+      await page.fill('#editor', src.solution);
+      await page.click('#check-btn');
+      await page.waitForSelector('#output .result-pass, #output .result-fail');
+      check(await page.locator('#output .result-pass').count() === 1, `${lesson.id}: solution passes in the browser`);
+      check(await page.locator('#completed-badge').isVisible(), `${lesson.id}: completed badge shown`);
+    }
+    await page.goto(base + 'course.html?c=' + course.id);
+    await page.waitForSelector('#lesson-list li');
+    check(await page.locator('#lesson-list li.completed').count() === course.lessons.length, 'completion persisted in localStorage');
+  }
+
+  const first = catalog.courses[0];
+  const lessonUrl = base + `lesson.html?c=${first.id}&l=${first.lessons[0].id}`;
+  console.log('Error handling');
+  await page.goto(lessonUrl);
+  await page.waitForSelector('#lesson-body p');
+  await page.fill('#editor', 'while (true) {}');
+  await page.click('#run-btn');
+  await page.waitForSelector('#output .result-error', { timeout: 10000 });
+  check((await page.locator('#output .result-error').textContent()).includes('実行時間の上限'), 'infinite loop is stopped');
+  await page.fill('#editor', 'console.log(');
+  await page.click('#run-btn');
+  await page.waitForSelector('#output .result-error');
+  check((await page.locator('#output .result-error').textContent()).includes('構文エラー'), 'syntax error is reported');
+  await page.fill('#editor', 'document.title = "x"');
+  await page.click('#run-btn');
+  await page.waitForSelector('#output .result-error');
+  check((await page.locator('#output .result-error').textContent()).includes('document'), 'learner code has no DOM access');
+  await page.goto(base + 'lesson.html?c=nope&l=nope');
+  await page.waitForSelector('.error-box');
+  check(true, 'unknown course shows an error box');
+
+  console.log('Mobile layout');
+  const mobile = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  mobile.on('pageerror', (e) => consoleErrors.push(e.message));
+  for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl]) {
+    await mobile.goto(url);
+    await mobile.waitForLoadState('networkidle');
+    const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(overflow <= 0, `no horizontal overflow at 375px: ${url.replace(base, '')}`);
+  }
+
+  check(consoleErrors.length === 0, 'no console errors' + (consoleErrors.length ? ': ' + consoleErrors.join(' | ') : ''));
+} finally {
+  await browser.close();
+  server.close();
+}
+
+if (failures.length) {
+  console.log(`\nE2E FAILED: ${failures.length} check(s) failed.`);
+  process.exit(1);
+}
+console.log('\nE2E passed.');

@@ -1,0 +1,97 @@
+name: Autonomous development
+
+# Runs Claude Code on a schedule so development continues without a human typing "continue".
+# Safety switches (all must allow the run):
+#   - repository variable AUTO_DEV_ENABLED == "true"        (off by default)
+#   - secret CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY   (a human must add it; API keys are billed per use)
+#   - no STOP file at the repository root                   (emergency stop, can be created from the GitHub web UI)
+# Work is committed to the development branch only; main / Pages are never touched.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      instructions:
+        description: 'Optional extra instructions for this run'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autonomous-dev
+  cancel-in-progress: false
+
+env:
+  DEV_BRANCH: ${{ vars.AUTO_DEV_BRANCH || 'claude/lucid-sagan-ulojsj' }}
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEV_BRANCH }}
+      - id: gate
+        env:
+          ENABLED: ${{ vars.AUTO_DEV_ENABLED }}
+          HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          go=true
+          if [ "$ENABLED" != "true" ]; then echo "AUTO_DEV_ENABLED is not 'true' — skipping."; go=false; fi
+          if [ "$HAS_OAUTH" != "true" ] && [ "$HAS_KEY" != "true" ]; then echo "No Claude credential secret — skipping."; go=false; fi
+          if [ -f STOP ]; then echo "STOP file present — skipping."; go=false; fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  develop:
+    needs: preflight
+    if: needs.preflight.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DEV_BRANCH }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright for E2E (not a project dependency)
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Configure git
+        run: |
+          git config user.name "claude-autodev[bot]"
+          git config user.email "claude-autodev@users.noreply.github.com"
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: >-
+            --max-turns 150
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(npm run:*),Bash(npm test:*),Bash(node:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin HEAD:*),Bash(git fetch:*),Bash(git merge:*),Bash(ls:*),Bash(cat:*),Bash(mkdir:*),Bash(mv:*),Bash(cp:*)"
+          prompt: |
+            You are the autonomous developer of this repository. Follow CLAUDE.md exactly.
+            1. If a STOP file exists at the repo root, stop immediately without changes.
+            2. Read PROGRESS.md (引き継ぎ), run `npm run next`, then `npm run check`.
+            3. Work through TASKS.md in priority order: implement, verify (`npm run check` and `npm run e2e`),
+               update TASKS.md / PROGRESS.md / CHANGELOG.md, commit, and `git push origin HEAD:${{ env.DEV_BRANCH }}`
+               after every completed task. Then continue with the next task.
+            4. Never push to main, never force-push, never add dependencies, never touch secrets or billing.
+               Retry a failing fix at most 3 times, then mark the task [!] with notes and move on.
+            5. Before you run out of turns, save a handoff in PROGRESS.md and push it.
+            Extra instructions for this run: ${{ github.event.inputs.instructions }}
+      - name: Save unfinished work (runs even if Claude stopped on a limit)
+        if: always()
+        run: |
+          git add -A -- . ':!dist' ':!node_modules'
+          if ! git diff --cached --quiet; then
+            git commit -m "wip: auto-save of unfinished autonomous run ${GITHUB_RUN_ID}"
+          fi
+          git push origin "HEAD:${DEV_BRANCH}" || { git fetch origin "${DEV_BRANCH}" && git merge --no-edit FETCH_HEAD && git push origin "HEAD:${DEV_BRANCH}"; }
