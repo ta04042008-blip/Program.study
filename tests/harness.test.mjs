@@ -72,3 +72,62 @@ test('assert helpers', () => {
   assert.throws(() => a.ok(false));
   assert.throws(() => a.isFunction(undefined, 'f'), /関数 f/);
 });
+
+test('async tests: await works and results are reported in order', () => {
+  const code = 'function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }\nasync function double(x) { await wait(300); return x * 2; }';
+  const res = runCode(code, [
+    { name: 'await result', code: 'assert.equal(await double(4), 8);' },
+    { name: 'sync test still works', code: 'assert.equal(1 + 1, 2);' },
+    { name: 'await failure', code: 'assert.equal(await double(1), 3);' }
+  ]);
+  assert.equal(res.error, null);
+  assert.deepEqual(res.results.map((r) => r.passed), [true, true, false]);
+  assert.match(res.results[2].message, /期待値: 3/);
+});
+
+test('async tests: rejected promises fail the test with the error message', () => {
+  const res = runCode('async function boom() { throw new Error("だめ"); }', [
+    { name: 'rejects', code: 'await boom();' },
+    { name: 'catch works', code: 'let m = null; try { await boom(); } catch (e) { m = e.message; } assert.equal(m, "だめ");' }
+  ]);
+  assert.equal(res.results[0].passed, false);
+  assert.match(res.results[0].message, /だめ/);
+  assert.equal(res.results[1].passed, true);
+});
+
+test('async tests: a promise that never settles fails after the per-test timeout', () => {
+  const res = runCode('function never() { return new Promise(() => {}); }', [
+    { name: 'hangs', code: 'await never();' },
+    { name: 'next test still runs', code: 'assert.ok(true);' }
+  ]);
+  assert.equal(res.results[0].passed, false);
+  assert.match(res.results[0].message, /秒以内に終わりませんでした/);
+  assert.equal(res.results[1].passed, true);
+  assert.equal(res.passed, false);
+});
+
+test('timers: delayed console output is collected in order (virtual clock)', () => {
+  const res = runCode('setTimeout(() => console.log("B"), 200);\nsetTimeout(() => console.log("A"), 100);\nconsole.log("start");');
+  assert.deepEqual(res.logs, ['start', 'A', 'B']);
+  assert.equal(res.error, null);
+});
+
+test('timers: an endless setInterval does not hang the runner', () => {
+  const res = runCode('let n = 0; setInterval(() => { n++; }, 10);', [{ name: 'ok', code: 'assert.ok(true);' }]);
+  assert.equal(res.passed, true);
+});
+
+test('timers: errors thrown later are shown in the logs', () => {
+  const res = runCode('setTimeout(() => { throw new Error("あとで失敗"); }, 10);');
+  assert.ok(res.logs.some((l) => l.includes('あとで失敗')), res.logs.join('|'));
+});
+
+test('timers: an infinite loop inside a timer callback is stopped', () => {
+  const res = runCode('setTimeout(() => { while (true) {} }, 10);', [], { timeoutMs: 200 });
+  assert.match(res.error || '', /実行時間の上限/);
+});
+
+test('a forgotten await shows the value as Promise', () => {
+  const res = runCode('async function f() { return 8; }', [{ name: 'no await', code: 'assert.equal(f(), 8);' }]);
+  assert.match(res.results[0].message, /実際: Promise$/);
+});

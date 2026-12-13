@@ -7,7 +7,7 @@
 ## 進行中・未着手
 
 
-- [ ] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスで Promise / async 関数のテスト（await を含むテスト）に対応させてから、Promise・async/await のレッスンを追加
+- [~] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスで Promise / async 関数のテスト（await を含むテスト）に対応させてから、Promise・async/await のレッスンを追加
 - [ ] P3 T-042 JavaScript 中級：配列メソッドの応用 — find / some / every / sort（比較関数）/ Object.keys・entries
 
 ## 要確認（人間）

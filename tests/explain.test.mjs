@@ -23,7 +23,9 @@ const cases = [
   ['SyntaxError: Invalid or unexpected token', '全角'],
   ["SyntaxError: Unexpected identifier 'b'", '文法'],
   ['RangeError: Maximum call stack size exceeded', '再帰'],
-  ['期待値: 8 / 実際: undefined', 'return']
+  ['期待値: 8 / 実際: undefined', 'return'],
+  ['SyntaxError: await is only valid in async functions and the top level bodies of modules', 'async を付けた関数'],
+  ['期待値: 8 / 実際: Promise', 'await を付けて']
 ];
 
 for (const [msg, frag] of cases) {
@@ -46,7 +48,8 @@ test('real V8 errors from the runner are explained', () => {
     'const a = 1; a = 2;',
     'console.log("x"',
     'const s = undefined; s.name;',
-    'console.log（1）'
+    'console.log（1）',
+    'function f() { await g(); }'
   ];
   for (const code of samples) {
     const r = runCode(code, []);

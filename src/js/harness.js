@@ -25,6 +25,7 @@
       return '[' + value.map(function (v) { return formatValue(v, depth + 1); }).join(', ') + ']';
     }
     if (value instanceof Error) return value.name + ': ' + value.message;
+    if (Object.prototype.toString.call(value) === '[object Promise]') return 'Promise';
     var keys = Object.keys(value);
     if (keys.length === 0) return '{}';
     return '{ ' + keys.map(function (k) { return k + ': ' + formatValue(value[k], depth + 1); }).join(', ') + ' }';
@@ -85,32 +86,57 @@
     }
   };
 
+  var TEST_TIMEOUT_MS = 1000;
+
   /**
    * Build a self-invoking program that runs the user's code and then each test
    * in the same scope. The program expects the globals __console, __assert and
    * __report to exist in the scope it is evaluated in.
+   * Tests run one after another as async functions, so a test may use `await`;
+   * a test that does not settle within TEST_TIMEOUT_MS fails. When all tests are
+   * done the program calls __report.finish().
    */
   function buildProgram(userCode, tests) {
     var parts = [];
     parts.push('(function (console, assert, __report) {');
     parts.push('var __logs = __report.logs;');
+    parts.push('var __setTimer = typeof setTimeout === "function" ? setTimeout : null;');
+    parts.push('var __clearTimer = typeof clearTimeout === "function" ? clearTimeout : null;');
     parts.push('__report.phase("user");');
     parts.push(String(userCode));
     parts.push('\n;__report.phase("tests");');
+    parts.push('var __tests = [');
     (tests || []).forEach(function (t, i) {
-      parts.push('try { (function () {\n' + t.code + '\n})(); __report.pass(' + i + '); } catch (__e) { __report.fail(' + i + ', __e); }');
+      parts.push((i ? ', ' : '') + 'async function () {\n' + t.code + '\n}');
     });
-    parts.push('__report.phase("done");');
+    parts.push('];');
+    parts.push([
+      '(function __runTest(i) {',
+      '  if (i >= __tests.length) { __report.phase("done"); __report.finish(); return; }',
+      '  var settled = false;',
+      '  var timer = null;',
+      '  function settle(ok, e) {',
+      '    if (settled) return;',
+      '    settled = true;',
+      '    if (timer !== null && __clearTimer) __clearTimer(timer);',
+      '    if (ok) __report.pass(i); else __report.fail(i, e);',
+      '    __runTest(i + 1);',
+      '  }',
+      '  if (__setTimer) timer = __setTimer(function () { settle(false, __report.timeoutError()); }, __report.testTimeout);',
+      '  var p;',
+      '  try { p = __tests[i](); } catch (e) { settle(false, e); return; }',
+      '  p.then(function () { settle(true); }, function (e) { settle(false, e); });',
+      '})(0);'
+    ].join('\n'));
     parts.push('})(__console, __assert, __report);');
     return parts.join('\n');
   }
-
   function createEnv(tests) {
     var logs = [];
     var results = (tests || []).map(function (t) {
       return { name: t.name, passed: false, message: '未実行' };
     });
-    var state = { phase: 'init', logs: logs, results: results };
+    var state = { phase: 'init', logs: logs, results: results, finished: false };
     var consoleObj = {
       log: function () {
         var args = Array.prototype.slice.call(arguments);
@@ -122,6 +148,19 @@
     consoleObj.error = consoleObj.log;
     var report = {
       logs: logs,
+      testTimeout: TEST_TIMEOUT_MS,
+      onFinish: null,
+      timeoutError: function () {
+        return AssertionError('テストが ' + TEST_TIMEOUT_MS / 1000 + ' 秒以内に終わりませんでした。Promise が解決（resolve）されているか、await を付け忘れていないか確認しましょう');
+      },
+      finish: function () {
+        state.finished = true;
+        if (typeof report.onFinish === 'function') report.onFinish();
+      },
+      /** An error thrown later by a timer callback of the learner's code. */
+      asyncError: function (e) {
+        if (logs.length < 1000) logs.push('エラー（あとから実行された処理）: ' + (e && e.message ? e.name + ': ' + e.message : String(e)));
+      },
       phase: function (p) { state.phase = p; },
       pass: function (i) { results[i].passed = true; results[i].message = 'OK'; },
       fail: function (i, e) {
@@ -154,6 +193,7 @@
     deepEqual: deepEqual,
     assert: assert,
     buildProgram: buildProgram,
+    TEST_TIMEOUT_MS: TEST_TIMEOUT_MS,
     createEnv: createEnv,
     summarize: summarize
   };

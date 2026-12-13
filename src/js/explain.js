@@ -14,6 +14,18 @@
 
   var RULES = [
     {
+      re: /await is only valid in async function|await.*only.*async/,
+      text: function () {
+        return 'await は、async を付けた関数の中でだけ使えます。await を書いた関数の宣言を async function 名前() { ... } のように変えましょう。';
+      }
+    },
+    {
+      re: /実際: Promise$/,
+      text: function () {
+        return '結果が Promise（まだ終わっていない処理の「約束」）になっています。async 関数の結果を使うときは await を付けて、処理が終わるのを待ちましょう。';
+      }
+    },
+    {
       re: /(?:ReferenceError: )?(?:(\S+) is not defined|Can't find variable: (\S+))/,
       text: function (m) {
         var name = m[1] || m[2];
