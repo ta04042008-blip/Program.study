@@ -6,7 +6,11 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-051 DOM 操作入門の最初の 3 レッスン（H-004 の承認までは draft のまま）
+- [ ] P2 T-052 DOM 演習のオフライン動作 — サンドボックスの iframe（sandbox.html）が Service Worker の管理外になる可能性がある。オフラインで DOM レッスンの実行・採点ができるか E2E で確かめ、だめなら対応する
+- [ ] P3 T-053 E2E：DOM コースの実画面検査 — build --dom-verified で作った dist を使い、dom-basics の全演習を実画面（エディタ→採点・プレビュー操作）で通す
+- [ ] P3 T-054 DOM 操作入門 04：フォームと入力チェック — submit イベントと preventDefault、入力値の検査とエラー表示（文法 ID を追加して導入）
+- [ ] P3 T-055 DOM 操作入門 05：要素の削除と総合演習 — remove()、完了の切り替え（classList.toggle）、やることリストの完成版
+- [ ] P3 T-056 JavaScript 中級：モジュールの考え方 — import / export を Worker・vm でどう扱うか（実行せずに説明のみ／疑似モジュール）を設計してから教材化
 
 
 ## 要確認（人間）
@@ -14,10 +18,11 @@
 - [ ] H-001 GitHub Pages の有効化 — Settings → Pages → Source を「GitHub Actions」にし、リポジトリ変数 `PAGES_ENABLED=true` を設定すると main からデプロイされる
 - [ ] H-002 GitHub Actions 自律実行の有効化 — シークレット `CLAUDE_CODE_OAUTH_TOKEN`（または `ANTHROPIC_API_KEY`）とリポジトリ変数 `AUTO_DEV_ENABLED=true` を設定（API キーは従量課金になり得るため人間が判断）
 - [ ] H-003 開発ブランチから main への初回マージ（PR 承認）
-- [ ] H-004 deploy ワークフローに E2E（DOM 演習の実行検査を含む）を追加してよいか — DOM 操作コースを公開するための条件（docs/design-dom-course.md「検査」節）。承認までは DOM コースを draft のままにする
+- [ ] H-004 deploy ワークフローに E2E（DOM 演習の実行検査を含む）を追加してよいか — DOM 操作コースを公開するための条件（docs/design-dom-course.md「検査」節）。承認までは DOM コースは通常の build（--dom-verified なし）で公開されない
 
 ## 完了
 
+- [x] P3 T-051 DOM 操作入門の最初の 3 レッスン — コース dom-basics（runtime: dom、前提 js-basics）：01-select（querySelector・textContent・classList）、02-events（addEventListener）、03-create（createElement・appendChild）。各演習 2 つ・クイズ 2 問・用語 4 語。文法 ID dom-query / dom-text / dom-class / dom-event / dom-create。status は published だが、H-004 承認まで通常の build（--dom-verified なし）では公開されない
 - [x] P3 T-050 レッスン画面のプレビュー表示 — runtime: dom のコースでは PSDomRunner で実行し、「実行」の結果をプレビュー（操作可能な iframe）に表示。採点は見えない別フレーム。build に --content / --out を追加し、E2E でテスト用 DOM コースを実画面で検査
 - [x] P3 T-049 DOM 演習の検査 — course.json の runtime: dom・page.html。Node の validate は構造のみ、npm run validate:dom（Playwright）が実行規則を検査。build は --dom-verified なしでは DOM レッスンを公開しない。CI に validate:dom を追加。テスト用教材 tests/fixtures/dom-content
 - [x] P2 T-048 サンドボックス実行 — sandbox.html（専用 CSP）/ sandbox.js / dom-runner.js。E2E で DOM 操作とクリック、await、親・localStorage・Cookie への到達不可、無限ループ停止（ページは応答を維持）、構文エラー、フレームの後片付けを検査

@@ -1,0 +1,46 @@
+{
+  "id": "01-select",
+  "title": "要素を取り出して書き換える",
+  "status": "published",
+  "objectives": ["DOM が「ページの要素を JavaScript から操作する仕組み」であることを説明できる", "querySelector / querySelectorAll で要素を取り出せる", "textContent と classList で、要素の文字と見た目を書き換えられる"],
+  "introduces": ["dom-query", "dom-text", "dom-class"],
+  "quiz": [
+    {
+      "question": "document.querySelector(\".price\") が返すのは？",
+      "choices": ["class が price の要素すべて", "class が price の最初の要素", "id が price の要素"],
+      "answer": 1,
+      "explanation": "querySelector は条件に合う最初の要素だけを返します。すべて取り出したいときは querySelectorAll を使います。. は class、# は id を表します。"
+    },
+    {
+      "question": "入力された文字を画面に表示するとき、textContent を使うとよい理由は？",
+      "choices": ["文字が大きく表示されるから", "HTML として解釈されず、そのまま安全に表示されるから", "表示が速くなるから"],
+      "answer": 1,
+      "explanation": "textContent に入れた文字は、< や > を含んでいても HTML のタグとして扱われません。入力をそのまま表示するときの基本です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "文字と class を書き換える",
+      "hints": [
+        "title.textContent = \"ようこそ Program.study へ\"; で見出しの文字が変わります。",
+        "const status = document.querySelector(\"#status\"); で取り出し、status.textContent = \"完了\"; と status.classList.add(\"done\"); を書きます。"
+      ],
+      "tests": [
+        { "name": "見出しが書き換わっている", "code": "assert.equal(document.querySelector('#title').textContent, 'ようこそ Program.study へ');" },
+        { "name": "状態が「完了」になっている", "code": "assert.equal(document.querySelector('#status').textContent, '完了');" },
+        { "name": "状態に class done が付いている", "code": "assert.ok(document.querySelector('#status').classList.contains('done'), 'class done が付いていません'); assert.ok(document.querySelector('#status').classList.contains('badge'), '元の class badge は残しておきましょう');" }
+      ]
+    },
+    {
+      "title": "まとめて番号を付ける",
+      "hints": [
+        "let n = 1; を用意し、for (const item of items) の中で item.textContent = n + \". \" + item.textContent; n++; と書きます。",
+        "最後に document.querySelector(\"#count\").textContent = items.length + \" 件\"; で件数を表示します。"
+      ],
+      "tests": [
+        { "name": "すべての項目に番号が付いている", "code": "const texts = []; for (const li of document.querySelectorAll('.item')) { texts.push(li.textContent); } assert.deepEqual(texts, ['1. りんご', '2. みかん', '3. ぶどう']);" },
+        { "name": "件数を表示している", "code": "assert.equal(document.querySelector('#count').textContent, '3 件');" }
+      ]
+    }
+  ]
+}

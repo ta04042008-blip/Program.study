@@ -1,0 +1,47 @@
+{
+  "id": "02-events",
+  "title": "イベントで操作に反応する",
+  "status": "published",
+  "objectives": ["イベントが「ユーザーの操作をきっかけに処理を動かす仕組み」であることを説明できる", "addEventListener で click や input のイベントに関数を登録できる", "操作のたびに変わる値を、関数の外の変数で管理できる"],
+  "introduces": ["dom-event"],
+  "quiz": [
+    {
+      "question": "button.addEventListener(\"click\", f) を実行したとき、関数 f が実行されるのは？",
+      "choices": ["その場で 1 回だけ", "ボタンが押されるたび", "ページを閉じたとき"],
+      "answer": 1,
+      "explanation": "addEventListener は関数を「登録」するだけです。登録した関数は、イベント（ここではクリック）が起きるたびに実行されます。"
+    },
+    {
+      "question": "クリック回数を数える変数 count を、イベントの関数の中で let count = 0; と用意すると？",
+      "choices": ["正しく数えられる", "押すたびに 0 に戻るので、いつも 1 になる", "エラーになる"],
+      "answer": 1,
+      "explanation": "関数が呼び出されるたびに let count = 0; が実行されるため、数が積み重なりません。操作をまたいで覚えておく値は、関数の外で用意します。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "カウンター",
+      "hints": [
+        "plus.addEventListener(\"click\", () => { ... }); の中で count++; と countText.textContent = count; を書きます。",
+        "リセットも同じ形です。document.querySelector(\"#reset\") を取り出し、count = 0; にしてから表示を更新します。"
+      ],
+      "tests": [
+        { "name": "＋1 を押すと 1 増える", "code": "const plus = document.querySelector('#plus'); const before = Number(document.querySelector('#count').textContent); plus.click(); assert.equal(Number(document.querySelector('#count').textContent), before + 1);" },
+        { "name": "続けて押すと、押した回数だけ増える", "code": "const plus = document.querySelector('#plus'); const before = Number(document.querySelector('#count').textContent); plus.click(); plus.click(); plus.click(); assert.equal(Number(document.querySelector('#count').textContent), before + 3);" },
+        { "name": "リセットすると 0 に戻り、また 1 から数える", "code": "document.querySelector('#plus').click(); document.querySelector('#reset').click(); assert.equal(document.querySelector('#count').textContent, '0'); document.querySelector('#plus').click(); assert.equal(document.querySelector('#count').textContent, '1');" }
+      ]
+    },
+    {
+      "title": "入力に合わせてあいさつ",
+      "hints": [
+        "input.addEventListener(\"input\", () => { ... }); の中で input.value を使います。",
+        "if (input.value === \"\") で空かどうかを調べ、空なら元の文、そうでなければ \"こんにちは、\" + input.value + \"さん！\" を表示します。"
+      ],
+      "tests": [
+        { "name": "入力した名前であいさつする", "code": "const input = document.querySelector('#name'); input.value = 'たろう'; input.dispatchEvent(new Event('input')); assert.equal(document.querySelector('#greeting').textContent, 'こんにちは、たろうさん！');" },
+        { "name": "入力が変わるとあいさつも変わる", "code": "const input = document.querySelector('#name'); input.value = 'はなこ'; input.dispatchEvent(new Event('input')); assert.equal(document.querySelector('#greeting').textContent, 'こんにちは、はなこさん！');" },
+        { "name": "空にすると元の文に戻る", "code": "const input = document.querySelector('#name'); input.value = 'じろう'; input.dispatchEvent(new Event('input')); assert.equal(document.querySelector('#greeting').textContent, 'こんにちは、じろうさん！'); input.value = ''; input.dispatchEvent(new Event('input')); assert.equal(document.querySelector('#greeting').textContent, '名前を入力してください');" }
+      ]
+    }
+  ]
+}

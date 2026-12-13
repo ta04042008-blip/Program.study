@@ -1,0 +1,11 @@
+{
+  "id": "dom-basics",
+  "title": "DOM操作入門",
+  "description": "JavaScript で Web ページの文字を書き換えたり、ボタンのクリックに反応したり、要素を追加したりします。結果はその場のプレビューで確かめられます。JavaScript入門を修了した人向け。",
+  "level": "初級〜中級",
+  "language": "javascript",
+  "runtime": "dom",
+  "order": 4,
+  "prerequisites": ["js-basics"],
+  "lessons": ["01-select", "02-events", "03-create"]
+}

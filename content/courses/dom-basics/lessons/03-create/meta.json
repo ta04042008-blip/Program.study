@@ -1,0 +1,50 @@
+{
+  "id": "03-create",
+  "title": "要素を作って追加する",
+  "status": "published",
+  "objectives": ["createElement で新しい要素を作り、appendChild でページに追加できる", "配列のデータから一覧を作れる", "イベントと組み合わせて、入力したものを一覧に追加できる"],
+  "introduces": ["dom-create"],
+  "quiz": [
+    {
+      "question": "const li = document.createElement(\"li\"); を実行した直後、li は画面に表示されている？",
+      "choices": ["表示されている", "表示されていない（appendChild などで追加すると表示される）", "エラーになる"],
+      "answer": 1,
+      "explanation": "createElement は要素を作るだけです。親の要素に appendChild で追加したときに、はじめて画面に表示されます。"
+    },
+    {
+      "question": "list.appendChild(li) で li が追加される場所は？",
+      "choices": ["list の中の最初", "list の中の最後", "ページの一番下"],
+      "answer": 1,
+      "explanation": "appendChild は、親の要素（ここでは list）の最後の子として追加します。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "やることリスト",
+      "hints": [
+        "const add = document.querySelector(\"#add\"); を取り出し、add.addEventListener(\"click\", () => { ... }); の中に処理を書きます。",
+        "const text = input.value.trim(); で前後の空白を取り除き、text === \"\" なら return; で処理を終えます。",
+        "li を作って list.appendChild(li); したあと、input.value = \"\"; count++; total.textContent = count + \" 件\"; と書きます。"
+      ],
+      "tests": [
+        { "name": "入力した文字が一覧の最後に追加される", "code": "const input = document.querySelector('#todo'); input.value = '牛乳を買う'; document.querySelector('#add').click(); const items = document.querySelectorAll('#list li'); assert.ok(items.length > 0, '一覧に li が追加されていません'); assert.equal(items[items.length - 1].textContent, '牛乳を買う');" },
+        { "name": "前後の空白を取り除き、追加後は入力欄を空にする", "code": "const input = document.querySelector('#todo'); input.value = '  宿題  '; document.querySelector('#add').click(); const items = document.querySelectorAll('#list li'); assert.equal(items[items.length - 1].textContent, '宿題'); assert.equal(input.value, '');" },
+        { "name": "件数を表示する", "code": "const input = document.querySelector('#todo'); input.value = 'そうじ'; document.querySelector('#add').click(); assert.ok(document.querySelectorAll('#list li').length > 0, '一覧に li が追加されていません'); assert.equal(document.querySelector('#total').textContent, document.querySelectorAll('#list li').length + ' 件');" },
+        { "name": "空の入力では追加しない", "code": "const input = document.querySelector('#todo'); input.value = 'さんぽ'; document.querySelector('#add').click(); const before = document.querySelectorAll('#list li').length; input.value = '   '; document.querySelector('#add').click(); assert.ok(before > 0, '一覧に li が追加されていません'); assert.equal(document.querySelectorAll('#list li').length, before); assert.equal(document.querySelector('#total').textContent, before + ' 件');" },
+        { "name": "入力をタグではなく文字として表示する", "code": "const input = document.querySelector('#todo'); input.value = '<b>重要</b>'; document.querySelector('#add').click(); const items = document.querySelectorAll('#list li'); assert.equal(items[items.length - 1].textContent, '<b>重要</b>'); assert.equal(document.querySelectorAll('#list b').length, 0);" }
+      ]
+    },
+    {
+      "title": "データからメニューを作る",
+      "hints": [
+        "for (const item of menu) の中で const li = document.createElement(\"li\"); を作ります。",
+        "li.textContent = item.name + \"：\" + item.price + \"円\"; とし、if (item.price < 500) のときだけ li.classList.add(\"cheap\"); を書きます。",
+        "最後に menuList.appendChild(li); で追加します。"
+      ],
+      "tests": [
+        { "name": "すべての料理が順番に並んでいる", "code": "const texts = []; for (const li of document.querySelectorAll('#menu li')) { texts.push(li.textContent); } assert.deepEqual(texts, ['カレー：800円', 'おにぎり：150円', 'ラーメン：900円', 'みそ汁：120円']);" },
+        { "name": "500 円より安い料理だけに class cheap が付いている", "code": "const cheap = []; for (const li of document.querySelectorAll('#menu li')) { cheap.push(li.classList.contains('cheap')); } assert.deepEqual(cheap, [false, true, false, true]);" }
+      ]
+    }
+  ]
+}

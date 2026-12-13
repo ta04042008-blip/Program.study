@@ -547,6 +547,43 @@
       "lessons": [
         "js-intermediate/06-conditional-operators"
       ]
+    },
+    {
+      "id": "dom",
+      "term": "DOM",
+      "reading": "どむ",
+      "description": "Document Object Model の略。ブラウザが HTML を読み込んで作る、JavaScript から操作できるページの姿。DOM を書き換えると画面の表示が変わる。",
+      "lessons": [
+        "dom-basics/01-select"
+      ]
+    },
+    {
+      "id": "element",
+      "term": "要素",
+      "reading": "ようそ",
+      "description": "見出し（`h1`）やボタン（`button`）など、HTML のタグで表されるページの部品。`document.querySelector` で取り出して操作する。",
+      "lessons": [
+        "dom-basics/01-select",
+        "dom-basics/03-create"
+      ]
+    },
+    {
+      "id": "selector",
+      "term": "セレクタ",
+      "reading": "せれくた",
+      "description": "どの要素を選ぶかを表す書き方。`#title` は id、`.item` は class、`button` はタグ名で選ぶ。CSS と同じ書き方。",
+      "lessons": [
+        "dom-basics/01-select"
+      ]
+    },
+    {
+      "id": "event",
+      "term": "イベント",
+      "reading": "いべんと",
+      "description": "クリックや入力など、ページで起きる出来事。`addEventListener` で、イベントが起きたときに実行する関数を登録する。",
+      "lessons": [
+        "dom-basics/02-events"
+      ]
     }
   ]
 }

@@ -156,4 +156,4 @@ fs.writeFileSync(swPath, swSource
   .replace('__BUILD_VERSION__', swVersion)
   .replace("['__PRECACHE_LIST__']", JSON.stringify(['./', ...precache])));
 if (skippedDom.length) console.log(`Skipped ${skippedDom.length} DOM lesson(s) (run validate:dom and build with --dom-verified to publish): ${skippedDom.join(', ')}`);
-console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries, ${precache.length + 1} offline files (sw ${swVersion}).`);
+console.log(`Built ${path.relative(ROOT, DIST) || "."}/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries, ${precache.length + 1} offline files (sw ${swVersion}).`);

@@ -39,6 +39,11 @@ export const FEATURES = [
   { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
   { id: 'optional-chaining', label: '?. / ??', re: /\?\.|\?\?/ },
   { id: 'ternary', label: '条件演算子（a ? b : c）', re: /(^|[^?])\?(?![.?])/ },
+  { id: 'dom-query', label: 'document.querySelector など（要素の取得）', re: /\bdocument\.(querySelector|querySelectorAll|getElementById)\b/ },
+  { id: 'dom-text', label: 'textContent', re: /\.textContent\b/ },
+  { id: 'dom-class', label: 'classList', re: /\.classList\b/ },
+  { id: 'dom-event', label: 'addEventListener（イベント）', re: /\.addEventListener\s*\(/ },
+  { id: 'dom-create', label: 'createElement / appendChild（要素の作成と追加）', re: /\bdocument\.createElement\b|\.appendChild\s*\(/ },
   { id: 'var', label: 'var', re: /\bvar\b/ },
   { id: 'loose-equality', label: '== / !=（=== を使う）', re: /[^=!<>]==(?!=)|!=(?!=)/ }
 ];
