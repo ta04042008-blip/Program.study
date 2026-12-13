@@ -357,7 +357,8 @@
       "lessons": [
         "algorithms/01-linear-search",
         "algorithms/03-bubble-sort",
-        "algorithms/05-binary-search"
+        "algorithms/05-binary-search",
+        "algorithms/06-insertion-sort"
       ]
     },
     {
@@ -376,7 +377,8 @@
       "description": "データを小さい順・大きい順などに並べ替えること。",
       "lessons": [
         "algorithms/03-bubble-sort",
-        "algorithms/05-binary-search"
+        "algorithms/05-binary-search",
+        "algorithms/06-insertion-sort"
       ]
     },
     {
@@ -413,6 +415,15 @@
       "description": "ソート済みの配列で、真ん中の値と比べて探す範囲を半分ずつ絞っていく探索のアルゴリズム。線形探索よりずっと少ない回数で見つかる。",
       "lessons": [
         "algorithms/05-binary-search"
+      ]
+    },
+    {
+      "id": "insertion-sort",
+      "term": "挿入ソート",
+      "reading": "そうにゅうそーと",
+      "description": "並べ終わった部分の正しい位置に、次の値を 1 つずつ差し込んでいくソートのアルゴリズム。ほとんど並んでいるデータに強い。",
+      "lessons": [
+        "algorithms/06-insertion-sort"
       ]
     }
   ]

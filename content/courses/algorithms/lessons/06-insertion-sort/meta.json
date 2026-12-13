@@ -1,0 +1,105 @@
+{
+  "id": "06-insertion-sort",
+  "title": "挿入ソートと計算量：並べ方を比べる",
+  "status": "published",
+  "objectives": [
+    "挿入ソートの手順（正しい位置に差し込む）を説明できる",
+    "配列そのものを並べ替える（その場での並べ替え）挿入ソートを実装できる",
+    "比べる回数を数えて、データの並び方によって手間が変わることを確かめられる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "挿入ソートがとくに速く終わるのは、どんなデータ？",
+      "choices": [
+        "ほとんど小さい順に並んでいるデータ",
+        "大きい順（逆順）に並んでいるデータ",
+        "同じ値がひとつもないデータ"
+      ],
+      "answer": 0,
+      "explanation": "並んでいる部分では、1 回比べるだけで差し込む位置が決まるため、すぐに次の値へ進めます。逆順のときは毎回いちばん左まで比べることになり、最も手間がかかります。"
+    },
+    {
+      "question": "要素が 5 個の逆順の配列 [5, 4, 3, 2, 1] を挿入ソートで並べるとき、値を比べる回数は？",
+      "choices": [
+        "4 回",
+        "10 回",
+        "25 回"
+      ],
+      "answer": 1,
+      "explanation": "2 つ目は 1 回、3 つ目は 2 回、4 つ目は 3 回、5 つ目は 4 回比べるので、1 + 2 + 3 + 4 = 10 回です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "挿入ソート",
+      "hints": [
+        "let j = i - 1; として、while (j >= 0 && nums[j] > current) のあいだ nums[j + 1] = nums[j]; j--; と右へずらします。",
+        "while を抜けたら nums[j + 1] = current; で空いた位置に入れます。"
+      ],
+      "tests": [
+        {
+          "name": "小さい順に並べる",
+          "code": "assert.deepEqual(insertionSort([5, 2, 9, 1, 7]), [1, 2, 5, 7, 9]);"
+        },
+        {
+          "name": "同じ値や負の数があっても並べる",
+          "code": "assert.deepEqual(insertionSort([3, -1, 3, 0, -1]), [-1, -1, 0, 3, 3]);"
+        },
+        {
+          "name": "逆順でも並べる",
+          "code": "assert.deepEqual(insertionSort([4, 3, 2, 1]), [1, 2, 3, 4]);"
+        },
+        {
+          "name": "空の配列・要素 1 つの配列",
+          "code": "assert.deepEqual(insertionSort([]), []); assert.deepEqual(insertionSort([8]), [8]);"
+        },
+        {
+          "name": "渡された配列そのものを並べ替えて返す",
+          "code": "const input = [3, 1, 2]; const out = insertionSort(input); assert.ok(out === input, '新しい配列ではなく、渡された配列そのものを返してください'); assert.deepEqual(input, [1, 2, 3]);"
+        },
+        {
+          "name": "配列の sort を使っていない",
+          "code": "const original = Array.prototype.sort; Array.prototype.sort = function () { throw new Error('sort は使わずに書きましょう'); }; try { assert.deepEqual(insertionSort([2, 1]), [1, 2]); } finally { Array.prototype.sort = original; }"
+        },
+        {
+          "name": "ほとんど並んだ配列では少ない手間で終わる",
+          "code": "const arr = [1, 0]; for (let i = 2; i < 1000; i++) { arr.push(i); } let reads = 0; const watched = new Proxy(arr, { get(t, k) { if (typeof k === 'string' && /^[0-9]+$/.test(k)) { reads++; } return t[k]; } }); insertionSort(watched); assert.deepEqual([arr[0], arr[1], arr[999]], [0, 1, 999]); assert.ok(reads <= 5000, 'ほとんど並んだ 1000 個の配列で要素を ' + reads + ' 回読んでいます。並んでいる部分ではすぐに次の値へ進みましょう');"
+        }
+      ]
+    },
+    {
+      "title": "比べた回数を数える",
+      "hints": [
+        "for (let i = 1; ...) の中で const current = result[i]; let j = i - 1; とし、while (j >= 0) の先頭で comparisons++; します。",
+        "while の中で result[j] > current なら右へずらして j--;、そうでなければ break; します。while を抜けたら result[j + 1] = current; です。"
+      ],
+      "tests": [
+        {
+          "name": "並んだ 5 個の配列では 4 回",
+          "code": "assert.equal(countComparisons([1, 2, 3, 4, 5]), 4);"
+        },
+        {
+          "name": "逆順の 5 個の配列では 10 回",
+          "code": "assert.equal(countComparisons([5, 4, 3, 2, 1]), 10);"
+        },
+        {
+          "name": "[3, 1, 2] では 3 回",
+          "code": "assert.equal(countComparisons([3, 1, 2]), 3);"
+        },
+        {
+          "name": "要素が 0 個・1 個なら 0 回",
+          "code": "assert.equal(countComparisons([]), 0); assert.equal(countComparisons([7]), 0);"
+        },
+        {
+          "name": "100 個：並んでいれば 99 回、逆順なら 4950 回",
+          "code": "const a = []; const r = []; for (let i = 1; i <= 100; i++) { a.push(i); r.unshift(i); } assert.equal(countComparisons(a), 99); assert.equal(countComparisons(r), 4950);"
+        },
+        {
+          "name": "元の配列を変更しない",
+          "code": "const input = [3, 1, 2]; countComparisons(input); assert.deepEqual(input, [3, 1, 2], '元の配列が変更されています');"
+        }
+      ]
+    }
+  ]
+}
