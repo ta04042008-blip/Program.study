@@ -1,0 +1,50 @@
+{
+  "id": "15-functions-advanced",
+  "title": "関数の応用：デフォルト引数とコールバック",
+  "status": "published",
+  "objectives": ["デフォルト引数で、省略された引数に初期値を与えられる", "関数を値として変数に入れたり、引数として渡したりできる", "コールバック関数を受け取る関数を自分で作れる"],
+  "introduces": ["default-parameters"],
+  "quiz": [
+    {
+      "question": "`function hello(name = \"ゲスト\") { return name; }` のとき、`hello()` の結果は？",
+      "choices": ["undefined", "\"ゲスト\"", "エラーになる"],
+      "answer": 1,
+      "explanation": "引数を省略すると、**デフォルト引数** に書いた値 `\"ゲスト\"` が使われます。"
+    },
+    {
+      "question": "`[1, 2, 3].map(double)` のように、ほかの関数に引数として渡す関数を何と呼ぶ？",
+      "choices": ["コールバック関数", "アロー関数", "メソッドチェーン"],
+      "answer": 0,
+      "explanation": "ほかの関数に渡して、必要なときに呼び出してもらう関数を **コールバック関数** と呼びます。`map` や `filter` に渡していた関数もコールバックです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "デフォルト引数",
+      "hints": [
+        "引数の書き方を function greet(name, greeting = \"こんにちは\") にすると、greeting を省略したときに \"こんにちは\" が入ります。",
+        "結果はテンプレートリテラルで `${greeting}、${name}さん` を返します。"
+      ],
+      "tests": [
+        { "name": "greet(\"さくら\") は「こんにちは、さくらさん」", "code": "assert.equal(greet('さくら'), 'こんにちは、さくらさん');" },
+        { "name": "greet(\"たろう\", \"おはよう\") は「おはよう、たろうさん」", "code": "assert.equal(greet('たろう', 'おはよう'), 'おはよう、たろうさん');" },
+        { "name": "greet(\"はなこ\", \"こんばんは\") は「こんばんは、はなこさん」", "code": "assert.equal(greet('はなこ', 'こんばんは'), 'こんばんは、はなこさん');" }
+      ]
+    },
+    {
+      "title": "filter を自分で作る",
+      "hints": [
+        "空の配列 const result = []; を用意し、for...of で items を1つずつ取り出します。",
+        "取り出した item で test(item) を呼び、true が返ってきたら result.push(item) します。最後に return result; します。"
+      ],
+      "tests": [
+        { "name": "偶数だけを選ぶ", "code": "assert.deepEqual(myFilter([1, 2, 3, 4], (n) => n % 2 === 0), [2, 4]);" },
+        { "name": "文字数が3文字以上の単語だけを選ぶ", "code": "assert.deepEqual(myFilter(['a', 'abc', 'hello'], (w) => w.length >= 3), ['abc', 'hello']);" },
+        { "name": "条件に合うものがなければ []", "code": "assert.deepEqual(myFilter([1, 3], (n) => n > 10), []);" },
+        { "name": "test は各要素で1回ずつ、順番に呼ばれる", "code": "const calls = []; myFilter(['x', 'y', 'z'], (v) => { calls.push(v); return true; }); assert.deepEqual(calls, ['x', 'y', 'z']);" },
+        { "name": "配列の filter メソッドを使っていない", "code": "const arr = [1, 2, 3]; arr.filter = () => { throw new Error('配列の filter は使わずに書きましょう'); }; assert.deepEqual(myFilter(arr, (n) => n > 1), [2, 3]);" },
+        { "name": "元の配列を変更しない", "code": "const input = [5, 6, 7]; myFilter(input, (n) => n > 5); assert.deepEqual(input, [5, 6, 7]);" }
+      ]
+    }
+  ]
+}

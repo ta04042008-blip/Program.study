@@ -311,6 +311,25 @@
       "lessons": [
         "js-basics/14-math"
       ]
+    },
+    {
+      "id": "default-parameter",
+      "term": "デフォルト引数",
+      "reading": "でふぉるとひきすう",
+      "description": "`function f(x = 1)` のように、引数が省略されたときに使う値をあらかじめ決めておく書き方。",
+      "lessons": [
+        "js-basics/15-functions-advanced"
+      ]
+    },
+    {
+      "id": "callback",
+      "term": "コールバック関数",
+      "reading": "こーるばっくかんすう",
+      "description": "ほかの関数に引数として渡し、必要なときに呼び出してもらう関数。`map` や `filter` に渡す関数もコールバック関数。",
+      "lessons": [
+        "js-basics/09-array-methods",
+        "js-basics/15-functions-advanced"
+      ]
     }
   ]
 }
