@@ -411,6 +411,20 @@ try {
     check(overflow <= 0, `no horizontal overflow at 375px: ${url.replace(base, '')}`);
   }
 
+  console.log('Installable app (manifest)');
+  {
+    await page.goto(base + 'index.html');
+    const info = await page.evaluate(async () => {
+      const href = document.querySelector('link[rel=manifest]').href;
+      const res = await fetch(href);
+      const m = await res.json();
+      const icons = await Promise.all(m.icons.map((i) => fetch(new URL(i.src, href)).then((r) => r.ok)));
+      return { type: res.headers.get('content-type'), name: m.short_name, icons };
+    });
+    check(info.type.startsWith('application/manifest+json') && info.name === 'Program.study', 'manifest is served with its MIME type');
+    check(info.icons.length >= 3 && info.icons.every(Boolean), 'all manifest icons load');
+  }
+
   console.log('Offline support');
   {
     // A fresh context: open only the top page, then go offline and use a lesson never opened before.

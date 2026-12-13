@@ -73,6 +73,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/progress.js     進捗の書き出し・読み込み（検査・統合）
   js/search.js       サイト内検索（ビルド時に生成する data/search.json を検索。かな・全半角・大小文字を同一視）
   js/app.js          画面ロジック（進捗は localStorage に保存）
+  manifest.webmanifest / icons/  ホーム画面に追加するための設定とアイコン
   sw.js              Service Worker（オフライン対応。build.mjs がバージョンと事前キャッシュ一覧を埋め込む）
 content/glossary.json                           用語集（lessons で関連レッスンを "<course>/<lesson>" 形式で参照）
 content/courses/<course>/course.json            コース定義（lessons の順番が表示順。prerequisites で前提コース ID を指定）

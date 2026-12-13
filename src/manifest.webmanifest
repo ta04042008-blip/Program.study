@@ -1,0 +1,17 @@
+{
+  "name": "Program.study — ブラウザで学ぶプログラミング",
+  "short_name": "Program.study",
+  "description": "ブラウザだけでコードを書いて実行し、自動テストで理解を確かめられるプログラミング学習サイト",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#2557d6",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
