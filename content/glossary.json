@@ -385,6 +385,24 @@
       "lessons": [
         "algorithms/03-bubble-sort"
       ]
+    },
+    {
+      "id": "recursion",
+      "term": "再帰",
+      "reading": "さいき",
+      "description": "関数の中からその関数自身を呼び出すこと。大きな問題を、ひと回り小さい同じ形の問題に分けて解くときに使う。",
+      "lessons": [
+        "algorithms/04-recursion"
+      ]
+    },
+    {
+      "id": "base-case",
+      "term": "基底条件",
+      "reading": "きていじょうけん",
+      "description": "再帰で、それ以上自分自身を呼び出さずに答えを返す条件。これがないと関数が止まらなくなる。",
+      "lessons": [
+        "algorithms/04-recursion"
+      ]
     }
   ]
 }

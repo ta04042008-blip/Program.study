@@ -1,0 +1,51 @@
+{
+  "id": "04-recursion",
+  "title": "再帰：自分自身を呼び出す関数",
+  "status": "published",
+  "objectives": ["再帰の仕組み（関数が自分自身を呼び出す）を説明できる", "基底条件とひと回り小さい問題への言い換えを考えて再帰関数を書ける", "基底条件がないと止まらなくなることを理解する"],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "再帰関数に基底条件（止まる条件）がないと、どうなる？",
+      "choices": ["自動で 0 を返して終わる", "自分を呼び出し続け、Maximum call stack size exceeded のエラーになる", "1 回だけ実行されて終わる"],
+      "answer": 1,
+      "explanation": "基底条件がないと関数が自分自身を呼び出し続けます。呼び出しを記録する場所（コールスタック）があふれてエラーになります。"
+    },
+    {
+      "question": "factorial(n) を n * factorial(n - 1) で求めるとき、factorial(4) の中で factorial は全部で何回呼ばれる？（基底条件は n === 0）",
+      "choices": ["4 回", "5 回", "24 回"],
+      "answer": 1,
+      "explanation": "factorial(4)・factorial(3)・factorial(2)・factorial(1)・factorial(0) の 5 回です。factorial(0) で基底条件に届いて戻り始めます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "階乗",
+      "hints": [
+        "if (n === 0) { return 1; } で基底条件を書きます。",
+        "それ以外は return n * factorial(n - 1); と、自分自身をひと回り小さい値で呼び出します。"
+      ],
+      "tests": [
+        { "name": "factorial(0) は 1", "code": "assert.equal(factorial(0), 1);" },
+        { "name": "factorial(1) は 1", "code": "assert.equal(factorial(1), 1);" },
+        { "name": "factorial(5) は 120", "code": "assert.equal(factorial(5), 120);" },
+        { "name": "factorial(10) は 3628800", "code": "assert.equal(factorial(10), 3628800);" },
+        { "name": "再帰で書かれている（自分自身を呼び出している）", "code": "const original = factorial; let calls = 0; factorial = function (n) { calls++; return original(n); }; try { assert.equal(factorial(5), 120); assert.ok(calls >= 5, 'factorial が自分自身を呼び出していません（呼び出し回数: ' + calls + '）'); } finally { factorial = original; }" }
+      ]
+    },
+    {
+      "title": "配列の合計",
+      "hints": [
+        "if (i === nums.length) { return 0; } で基底条件を書きます。",
+        "それ以外は return nums[i] + sum(nums, i + 1); です。"
+      ],
+      "tests": [
+        { "name": "sum([1, 2, 3]) は 6", "code": "assert.equal(sum([1, 2, 3]), 6);" },
+        { "name": "空の配列なら 0", "code": "assert.equal(sum([]), 0);" },
+        { "name": "負の数を含んでも正しく求める", "code": "assert.equal(sum([10, -4, 5, -1]), 10);" },
+        { "name": "2 番目の引数から先だけを合計する", "code": "assert.equal(sum([100, 1, 2], 1), 3);" },
+        { "name": "再帰で書かれている（自分自身を呼び出している）", "code": "const original = sum; let calls = 0; sum = function (nums, i) { calls++; return original(nums, i); }; try { assert.equal(sum([4, 5, 6]), 15); assert.ok(calls >= 4, 'sum が自分自身を呼び出していません（呼び出し回数: ' + calls + '）'); } finally { sum = original; }" }
+      ]
+    }
+  ]
+}
