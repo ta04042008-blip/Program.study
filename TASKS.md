@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-050 レッスン画面のプレビュー表示（runtime: dom のコース）
 - [ ] P3 T-051 DOM 操作入門の最初の 3 レッスン（H-004 の承認までは draft のまま）
 
 
@@ -19,6 +18,7 @@
 
 ## 完了
 
+- [x] P3 T-050 レッスン画面のプレビュー表示 — runtime: dom のコースでは PSDomRunner で実行し、「実行」の結果をプレビュー（操作可能な iframe）に表示。採点は見えない別フレーム。build に --content / --out を追加し、E2E でテスト用 DOM コースを実画面で検査
 - [x] P3 T-049 DOM 演習の検査 — course.json の runtime: dom・page.html。Node の validate は構造のみ、npm run validate:dom（Playwright）が実行規則を検査。build は --dom-verified なしでは DOM レッスンを公開しない。CI に validate:dom を追加。テスト用教材 tests/fixtures/dom-content
 - [x] P2 T-048 サンドボックス実行 — sandbox.html（専用 CSP）/ sandbox.js / dom-runner.js。E2E で DOM 操作とクリック、await、親・localStorage・Cookie への到達不可、無限ループ停止（ページは応答を維持）、構文エラー、フレームの後片付けを検査
 - [x] P2 T-047 ループガード — src/js/loopguard.js。ループの見出し（条件式）に __guard() を入れる方式で、本体内の try...catch でも止められない。全模範解答で変換前後の結果が一致することをテスト

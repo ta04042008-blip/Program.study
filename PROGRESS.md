@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-049 まで完了）
-- 次の一手：`npm run next` → T-050（レッスン画面のプレビュー表示）。lesson.html で catalog の course.runtime === "dom" のとき、PSRunner の代わりに PSDomRunner を使い、「実行」はプレビュー用の iframe（container 指定）に表示する。E2E は build --dom-verified した dist とテスト用 DOM コースで確かめる必要がある（本物の DOM コースは T-051 まで無い）。
+- 現在のタスク：なし（T-050 まで完了）
+- 次の一手：`npm run next` → T-051（DOM 操作入門の最初の 3 レッスン）。course.json に "runtime": "dom" と "prerequisites": ["js-basics"]。DOM API（querySelector・textContent・addEventListener など）の文法 ID を syntax-features.mjs に追加して introduces で教える。各レッスンに page.html。検査は npm run validate と npm run build → npm run validate:dom。H-004 が承認されるまで status は published にしても通常の build では公開されない（--dom-verified が必要）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
   - Markdown は `#`/`##` → h2、`###` → h3（h1 はページタイトル専用）。
@@ -36,6 +36,7 @@
   - Markdown は表（| a | b | の行＋ | --- | の区切り行）に対応。セルは inline() で描画（生 HTML はエスケープ）。
   - DOM サンドボックス：sandbox.html は sandbox="allow-scripts" の iframe 専用（opaque origin）。sandbox.js は 1 フレーム 1 回だけ実行し、親（dom-runner.js）は実行ごとにフレームを作り直す。メッセージは event.source で相手を確認する（origin は "null"）。
   - サンドボックスのフレームは Service Worker の管理外になる可能性があり、オフラインでの DOM 演習は未検証。
+  - build.mjs のオプション：--content <dir>（教材の場所）、--out <dir>（出力先）、--dom-verified（DOM レッスンを収録）、--allow-invalid-drafts。E2E はテスト用 DOM コースを一時ディレクトリにビルドして検査している。
   - CSS の `[hidden]` は `!important` で非表示にしている。display を指定するクラスでも hidden が効く。
 
 ## 判断ログ（軽微な仕様の補完）
@@ -63,7 +64,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-049 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行、DOM 演習の検査）、T-047〜T-051・H-004 を起票 |
+| 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-050 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行、DOM 演習の検査、プレビュー表示）、T-047〜T-051・H-004 を起票 |
 | 2026-12-13 06:20 UTC | Claude Code（定期実行） | T-027〜T-044 完了（アルゴリズム入門コース新設・再帰・二分探索・挿入ソート、JavaScript 中級コース新設、スクリーンリーダー対応、難易度の段差チェック、ホーム画面に追加、非同期処理（採点ハーネス対応＋レッスン）、配列メソッドの応用、オフライン対応、学習の記録）、T-034〜T-040 を起票 |
 | 2026-12-13 00:20 UTC | Claude Code（定期実行） | T-019〜T-026 完了、T-027〜T-033 を起票 |
 | 2026-12-12 18:20 UTC | Claude Code（定期実行） | T-014〜T-018 完了、T-019〜T-026 を起票 |

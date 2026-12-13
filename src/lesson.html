@@ -51,6 +51,10 @@
           <button id="reset-btn" type="button" class="ghost"><span aria-hidden="true">↺</span> リセット</button>
         </div>
         <ol id="hints" class="hints"></ol>
+        <section id="preview-wrap" class="preview" aria-labelledby="preview-heading" hidden>
+          <h3 id="preview-heading">プレビュー <small class="muted">「実行」で更新されます。中のボタンなども操作できます</small></h3>
+          <div id="preview"></div>
+        </section>
         <div id="output" class="output"></div>
         <p id="sr-status" class="visually-hidden" role="status"></p>
         </div>
@@ -64,6 +68,7 @@
   <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
   <script src="js/markdown.js"></script>
   <script src="js/runner.js"></script>
+  <script src="js/dom-runner.js"></script>
   <script src="js/explain.js"></script>
   <script src="js/editing.js"></script>
   <script src="js/app.js"></script>

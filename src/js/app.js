@@ -321,6 +321,13 @@
 
   function setupExercise(course, lesson) {
     var exercises = lesson.exercises || [];
+    // DOM courses run in a sandboxed iframe (PSDomRunner) and show a live preview.
+    var isDom = course.runtime === 'dom';
+    $('#preview-wrap').hidden = !isDom;
+    function runCode(code, tests, toPreview) {
+      if (!isDom) return PSRunner.run(code, tests);
+      return PSDomRunner.run({ html: lesson.page || '', code: code, tests: tests, container: toPreview ? $('#preview') : null });
+    }
     var editor = $('#editor');
     var gutter = $('#gutter');
     var hintBtn = $('#hint-btn');
@@ -395,6 +402,7 @@
       hintBtn.hidden = (ex().hints || []).length === 0;
       hintBtn.disabled = false;
       $('#output').innerHTML = '';
+      if (isDom) runCode('', [], true); // show the lesson's page before any code runs
       if (exercises.length > 1) $('#exercise-panel').setAttribute('aria-labelledby', 'exercise-tab-' + (current + 1));
       refreshTabs();
     }
@@ -488,7 +496,7 @@
           saveProgress(rec);
         }
       }
-      PSRunner.run(code, withTests ? ex().tests : []).then(function (res) {
+      runCode(code, withTests ? ex().tests : [], !withTests).then(function (res) {
         buttons.forEach(function (b) { b.disabled = false; });
         if (index !== current) return; // the learner switched exercises while this was running
         renderResult(res, withTests);

@@ -8,14 +8,19 @@ import crypto from 'node:crypto';
 import { ROOT, loadContent } from './lib/content.mjs';
 import { validateAll } from './lib/validate.mjs';
 
-const DIST = path.join(ROOT, 'dist');
+// Options (used by tests): --content <courses dir> --out <dist dir>
+function option(name) {
+  const i = process.argv.indexOf(name);
+  return i >= 0 && process.argv[i + 1] ? path.resolve(process.argv[i + 1]) : null;
+}
+const DIST = option('--out') || path.join(ROOT, 'dist');
 const SRC = path.join(ROOT, 'src');
 const allowInvalid = process.argv.includes('--allow-invalid-drafts');
 // DOM lessons are only published when `npm run validate:dom` has passed in the same pipeline.
 const domVerified = process.argv.includes('--dom-verified');
 const skippedDom = [];
 
-const content = loadContent();
+const content = option('--content') ? loadContent(option('--content')) : loadContent();
 const report = validateAll(content);
 const broken = report.lessons.filter((l) => l.errors.length);
 const blocking = allowInvalid ? broken.filter((l) => l.status === 'published') : broken;

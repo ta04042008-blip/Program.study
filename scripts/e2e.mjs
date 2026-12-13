@@ -443,6 +443,52 @@ try {
     await sb.close();
   }
 
+  console.log('DOM lesson page (fixture course)');
+  {
+    // Build the fixture DOM course into a temporary site and use the real lesson page.
+    const os = await import('node:os');
+    const { execFileSync } = await import('node:child_process');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-dom-'));
+    const fixtures = path.join(ROOT, 'tests', 'fixtures', 'dom-content', 'courses');
+    const goodOnly = path.join(tmp, 'content');
+    fs.cpSync(fixtures, goodOnly, { recursive: true });
+    const cj = path.join(goodOnly, 'dom-sample', 'course.json');
+    fs.writeFileSync(cj, JSON.stringify({ ...JSON.parse(fs.readFileSync(cj, 'utf8')), lessons: ['01-good'] }));
+    fs.rmSync(path.join(goodOnly, 'dom-sample', 'lessons', '02-bad'), { recursive: true });
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--content', goodOnly, '--out', path.join(tmp, 'site'), '--dom-verified'], { stdio: 'pipe' });
+    const domServer = createServer(path.join(tmp, 'site'));
+    await new Promise((r) => domServer.listen(0, r));
+    const domBase = `http://127.0.0.1:${domServer.address().port}/`;
+    const dp = await context.newPage();
+    dp.on('pageerror', (e) => consoleErrors.push(e.message));
+    try {
+      await dp.goto(domBase + 'lesson.html?c=dom-sample&l=01-good');
+      await dp.waitForSelector('#editor');
+      check(await dp.locator('#preview-wrap').isVisible(), 'DOM lesson shows the preview');
+      await page.goto(lessonUrl);
+      await page.waitForSelector('#editor');
+      check(await page.locator('#preview-wrap').isHidden(), 'regular (non-DOM) lessons do not show the preview');
+      const preview = dp.frameLocator('#preview iframe');
+      await preview.locator('#msg').waitFor({ timeout: 5000 }).catch(() => {});
+      check((await preview.locator('#msg').textContent().catch(() => '')) === 'はじめ', "the preview shows the lesson's page before running");
+      const sol = fs.readFileSync(path.join(fixtures, 'dom-sample', 'lessons', '01-good', 'solution.js'), 'utf8');
+      await dp.fill('#editor', sol);
+      await dp.click('#check-btn');
+      await dp.waitForSelector('#output .result-pass, #output .result-fail', { timeout: 8000 }).catch(() => {});
+      check(await dp.locator('#output .result-pass').count() >= 1, 'DOM exercise is graded in the sandbox');
+      await dp.click('#run-btn');
+      await dp.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
+      await preview.locator('#btn').click({ timeout: 5000 }).catch(() => {});
+      check((await preview.locator('#msg').textContent().catch(() => '')) === '押された', 'after 実行, the preview reacts to clicks');
+      check(await dp.locator('iframe').count() === 1, 'only the preview frame remains on the page');
+      check(await dp.evaluate(() => localStorage.getItem('ps.progress.v1') || '').then((v) => v.includes('dom-sample/01-good')), 'passing a DOM exercise is saved as progress');
+    } finally {
+      await dp.close();
+      domServer.close();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
   console.log('Screen reader support');
   {
     const src0 = sources.get(`${first.id}/${first.lessons[0].id}`);
