@@ -1,26 +1,225 @@
 {
   "terms": [
-    { "id": "program", "term": "プログラム", "reading": "ぷろぐらむ", "description": "コンピュータへの指示を順番に並べた「指示書」。JavaScript では基本的に上から1行ずつ実行される。", "lessons": ["js-basics/01-hello"] },
-    { "id": "string", "term": "文字列", "reading": "もじれつ", "description": "`\"こんにちは\"` のようにクォートで囲んだ文字のならび。`+` でつなげられる。", "lessons": ["js-basics/01-hello", "js-basics/08-strings"] },
-    { "id": "number", "term": "数値", "reading": "すうち", "description": "`2026` や `3.14` のような数。クォートで囲まずに書き、計算に使える。", "lessons": ["js-basics/01-hello"] },
-    { "id": "comment", "term": "コメント", "reading": "こめんと", "description": "`//` から行末までのメモ。プログラムの動作には影響しない。", "lessons": ["js-basics/01-hello"] },
-    { "id": "variable", "term": "変数", "reading": "へんすう", "description": "値に名前をつけて保存しておく箱。`let` で宣言すると、あとから中身を入れ替えられる。", "lessons": ["js-basics/02-variables"] },
-    { "id": "constant", "term": "定数", "reading": "ていすう", "description": "`const` で宣言した、別の値を代入し直せない変数。変更しない値には基本的に `const` を使う。", "lessons": ["js-basics/02-variables"] },
-    { "id": "template-literal", "term": "テンプレートリテラル", "reading": "てんぷれーとりてらる", "description": "バッククォートで囲んだ文字列。中に `${変数}` と書くと値を埋め込める。", "lessons": ["js-basics/02-variables"] },
-    { "id": "function", "term": "関数", "reading": "かんすう", "description": "処理をひとまとめにして名前をつけたもの。`関数名()` で何度でも呼び出せる。", "lessons": ["js-basics/03-functions"] },
-    { "id": "argument", "term": "引数", "reading": "ひきすう", "description": "関数を呼び出すときに `( )` の中で渡す値。関数の中では引数の名前で使える。", "lessons": ["js-basics/03-functions"] },
-    { "id": "return-value", "term": "戻り値", "reading": "もどりち", "description": "関数が `return` で呼び出し元に返す値。`console.log` は表示するだけで値を返さない。", "lessons": ["js-basics/03-functions"] },
-    { "id": "conditional", "term": "条件分岐", "reading": "じょうけんぶんき", "description": "`if` / `else if` / `else` を使い、条件によって実行する処理を変えること。条件は上から順に調べられる。", "lessons": ["js-basics/04-conditionals"] },
-    { "id": "comparison-operator", "term": "比較演算子", "reading": "ひかくえんざんし", "description": "`===`、`!==`、`>`、`>=` など、2つの値を比べて true / false を返す記号。", "lessons": ["js-basics/04-conditionals"] },
-    { "id": "boolean", "term": "真偽値", "reading": "しんぎち", "description": "`true`（正しい）と `false`（正しくない）の2つの値。条件分岐や繰り返しの条件に使われる。", "lessons": ["js-basics/04-conditionals", "js-basics/05-loops"] },
-    { "id": "loop", "term": "繰り返し（ループ）", "reading": "くりかえし", "description": "同じ処理を何度も実行すること。`for` 文は「初期化; 条件; 更新」の3つで回数を制御する。", "lessons": ["js-basics/05-loops"] },
-    { "id": "infinite-loop", "term": "無限ループ", "reading": "むげんるーぷ", "description": "条件がいつまでも true のままで終わらない繰り返し。このサイトでは一定時間で実行を打ち切る。", "lessons": ["js-basics/05-loops"] },
-    { "id": "array", "term": "配列", "reading": "はいれつ", "description": "`[1, 2, 3]` のように複数の値を順番に並べたもの。`length` で要素の数がわかる。", "lessons": ["js-basics/06-arrays", "js-basics/09-array-methods"] },
-    { "id": "index", "term": "インデックス", "reading": "いんでっくす", "description": "配列の要素や文字列の文字の位置を表す番号。0 から始まる。", "lessons": ["js-basics/06-arrays", "js-basics/08-strings"] },
-    { "id": "object", "term": "オブジェクト", "reading": "おぶじぇくと", "description": "`{ name: \"さくら\", age: 20 }` のように、名前（キー）と値の組をまとめたもの。", "lessons": ["js-basics/07-objects"] },
-    { "id": "property", "term": "プロパティ", "reading": "ぷろぱてぃ", "description": "オブジェクトが持つ値。`オブジェクト.キー` で読み書きできる。", "lessons": ["js-basics/07-objects"] },
-    { "id": "method", "term": "メソッド", "reading": "めそっど", "description": "文字列や配列などに用意された機能。`値.メソッド名()` の形で使う（例: `toUpperCase()`、`push()`）。", "lessons": ["js-basics/08-strings", "js-basics/09-array-methods"] },
-    { "id": "arrow-function", "term": "アロー関数", "reading": "あろーかんすう", "description": "`(n) => n * 2` のように短く書ける関数。`=>` の右の式の結果が自動で返される。", "lessons": ["js-basics/09-array-methods"] },
-    { "id": "method-chain", "term": "メソッドチェーン", "reading": "めそっどちぇーん", "description": "`nums.filter(...).map(...)` のように、メソッドの結果に続けて次のメソッドを呼ぶ書き方。", "lessons": ["js-basics/09-array-methods"] }
+    {
+      "id": "program",
+      "term": "プログラム",
+      "reading": "ぷろぐらむ",
+      "description": "コンピュータへの指示を順番に並べた「指示書」。JavaScript では基本的に上から1行ずつ実行される。",
+      "lessons": [
+        "js-basics/01-hello"
+      ]
+    },
+    {
+      "id": "string",
+      "term": "文字列",
+      "reading": "もじれつ",
+      "description": "`\"こんにちは\"` のようにクォートで囲んだ文字のならび。`+` でつなげられる。",
+      "lessons": [
+        "js-basics/01-hello",
+        "js-basics/08-strings"
+      ]
+    },
+    {
+      "id": "number",
+      "term": "数値",
+      "reading": "すうち",
+      "description": "`2026` や `3.14` のような数。クォートで囲まずに書き、計算に使える。",
+      "lessons": [
+        "js-basics/01-hello"
+      ]
+    },
+    {
+      "id": "comment",
+      "term": "コメント",
+      "reading": "こめんと",
+      "description": "`//` から行末までのメモ。プログラムの動作には影響しない。",
+      "lessons": [
+        "js-basics/01-hello"
+      ]
+    },
+    {
+      "id": "variable",
+      "term": "変数",
+      "reading": "へんすう",
+      "description": "値に名前をつけて保存しておく箱。`let` で宣言すると、あとから中身を入れ替えられる。",
+      "lessons": [
+        "js-basics/02-variables"
+      ]
+    },
+    {
+      "id": "constant",
+      "term": "定数",
+      "reading": "ていすう",
+      "description": "`const` で宣言した、別の値を代入し直せない変数。変更しない値には基本的に `const` を使う。",
+      "lessons": [
+        "js-basics/02-variables"
+      ]
+    },
+    {
+      "id": "template-literal",
+      "term": "テンプレートリテラル",
+      "reading": "てんぷれーとりてらる",
+      "description": "バッククォートで囲んだ文字列。中に `${変数}` と書くと値を埋め込める。",
+      "lessons": [
+        "js-basics/02-variables"
+      ]
+    },
+    {
+      "id": "function",
+      "term": "関数",
+      "reading": "かんすう",
+      "description": "処理をひとまとめにして名前をつけたもの。`関数名()` で何度でも呼び出せる。",
+      "lessons": [
+        "js-basics/03-functions"
+      ]
+    },
+    {
+      "id": "argument",
+      "term": "引数",
+      "reading": "ひきすう",
+      "description": "関数を呼び出すときに `( )` の中で渡す値。関数の中では引数の名前で使える。",
+      "lessons": [
+        "js-basics/03-functions"
+      ]
+    },
+    {
+      "id": "return-value",
+      "term": "戻り値",
+      "reading": "もどりち",
+      "description": "関数が `return` で呼び出し元に返す値。`console.log` は表示するだけで値を返さない。",
+      "lessons": [
+        "js-basics/03-functions"
+      ]
+    },
+    {
+      "id": "conditional",
+      "term": "条件分岐",
+      "reading": "じょうけんぶんき",
+      "description": "`if` / `else if` / `else` を使い、条件によって実行する処理を変えること。条件は上から順に調べられる。",
+      "lessons": [
+        "js-basics/04-conditionals"
+      ]
+    },
+    {
+      "id": "comparison-operator",
+      "term": "比較演算子",
+      "reading": "ひかくえんざんし",
+      "description": "`===`、`!==`、`>`、`>=` など、2つの値を比べて true / false を返す記号。",
+      "lessons": [
+        "js-basics/04-conditionals"
+      ]
+    },
+    {
+      "id": "boolean",
+      "term": "真偽値",
+      "reading": "しんぎち",
+      "description": "`true`（正しい）と `false`（正しくない）の2つの値。条件分岐や繰り返しの条件に使われる。",
+      "lessons": [
+        "js-basics/04-conditionals",
+        "js-basics/05-loops"
+      ]
+    },
+    {
+      "id": "loop",
+      "term": "繰り返し（ループ）",
+      "reading": "くりかえし",
+      "description": "同じ処理を何度も実行すること。`for` 文は「初期化; 条件; 更新」の3つで回数を制御する。",
+      "lessons": [
+        "js-basics/05-loops"
+      ]
+    },
+    {
+      "id": "infinite-loop",
+      "term": "無限ループ",
+      "reading": "むげんるーぷ",
+      "description": "条件がいつまでも true のままで終わらない繰り返し。このサイトでは一定時間で実行を打ち切る。",
+      "lessons": [
+        "js-basics/05-loops"
+      ]
+    },
+    {
+      "id": "array",
+      "term": "配列",
+      "reading": "はいれつ",
+      "description": "`[1, 2, 3]` のように複数の値を順番に並べたもの。`length` で要素の数がわかる。",
+      "lessons": [
+        "js-basics/06-arrays",
+        "js-basics/09-array-methods"
+      ]
+    },
+    {
+      "id": "index",
+      "term": "インデックス",
+      "reading": "いんでっくす",
+      "description": "配列の要素や文字列の文字の位置を表す番号。0 から始まる。",
+      "lessons": [
+        "js-basics/06-arrays",
+        "js-basics/08-strings"
+      ]
+    },
+    {
+      "id": "object",
+      "term": "オブジェクト",
+      "reading": "おぶじぇくと",
+      "description": "`{ name: \"さくら\", age: 20 }` のように、名前（キー）と値の組をまとめたもの。",
+      "lessons": [
+        "js-basics/07-objects"
+      ]
+    },
+    {
+      "id": "property",
+      "term": "プロパティ",
+      "reading": "ぷろぱてぃ",
+      "description": "オブジェクトが持つ値。`オブジェクト.キー` で読み書きできる。",
+      "lessons": [
+        "js-basics/07-objects"
+      ]
+    },
+    {
+      "id": "method",
+      "term": "メソッド",
+      "reading": "めそっど",
+      "description": "文字列や配列などに用意された機能。`値.メソッド名()` の形で使う（例: `toUpperCase()`、`push()`）。",
+      "lessons": [
+        "js-basics/08-strings",
+        "js-basics/09-array-methods"
+      ]
+    },
+    {
+      "id": "arrow-function",
+      "term": "アロー関数",
+      "reading": "あろーかんすう",
+      "description": "`(n) => n * 2` のように短く書ける関数。`=>` の右の式の結果が自動で返される。",
+      "lessons": [
+        "js-basics/09-array-methods"
+      ]
+    },
+    {
+      "id": "method-chain",
+      "term": "メソッドチェーン",
+      "reading": "めそっどちぇーん",
+      "description": "`nums.filter(...).map(...)` のように、メソッドの結果に続けて次のメソッドを呼ぶ書き方。",
+      "lessons": [
+        "js-basics/09-array-methods"
+      ]
+    },
+    {
+      "id": "scope",
+      "term": "スコープ",
+      "reading": "すこーぷ",
+      "description": "変数が使える範囲。`let` / `const` で宣言した変数は、宣言したブロックの中だけで使える。",
+      "lessons": [
+        "js-basics/10-scope"
+      ]
+    },
+    {
+      "id": "block",
+      "term": "ブロック",
+      "reading": "ぶろっく",
+      "description": "`{ }` で囲まれた部分。`if` や `for`、関数の本体もブロック。",
+      "lessons": [
+        "js-basics/10-scope"
+      ]
+    }
   ]
 }
