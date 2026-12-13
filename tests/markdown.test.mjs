@@ -58,3 +58,15 @@ test('highlighter output never contains unescaped markup from the source', async
   const html = highlightJs(nasty).replace(/<\/?span( class="tok-[a-z]+")?>/g, '');
   assert.ok(!/[<>]/.test(html), html);
 });
+
+test('tables: header, rows, inline formatting and escaping', () => {
+  const html = render('| 演習 | 書き方 |\n| --- | :---: |\n| 1 | `a < b` と **太字** |\n| 2 | <script>x</script> |');
+  assert.match(html, /<table><thead><tr><th scope="col">演習<\/th><th scope="col">書き方<\/th><\/tr><\/thead>/);
+  assert.match(html, /<td><code>a &lt; b<\/code> と <strong>太字<\/strong><\/td>/);
+  assert.ok(!html.includes('<script>'), 'raw HTML in a cell is escaped');
+  assert.equal((html.match(/<tr>/g) || []).length, 3);
+});
+
+test('a line with pipes but no separator row stays a paragraph', () => {
+  assert.equal(render('| a | b |'), '<p>| a | b |</p>');
+});

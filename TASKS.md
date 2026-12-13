@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-045 JavaScript 中級：総合演習 — 07-practice（分割代入・スプレッド・クラス・配列メソッド・async を組み合わせた小さなアプリ、演習 3 つ）
 - [ ] P3 T-046 DOM 操作入門コースの設計 — サンドボックス iframe（sandbox 属性・CSP）でのプレビュー方式を docs/ に設計メモとしてまとめ、採点方法（DOM の状態をテスト）を決める。実装は設計後に別タスク
 
 
@@ -18,6 +17,7 @@
 
 ## 完了
 
+- [x] P3 T-045 JavaScript 中級：総合演習 — 07-practice（タスク管理アプリ：createTask・TaskList クラス・async の保存処理、演習 3 つ）。Markdown の表に対応
 - [x] P2 T-044 JavaScript 中級：条件演算子と ?. / ?? — 06-conditional-operators（演習 2 つ）。ternary・optional-chaining を導入、0 と ?? / || の違いをテスト
 - [x] P2 T-043 説明と演習の整合チェック — validate で「テストが使う名前が問題文にない」「問題文の関数名が模範解答にない」を警告。既存教材は警告 0 件
 - [x] P3 T-042 JavaScript 中級：配列メソッドの応用 — 05-array-methods（find/some/every、比較関数つき sort、Object.entries。演習 3 つ）。文法 ID array-sort・object-entries・ternary（未習検出用）を追加

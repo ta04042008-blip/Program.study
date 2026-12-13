@@ -65,6 +65,13 @@
     return out + escapeHtml(code.slice(last));
   }
 
+  // Table rows: "| a | b |". Cells are rendered with inline() (escaped like any other text).
+  function tableCells(line) {
+    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
+  }
+  var TABLE_ROW = /^\s*\|.*\|\s*$/;
+  var TABLE_SEP = /^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$/;
+
   function render(src) {
     var lines = String(src).replace(/\r\n?/g, '\n').split('\n');
     var html = [];
@@ -114,6 +121,23 @@
           i++;
         }
         html.push((ordered ? '<ol>' : '<ul>') + items.join('') + (ordered ? '</ol>' : '</ul>'));
+        continue;
+      }
+      if (TABLE_ROW.test(line) && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1])) {
+        flushPara();
+        var head = tableCells(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && TABLE_ROW.test(lines[i])) {
+          var cells = tableCells(lines[i]);
+          var tds = [];
+          for (var c = 0; c < head.length; c++) tds.push('<td>' + inline(cells[c] || '') + '</td>');
+          rows.push('<tr>' + tds.join('') + '</tr>');
+          i++;
+        }
+        html.push('<div class="table-wrap"><table><thead><tr>' +
+          head.map(function (cell) { return '<th scope="col">' + inline(cell) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>');
         continue;
       }
       if (/^>\s?/.test(line)) {

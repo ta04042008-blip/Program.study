@@ -244,3 +244,9 @@ button small { font-weight: 400; opacity: 0.8; }
   .lesson-list li a { flex-wrap: wrap; row-gap: 2px; }
   .lesson-list .stats { order: 3; flex-basis: 100%; text-align: left; padding-left: calc(2em + 14px); }
 }
+
+/* Tables in lesson text (markdown) */
+.table-wrap { overflow-x: auto; margin: 12px 0; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.prose th { background: var(--code-bg); white-space: nowrap; }
