@@ -95,3 +95,17 @@ test('destructuring is detected in declarations and parameters', () => {
   assert.ok(!detectFeatures('const a = [1, 2]; const o = { x: 1 };').includes('destructuring'));
   assert.ok(!detectFeatures('const f = (a, b) => [a, b];').includes('destructuring'));
 });
+
+test('sort and Object.keys/values/entries are detected', () => {
+  assert.ok(detectFeatures('nums.sort((a, b) => a - b);').includes('array-sort'));
+  assert.ok(detectFeatures('for (const k of Object.keys(o)) {}').includes('object-entries'));
+  assert.ok(detectFeatures('Object.entries(o).length;').includes('object-entries'));
+  assert.ok(!detectFeatures('const sorted = true; o.keys;').includes('array-sort'));
+});
+
+test('the conditional (ternary) operator is told apart from ?. and ??', () => {
+  assert.ok(detectFeatures('const x = a ? 1 : 2;').includes('ternary'));
+  assert.ok(detectFeatures('f(ok?"y":"n");').includes('ternary'));
+  assert.ok(!detectFeatures('const n = user?.name ?? "guest";').includes('ternary'));
+  assert.ok(!detectFeatures('const s = "a ? b : c";').includes('ternary'));
+});

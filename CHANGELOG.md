@@ -35,6 +35,8 @@
 - 教材の自動検査に「難易度の段差」の警告を追加（模範解答の行数の急増、新しい文法の多さ）
 - 新コース「JavaScript中級」（分割代入・スプレッド構文と残余引数・クラスの 3 レッスン）
 - レッスン「非同期処理：Promise と async / await」（js-intermediate/04-async、演習 2 つ）
+- レッスン「配列メソッドの応用：探す・確かめる・並べ替える」（js-intermediate/05-array-methods、演習 3 つ）
+- 未習文法の検出に sort・Object.keys/values/entries・条件演算子を追加
 - 採点で async 関数・Promise・setTimeout を扱えるように（テスト内で await 可能、時間切れのテストは個別に不合格）
 - エラー解説に「await は async 関数の中だけ」「await の付け忘れ（実際: Promise）」を追加
 - 前提コースの表示と、前提コースで習った文法を考慮した教材検査（course.json の prerequisites）

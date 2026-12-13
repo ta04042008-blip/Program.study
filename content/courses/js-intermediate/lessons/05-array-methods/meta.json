@@ -1,0 +1,115 @@
+{
+  "id": "05-array-methods",
+  "title": "配列メソッドの応用：探す・確かめる・並べ替える",
+  "status": "published",
+  "objectives": [
+    "find / findIndex で条件に合う最初の要素を探せる",
+    "some / every で条件を満たすかを確かめられる",
+    "比較関数を使った sort で、数値やオブジェクトを思いどおりに並べ替えられる",
+    "Object.keys / values / entries でオブジェクトを配列として処理できる"
+  ],
+  "introduces": [
+    "array-search",
+    "array-sort",
+    "object-entries"
+  ],
+  "quiz": [
+    {
+      "question": "[10, 9, 1].sort() の結果は？",
+      "choices": [
+        "[1, 9, 10]",
+        "[1, 10, 9]",
+        "[10, 9, 1]"
+      ],
+      "answer": 1,
+      "explanation": "比較関数を渡さない sort は、要素を文字列として比べます。\"10\" は \"9\" より前になるので [1, 10, 9] です。数値の小さい順にするには sort((a, b) => a - b) と書きます。"
+    },
+    {
+      "question": "[3, 8, 12].find((n) => n > 5) の結果は？",
+      "choices": [
+        "true",
+        "8",
+        "[8, 12]"
+      ],
+      "answer": 1,
+      "explanation": "find は条件に合う最初の要素そのものを返します。条件に合う要素をすべて集めたいときは filter、合うものがあるかどうかだけ知りたいときは some を使います。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "探す・確かめる",
+      "hints": [
+        "scores.every((s) => s >= 60) と scores.some((s) => s === 100) で 2 つの true / false が求められます。",
+        "let fail = scores.find((s) => s < 60); とし、if (fail === undefined) { fail = null; } で null に直します。"
+      ],
+      "tests": [
+        {
+          "name": "不合格と満点がある場合",
+          "code": "assert.deepEqual(summarize([72, 100, 58, 40]), { allPassed: false, anyPerfect: true, firstFail: 58 });"
+        },
+        {
+          "name": "全員合格・満点なし",
+          "code": "assert.deepEqual(summarize([60, 85, 99]), { allPassed: true, anyPerfect: false, firstFail: null });"
+        },
+        {
+          "name": "最初の不合格の点数を返す",
+          "code": "assert.equal(summarize([30, 59, 100]).firstFail, 30);"
+        },
+        {
+          "name": "0 点も不合格として見つける",
+          "code": "assert.equal(summarize([80, 0]).firstFail, 0);"
+        }
+      ]
+    },
+    {
+      "title": "得点順に並べる",
+      "hints": [
+        "[...players].sort((a, b) => ...) でコピーを並べ替えます。大きい順なので b.score - a.score です。",
+        "得点が同じとき（a.score === b.score）は、if (a.name < b.name) { return -1; } return 1; で名前順にします。"
+      ],
+      "tests": [
+        {
+          "name": "得点の高い順に並べる",
+          "code": "assert.deepEqual(rank([{ name: 'A', score: 5 }, { name: 'B', score: 12 }, { name: 'C', score: 9 }]).map((p) => p.score), [12, 9, 5]);"
+        },
+        {
+          "name": "同点なら名前順",
+          "code": "assert.deepEqual(rank([{ name: 'Ken', score: 80 }, { name: 'Aki', score: 95 }, { name: 'Mio', score: 80 }, { name: 'Ann', score: 80 }]).map((p) => p.name), ['Aki', 'Ann', 'Ken', 'Mio']);"
+        },
+        {
+          "name": "元の配列を並べ替えない",
+          "code": "const players = [{ name: 'B', score: 1 }, { name: 'A', score: 2 }]; const out = rank(players); assert.equal(players[0].name, 'B', '元の配列が並べ替えられています'); assert.ok(out !== players, '新しい配列を返してください');"
+        },
+        {
+          "name": "空の配列なら []",
+          "code": "assert.deepEqual(rank([]), []);"
+        }
+      ]
+    },
+    {
+      "title": "上位を取り出す",
+      "hints": [
+        "Object.entries(counts) で [[\"pen\", 3], [\"note\", 8], ...] の配列になります。個数は [1] 番目なので sort((a, b) => b[1] - a[1]) です。",
+        ".slice(0, n) で上位 n 個を取り出し、.map((entry) => entry[0]) で名前だけにします。"
+      ],
+      "tests": [
+        {
+          "name": "上位 2 個の名前",
+          "code": "assert.deepEqual(topItems({ pen: 3, note: 8, file: 5 }, 2), ['note', 'file']);"
+        },
+        {
+          "name": "n が商品数より多ければ全部",
+          "code": "assert.deepEqual(topItems({ a: 1, b: 2 }, 5), ['b', 'a']);"
+        },
+        {
+          "name": "同じ個数なら書かれていた順",
+          "code": "assert.deepEqual(topItems({ x: 4, y: 9, z: 4 }, 3), ['y', 'x', 'z']);"
+        },
+        {
+          "name": "空のオブジェクトなら []",
+          "code": "assert.deepEqual(topItems({}, 3), []);"
+        }
+      ]
+    }
+  ]
+}

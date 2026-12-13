@@ -7,7 +7,6 @@
 ## 進行中・未着手
 
 
-- [ ] P3 T-042 JavaScript 中級：配列メソッドの応用 — find / some / every / sort（比較関数）/ Object.keys・entries
 
 ## 要確認（人間）
 
@@ -17,6 +16,7 @@
 
 ## 完了
 
+- [x] P3 T-042 JavaScript 中級：配列メソッドの応用 — 05-array-methods（find/some/every、比較関数つき sort、Object.entries。演習 3 つ）。文法 ID array-sort・object-entries・ternary（未習検出用）を追加
 - [x] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスを async テスト・テストごとの時間制限・タイマーに対応（Node は仮想時計で同期的・決定的に検査）。レッスン 04-async（演習 2 つ）を追加。Promise の表示と await 関連のエラー解説も追加
 - [x] P3 T-040 ホーム画面に追加（Web App Manifest） — manifest.webmanifest、SVG/PNG アイコン（192・512・maskable）、theme-color を全ページに。ユニットテストと E2E で検査
 - [x] P3 T-039 教材の難易度の段差チェック — validate で模範解答の行数の急増・新しい文法の多さを警告。総合演習は allowDifficultyStep で意図した段差として明示

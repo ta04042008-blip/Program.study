@@ -164,7 +164,8 @@
       "description": "`{ name: \"さくら\", age: 20 }` のように、名前（キー）と値の組をまとめたもの。",
       "lessons": [
         "js-basics/07-objects",
-        "js-intermediate/01-destructuring"
+        "js-intermediate/01-destructuring",
+        "js-intermediate/05-array-methods"
       ]
     },
     {
@@ -184,7 +185,8 @@
       "lessons": [
         "js-basics/08-strings",
         "js-basics/09-array-methods",
-        "js-intermediate/03-classes"
+        "js-intermediate/03-classes",
+        "js-intermediate/05-array-methods"
       ]
     },
     {
@@ -380,7 +382,8 @@
       "lessons": [
         "algorithms/03-bubble-sort",
         "algorithms/05-binary-search",
-        "algorithms/06-insertion-sort"
+        "algorithms/06-insertion-sort",
+        "js-intermediate/05-array-methods"
       ]
     },
     {
@@ -507,6 +510,15 @@
       "description": "async を付けた関数の中で await を使うと、Promise が解決するまで待ってから結果を受け取れる。非同期処理を上から順番に読める形で書ける。",
       "lessons": [
         "js-intermediate/04-async"
+      ]
+    },
+    {
+      "id": "compare-function",
+      "term": "比較関数",
+      "reading": "ひかくかんすう",
+      "description": "sort に渡して並べ替えの順番を決める関数。2 つの要素 a と b を受け取り、a を前にしたいなら負の数、後ろにしたいなら正の数を返す。(a, b) => a - b なら小さい順。",
+      "lessons": [
+        "js-intermediate/05-array-methods"
       ]
     }
   ]

@@ -31,11 +31,14 @@ export const FEATURES = [
   // Not taught in any lesson yet: using these is always reported until a lesson introduces them.
   { id: 'array-search', label: 'some / every / find / findIndex / indexOf', re: /\.(some|every|find|findIndex|indexOf)\s*\(/ },
   { id: 'for-each', label: 'forEach', re: /\.forEach\s*\(/ },
+  { id: 'array-sort', label: 'sort（比較関数）', re: /\.sort\s*\(/ },
+  { id: 'object-entries', label: 'Object.keys / values / entries', re: /\bObject\.(keys|values|entries)\s*\(/ },
   { id: 'spread', label: 'スプレッド構文 / 残余引数（...）', re: /\.\.\.(?=[\w[{(])/ },
   { id: 'destructuring', label: '分割代入', re: /\b(const|let|var)\s*[[{]|\bfunction\s*\w*\s*\(\s*[[{]|\(\s*[[{][^()]*[\]}]\s*\)\s*=>/ },
   { id: 'class', label: 'class', re: /\bclass\s+\w/ },
   { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
   { id: 'optional-chaining', label: '?. / ??', re: /\?\.|\?\?/ },
+  { id: 'ternary', label: '条件演算子（a ? b : c）', re: /(^|[^?])\?(?![.?])/ },
   { id: 'var', label: 'var', re: /\bvar\b/ },
   { id: 'loose-equality', label: '== / !=（=== を使う）', re: /[^=!<>]==(?!=)|!=(?!=)/ }
 ];
