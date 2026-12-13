@@ -1,5 +1,5 @@
 /*
- * Main-page side of the DOM sandbox: creates <iframe sandbox="allow-scripts" src="sandbox.html">,
+ * Main-page side of the DOM sandbox: creates <iframe sandbox="allow-scripts allow-forms" src="sandbox.html">,
  * sends the code and tests, and resolves with the same result shape as PSRunner.run.
  * options: { html, code, tests, container (element to show the frame in; hidden if omitted) }
  *
@@ -44,7 +44,7 @@
     }
     return new Promise(function (resolve) {
       var frame = document.createElement('iframe');
-      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.setAttribute('sandbox', 'allow-scripts allow-forms');
       frame.setAttribute('title', options.container ? '実行結果のプレビュー' : '採点用の実行環境');
       frame.className = 'sandbox-frame';
       if (!options.container) frame.hidden = true;

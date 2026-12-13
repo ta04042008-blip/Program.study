@@ -1,0 +1,93 @@
+{
+  "id": "04-forms",
+  "title": "フォームと入力チェック",
+  "status": "published",
+  "objectives": [
+    "フォームの submit イベントで入力をまとめて受け取れる",
+    "event.preventDefault() で既定の動作（ページの移動）を止められる",
+    "入力値をチェックして、だめな理由を表示できる"
+  ],
+  "introduces": [
+    "dom-prevent-default"
+  ],
+  "quiz": [
+    {
+      "question": "フォームの submit イベントの関数で event.preventDefault() を呼ばないと、本物のページではどうなる？",
+      "choices": [
+        "何も起きない",
+        "フォームが送信されてページが読み込み直され、表示した結果が消える",
+        "エラーで止まる"
+      ],
+      "answer": 1,
+      "explanation": "フォームの既定の動作は「送信してページを移動する」ことです。JavaScript で処理するときは preventDefault() で止めます。"
+    },
+    {
+      "question": "const age = Number(input.value); で、入力が \"abc\" のときの age < 0 の結果は？",
+      "choices": [
+        "true",
+        "false",
+        "エラーになる"
+      ],
+      "answer": 1,
+      "explanation": "Number(\"abc\") は NaN になり、NaN はどんな数と比べても false です。そのため「0 より小さいか」だけでは数でない入力を見逃します。Math.floor(age) !== age などで別に調べましょう。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "送信を受け取る",
+      "hints": [
+        "form.addEventListener(\"submit\", (event) => { ... }); の最初の行で event.preventDefault(); を呼びます。",
+        "const name = nickname.value.trim(); として、if (name === \"\") のときはエラーを表示して return; します。",
+        "空でなければ error.textContent = \"\"; と message.textContent = \"登録しました：\" + name; を書きます。"
+      ],
+      "tests": [
+        {
+          "name": "preventDefault でページの移動を止めている",
+          "code": "document.querySelector('#nickname').value = 'たろう'; const notPrevented = document.querySelector('#signup').dispatchEvent(new Event('submit', { cancelable: true })); assert.equal(notPrevented, false, 'event.preventDefault() が呼ばれていません');"
+        },
+        {
+          "name": "名前を入れると登録メッセージを表示する（前後の空白は取り除く）",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('  たろう  '); assert.equal(text('#message'), '登録しました：たろう'); assert.equal(text('#error'), '');"
+        },
+        {
+          "name": "空のときはエラーを表示し、メッセージを消す",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('はなこ'); assert.equal(text('#message'), '登録しました：はなこ'); send('   '); assert.equal(text('#error'), 'ニックネームを入力してください'); assert.equal(text('#message'), '');"
+        },
+        {
+          "name": "正しく入力し直すとエラーが消える",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send(''); assert.equal(text('#error'), 'ニックネームを入力してください'); send('じろう'); assert.equal(text('#error'), ''); assert.equal(text('#message'), '登録しました：じろう');"
+        }
+      ]
+    },
+    {
+      "title": "年齢のチェック",
+      "hints": [
+        "const text = ageInput.value.trim(); const age = Number(text); と、文字列と数の両方を用意します。",
+        "正しくない場合を || でつなぎます：text === \"\" || Math.floor(age) !== age || age < 0 || age > 120",
+        "だめなときは ageInput.classList.add(\"invalid\"); をしてから return; 正しいときは ageInput.classList.remove(\"invalid\"); を忘れずに。"
+      ],
+      "tests": [
+        {
+          "name": "正しい年齢なら登録メッセージに年齢を入れる",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('たろう', '20'); assert.equal(text('#message'), '登録しました：たろう（20 歳）'); assert.equal(text('#error'), ''); assert.ok(!document.querySelector('#age').classList.contains('invalid'));"
+        },
+        {
+          "name": "0 と 120 は正しい年齢",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('はなこ', '0'); assert.equal(text('#message'), '登録しました：はなこ（0 歳）'); send('はなこ', '120'); assert.equal(text('#message'), '登録しました：はなこ（120 歳）');"
+        },
+        {
+          "name": "正しくない年齢ではエラーを表示し、class invalid を付ける",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('たろう', '20'); assert.equal(text('#message'), '登録しました：たろう（20 歳）'); for (const bad of ['', '   ', 'abc', '-1', '121', '2.5']) { send('たろう', bad); assert.equal(text('#error'), '年齢は 0〜120 の整数で入力してください', '年齢「' + bad + '」'); assert.equal(text('#message'), '', '年齢「' + bad + '」'); assert.ok(document.querySelector('#age').classList.contains('invalid'), '年齢「' + bad + '」で class invalid が付いていません'); }"
+        },
+        {
+          "name": "正しく入力し直すと class invalid が外れる",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('たろう', 'abc'); assert.ok(document.querySelector('#age').classList.contains('invalid'), 'class invalid が付いていません'); send('たろう', '15'); assert.ok(!document.querySelector('#age').classList.contains('invalid')); assert.equal(text('#message'), '登録しました：たろう（15 歳）');"
+        },
+        {
+          "name": "ニックネームのチェックが先",
+          "code": "const send = (nick, age) => { document.querySelector('#nickname').value = nick; if (age !== undefined) document.querySelector('#age').value = age; document.querySelector('#signup').requestSubmit(); }; const text = (sel) => document.querySelector(sel).textContent; send('', 'abc'); assert.equal(text('#error'), 'ニックネームを入力してください'); assert.equal(text('#message'), '');"
+        }
+      ]
+    }
+  ]
+}

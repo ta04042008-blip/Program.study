@@ -111,6 +111,7 @@ test('the conditional (ternary) operator is told apart from ?. and ??', () => {
 });
 
 test('DOM APIs are detected as separate features', () => {
+  assert.ok(detectFeatures("form.addEventListener(\"submit\", (event) => { event.preventDefault(); });").includes("dom-prevent-default"));
   const f = detectFeatures('const b = document.querySelector("#b"); b.addEventListener("click", () => { b.textContent = "x"; b.classList.add("on"); const li = document.createElement("li"); b.appendChild(li); });');
   for (const id of ['dom-query', 'dom-text', 'dom-class', 'dom-event', 'dom-create']) assert.ok(f.includes(id), id);
   assert.deepEqual(detectFeatures('const s = "document.querySelector(x).textContent";'), ['const']);

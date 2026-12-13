@@ -584,6 +584,15 @@
       "lessons": [
         "dom-basics/02-events"
       ]
+    },
+    {
+      "id": "validation",
+      "term": "入力チェック（バリデーション）",
+      "reading": "にゅうりょくちぇっく",
+      "description": "入力された値が正しいか（空でないか、決まった範囲の数か など）を確かめること。だめなときは理由を表示して、処理を先へ進めない。",
+      "lessons": [
+        "dom-basics/04-forms"
+      ]
     }
   ]
 }

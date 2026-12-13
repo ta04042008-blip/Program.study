@@ -427,6 +427,16 @@ try {
       ]
     });
     check(r.results.every((x) => x.passed), 'sandbox cannot reach the site, its storage or cookies (' + JSON.stringify(r.results) + ')');
+    // allow-forms lets submit events fire; the sandbox CSP (form-action 'none') still blocks sending the form.
+    r = await runDom({
+      html: '<form id="f"><input name="q" value="x"><button id="send">送信</button></form>',
+      code: 'let submits = 0;\ndocument.querySelector("#f").addEventListener("submit", () => { submits++; });',
+      tests: [
+        { name: 'submit event fires', code: 'const href = location.href; document.querySelector("#send").click(); assert.equal(submits, 1); await new Promise((r) => setTimeout(r, 100)); assert.equal(location.href, href);' },
+        { name: 'still on the same page', code: 'assert.ok(document.querySelector("#f")); assert.equal(submits, 1);' }
+      ]
+    });
+    check(r.passed, 'forms: submit events fire but the form is never sent (' + (r.error || JSON.stringify(r.results)) + ')');
     const t0 = Date.now();
     r = await runDom({ code: 'let n = 0;\nwhile (true) { try { n++; } catch (e) {} }', tests: [{ name: 't', code: 'assert.ok(true);' }] });
     const responsive = await sb.evaluate(() => 1 + 1);

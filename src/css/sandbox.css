@@ -8,3 +8,6 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.2em; }
 .badge { display: inline-block; padding: 0 8px; border-radius: 999px; background: #e5e7eb; }
 .badge.done, .done { background: #d1fae5; color: #065f46; }
 .cheap { color: #b45309; font-weight: bold; }
+.error { color: #b91c1c; min-height: 1.6em; }
+.invalid { border-color: #b91c1c; outline: 2px solid #fecaca; }
+form label { display: block; margin: 6px 0; }

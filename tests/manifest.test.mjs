@@ -40,3 +40,13 @@ test('every page links the manifest, icon and theme color', () => {
     assert.ok(html.includes(`<meta name="theme-color" content="${manifest.theme_color}">`), `${f}: theme-color matches the manifest`);
   }
 });
+
+test('the DOM sandbox keeps its isolation settings', () => {
+  const html = fs.readFileSync(path.join(SRC, 'sandbox.html'), 'utf8');
+  const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /form-action 'none'/);
+  const runner = fs.readFileSync(path.join(SRC, 'js', 'dom-runner.js'), 'utf8');
+  const attr = (runner.match(/setAttribute\('sandbox', '([^']+)'\)/) || [])[1];
+  assert.deepEqual(attr.split(' ').sort(), ['allow-forms', 'allow-scripts']);
+});

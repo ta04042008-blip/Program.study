@@ -69,7 +69,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/harness.js      採点ハーネス（ブラウザ Worker と Node の両方で共有）
   js/markdown.js     安全な最小 Markdown レンダラ（生 HTML は常にエスケープ）
   js/runner*.js      Web Worker での隔離実行（3 秒でタイムアウト）
-  sandbox.html / js/sandbox.js / js/dom-runner.js  DOM 演習の実行環境（sandbox="allow-scripts" の iframe。専用 CSP で eval を許可）
+  sandbox.html / js/sandbox.js / js/dom-runner.js  DOM 演習の実行環境（sandbox="allow-scripts allow-forms" の iframe。専用 CSP で eval を許可、form-action は禁止）
   js/loopguard.js     ループガード（DOM 演習のサンドボックスで無限ループを止めるためのコード変換）
   js/editing.js      エディタの入力補助（純粋関数。インデント維持・閉じ括弧で字下げ解除）
   js/explain.js      エラーメッセージの日本語解説

@@ -6,6 +6,13 @@
   "language": "javascript",
   "runtime": "dom",
   "order": 4,
-  "prerequisites": ["js-basics"],
-  "lessons": ["01-select", "02-events", "03-create"]
+  "prerequisites": [
+    "js-basics"
+  ],
+  "lessons": [
+    "01-select",
+    "02-events",
+    "03-create",
+    "04-forms"
+  ]
 }

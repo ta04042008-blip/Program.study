@@ -28,7 +28,7 @@
 - 新しいページ `src/sandbox.html` + `src/js/sandbox.js` を用意する。
   - `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self'">`
   - `'unsafe-eval'` はこのページだけ。opaque origin なので、評価されたコードは親ページ・localStorage・Cookie に触れられない。
-- レッスン画面は `<iframe sandbox="allow-scripts" src="sandbox.html">` を作り、`postMessage` で `{ html, code, tests }` を送る。
+- レッスン画面は `<iframe sandbox="allow-scripts allow-forms" src="sandbox.html">`（allow-forms は submit イベントを発火させるため。T-054 で追加。送信自体は sandbox.html の CSP `form-action 'none'` で禁止） を作り、`postMessage` で `{ html, code, tests }` を送る。
 - sandbox.js は受け取った `html` を作業領域に入れ（教材由来の固定 HTML。学習者は HTML を書かない）、harness と同じ形式で `code` とテストを実行し、結果を `postMessage` で返す。
 - 親側は `event.source === iframe.contentWindow` を必ず確認する（origin は `"null"` なので origin では判別しない）。
 - 実行のたびに iframe を作り直す（前回の状態・イベントリスナーを残さない）。
