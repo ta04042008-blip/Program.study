@@ -1,0 +1,49 @@
+{
+  "id": "02-spread",
+  "title": "スプレッド構文と残余引数：広げる・まとめる",
+  "status": "published",
+  "objectives": ["スプレッド構文で、元を変えずに配列やオブジェクトのコピーを作れる", "配列を広げて関数の引数に渡せる", "残余引数で、いくつでも引数を受け取る関数を書ける"],
+  "introduces": ["spread"],
+  "quiz": [
+    {
+      "question": "const a = { x: 1, y: 2 }; const b = { ...a, y: 5 }; のとき、b は？",
+      "choices": ["{ x: 1, y: 2 }", "{ x: 1, y: 5 }", "{ y: 5 }"],
+      "answer": 1,
+      "explanation": "a の中身を広げたあとに y: 5 を書いているので、後ろの y が優先されます。a 自体は変わりません。"
+    },
+    {
+      "question": "function f(first, ...rest) { return rest; } のとき、f(1, 2, 3) の結果は？",
+      "choices": ["[1, 2, 3]", "[2, 3]", "3"],
+      "answer": 1,
+      "explanation": "最初の 1 は first に入り、残りの 2 と 3 が残余引数 rest に配列としてまとめられます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "配列に追加する",
+      "hints": [
+        "return [...cart, item]; で、cart の中身のあとに item を並べた新しい配列を作れます。",
+        "すでにある場合は if (cart.includes(item)) で調べ、return [...cart]; とコピーを返します。"
+      ],
+      "tests": [
+        { "name": "末尾に追加した配列を返す", "code": "assert.deepEqual(addItem(['パン', '牛乳'], '卵'), ['パン', '牛乳', '卵']);" },
+        { "name": "元の配列を変更しない", "code": "const cart = ['パン']; const out = addItem(cart, '卵'); assert.deepEqual(cart, ['パン'], '元の配列が変更されています'); assert.ok(out !== cart, '新しい配列を返してください');" },
+        { "name": "すでにある商品は追加しない（コピーを返す）", "code": "const cart = ['パン', '牛乳']; const out = addItem(cart, 'パン'); assert.deepEqual(out, ['パン', '牛乳']); assert.ok(out !== cart, '同じ商品のときも新しい配列（コピー）を返してください');" },
+        { "name": "空のかごにも追加できる", "code": "assert.deepEqual(addItem([], 'りんご'), ['りんご']);" }
+      ]
+    },
+    {
+      "title": "オブジェクトを更新する",
+      "hints": [
+        "{ ...user, ...changes } で、user のあとに changes を広げると changes の値が優先されます。",
+        "最後に id: user.id を書くと、changes に id があっても元の id で上書きできます。"
+      ],
+      "tests": [
+        { "name": "一部のプロパティを変更する", "code": "assert.deepEqual(updateUser({ id: 1, name: 'Aki', age: 20 }, { age: 21 }), { id: 1, name: 'Aki', age: 21 });" },
+        { "name": "複数のプロパティや新しいプロパティも反映する", "code": "assert.deepEqual(updateUser({ id: 2, name: 'Ken' }, { name: 'Kenta', city: '大阪' }), { id: 2, name: 'Kenta', city: '大阪' });" },
+        { "name": "元のオブジェクトを変更しない", "code": "const user = { id: 3, name: 'Mio' }; const out = updateUser(user, { name: 'Mina' }); assert.deepEqual(user, { id: 3, name: 'Mio' }, '元のオブジェクトが変更されています'); assert.ok(out !== user, '新しいオブジェクトを返してください');" },
+        { "name": "id は変更できない", "code": "assert.deepEqual(updateUser({ id: 4, name: 'Rin' }, { id: 99, name: 'Ren' }), { id: 4, name: 'Ren' });" }
+      ]
+    }
+  ]
+}

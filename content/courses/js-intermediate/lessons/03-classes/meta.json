@@ -1,0 +1,52 @@
+{
+  "id": "03-classes",
+  "title": "クラス：オブジェクトの設計図",
+  "status": "published",
+  "objectives": ["class と new で、同じ形のオブジェクト（インスタンス）を作れる", "constructor で最初の状態を準備できる", "this を使って、プロパティを読み書きするメソッドを定義できる"],
+  "introduces": ["class"],
+  "quiz": [
+    {
+      "question": "クラスの中の this は何を指す？",
+      "choices": ["クラスそのもの", "そのメソッドを呼び出したインスタンス自身", "ページ全体"],
+      "answer": 1,
+      "explanation": "a.increment() と呼べば this は a、b.increment() と呼べば this は b を指します。だから同じメソッドでも、インスタンスごとに別のデータを扱えます。"
+    },
+    {
+      "question": "const a = new Counter(0); const b = new Counter(0); a.increment(); のあと、b.count は？（increment は this.count を 1 増やすメソッド）",
+      "choices": ["0", "1", "2"],
+      "answer": 0,
+      "explanation": "a と b は別々のインスタンスで、count もそれぞれが持っています。a を増やしても b は変わりません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "長方形クラス",
+      "hints": [
+        "constructor の中で this.width = width; this.height = height; と書きます。",
+        "area() { return this.width * this.height; } のように、メソッドの中でも this でプロパティを読みます。isSquare は return this.width === this.height; です。"
+      ],
+      "tests": [
+        { "name": "幅と高さのプロパティを持つ", "code": "const r = new Rectangle(3, 4); assert.equal(r.width, 3); assert.equal(r.height, 4);" },
+        { "name": "area() は面積", "code": "assert.equal(new Rectangle(3, 4).area(), 12); assert.equal(new Rectangle(5, 5).area(), 25);" },
+        { "name": "perimeter() は周りの長さ", "code": "assert.equal(new Rectangle(3, 4).perimeter(), 14);" },
+        { "name": "isSquare() は正方形かどうか", "code": "assert.equal(new Rectangle(5, 5).isSquare(), true); assert.equal(new Rectangle(3, 4).isSquare(), false);" },
+        { "name": "インスタンスごとに別の値を持つ", "code": "const a = new Rectangle(1, 2); const b = new Rectangle(10, 20); assert.equal(a.area(), 2); assert.equal(b.area(), 200);" }
+      ]
+    },
+    {
+      "title": "銀行口座クラス",
+      "hints": [
+        "constructor では this.owner = owner; this.balance = 0; とします。",
+        "deposit では if (amount <= 0) { throw ... } のあと this.balance += amount; return this.balance;。withdraw では amount > this.balance なら throw します。"
+      ],
+      "tests": [
+        { "name": "名義と残高 0 で作られる", "code": "const a = new BankAccount('Aki'); assert.equal(a.owner, 'Aki'); assert.equal(a.balance, 0);" },
+        { "name": "deposit で預けると残高が増え、その残高を返す", "code": "const a = new BankAccount('Aki'); assert.equal(a.deposit(1000), 1000); assert.equal(a.deposit(500), 1500); assert.equal(a.balance, 1500);" },
+        { "name": "withdraw で引き出すと残高が減り、その残高を返す", "code": "const a = new BankAccount('Aki'); a.deposit(1000); assert.equal(a.withdraw(300), 700); assert.equal(a.balance, 700);" },
+        { "name": "残高が足りなければエラーで、残高は変わらない", "code": "const a = new BankAccount('Ken'); a.deposit(100); let msg = null; try { a.withdraw(500); } catch (e) { msg = e.message; } assert.equal(msg, '残高が足りません'); assert.equal(a.balance, 100);" },
+        { "name": "0 円以下の預け入れはエラー", "code": "const a = new BankAccount('Mio'); let msg = null; try { a.deposit(0); } catch (e) { msg = e.message; } assert.equal(msg, '金額は 1 円以上にしてください'); assert.equal(a.balance, 0);" },
+        { "name": "口座ごとに残高は別々", "code": "const a = new BankAccount('A'); const b = new BankAccount('B'); a.deposit(300); assert.equal(b.balance, 0);" }
+      ]
+    }
+  ]
+}

@@ -6,10 +6,12 @@
 
 ## 進行中・未着手
 
-- [ ] P2 T-037 JavaScript 中級コースの新設（js-intermediate） — 前提 js-basics。分割代入・スプレッド構文・クラスの 3 レッスンから。非同期は採点ハーネスの対応が必要なので別タスク
 - [ ] P3 T-038 スクリーンリーダー対応の監査 — 実行結果・採点結果・クイズ結果の読み上げ（aria-live）、タブの状態、エディタの説明を E2E で検査
 - [ ] P3 T-039 教材の難易度の段差チェック — 前レッスン比で模範解答の行数・テスト数が急増したら validate で警告（エラーではない）
 - [ ] P3 T-040 ホーム画面に追加（Web App Manifest） — manifest.json と SVG アイコン、theme-color。依存なし
+
+- [ ] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスで Promise / async 関数のテスト（await を含むテスト）に対応させてから、Promise・async/await のレッスンを追加
+- [ ] P3 T-042 JavaScript 中級：配列メソッドの応用 — find / some / every / sort（比較関数）/ Object.keys・entries
 
 ## 要確認（人間）
 
@@ -19,6 +21,7 @@
 
 ## 完了
 
+- [x] P2 T-037 JavaScript 中級コースの新設（js-intermediate） — 分割代入・スプレッド構文と残余引数・クラスの 3 レッスン（各演習 2 つ）。文法 ID destructuring を追加
 - [x] P2 T-036 アルゴリズム入門：挿入ソートと計算量 — 06-insertion-sort（その場での並べ替え・比較回数を数える、演習 2 つ）。ほぼ整列済み入力で Proxy により手間を検査（バブルソートは不合格）
 - [x] P2 T-035 アルゴリズム入門：二分探索 — 05-binary-search（演習 2 つ）。Proxy で配列の読み取り回数を数え、線形探索や indexOf では合格しないことを検査
 - [x] P2 T-034 アルゴリズム入門：再帰 — 04-recursion（階乗・配列の合計、演習 2 つ）。呼び出し回数を数えて再帰で書かれているかを検査

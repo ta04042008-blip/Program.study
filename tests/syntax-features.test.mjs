@@ -85,3 +85,13 @@ test('unknown and circular prerequisites are reported', () => {
   prerequisiteFeatures(courses, courses[2], e2);
   assert.ok(e2.some((e) => e.includes('zzz')));
 });
+
+test('destructuring is detected in declarations and parameters', () => {
+  assert.ok(detectFeatures('const { name, age } = user;').includes('destructuring'));
+  assert.ok(detectFeatures('let [a, b] = pair;').includes('destructuring'));
+  assert.ok(detectFeatures('for (const [k, v] of list) {}').includes('destructuring'));
+  assert.ok(detectFeatures('function show({ name }) {}').includes('destructuring'));
+  assert.ok(detectFeatures('const f = ({ x, y }) => x + y;').includes('destructuring'));
+  assert.ok(!detectFeatures('const a = [1, 2]; const o = { x: 1 };').includes('destructuring'));
+  assert.ok(!detectFeatures('const f = (a, b) => [a, b];').includes('destructuring'));
+});

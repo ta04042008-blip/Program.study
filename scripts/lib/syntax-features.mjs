@@ -32,6 +32,7 @@ export const FEATURES = [
   { id: 'array-search', label: 'some / every / find / findIndex / indexOf', re: /\.(some|every|find|findIndex|indexOf)\s*\(/ },
   { id: 'for-each', label: 'forEach', re: /\.forEach\s*\(/ },
   { id: 'spread', label: 'スプレッド構文 / 残余引数（...）', re: /\.\.\.(?=[\w[{(])/ },
+  { id: 'destructuring', label: '分割代入', re: /\b(const|let|var)\s*[[{]|\bfunction\s*\w*\s*\(\s*[[{]|\(\s*[[{][^()]*[\]}]\s*\)\s*=>/ },
   { id: 'class', label: 'class', re: /\bclass\s+\w/ },
   { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
   { id: 'optional-chaining', label: '?. / ??', re: /\?\.|\?\?/ },

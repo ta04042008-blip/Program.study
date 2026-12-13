@@ -1,0 +1,10 @@
+{
+  "id": "js-intermediate",
+  "title": "JavaScript中級",
+  "description": "分割代入・スプレッド構文・クラスなど、実際のプログラムでよく使われる書き方を学びます。JavaScript入門を修了した人向け。",
+  "level": "中級",
+  "language": "javascript",
+  "order": 3,
+  "prerequisites": ["js-basics"],
+  "lessons": ["01-destructuring", "02-spread", "03-classes"]
+}

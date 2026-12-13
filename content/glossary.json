@@ -163,7 +163,8 @@
       "reading": "おぶじぇくと",
       "description": "`{ name: \"さくら\", age: 20 }` のように、名前（キー）と値の組をまとめたもの。",
       "lessons": [
-        "js-basics/07-objects"
+        "js-basics/07-objects",
+        "js-intermediate/01-destructuring"
       ]
     },
     {
@@ -182,7 +183,8 @@
       "description": "文字列や配列などに用意された機能。`値.メソッド名()` の形で使う（例: `toUpperCase()`、`push()`）。",
       "lessons": [
         "js-basics/08-strings",
-        "js-basics/09-array-methods"
+        "js-basics/09-array-methods",
+        "js-intermediate/03-classes"
       ]
     },
     {
@@ -424,6 +426,60 @@
       "description": "並べ終わった部分の正しい位置に、次の値を 1 つずつ差し込んでいくソートのアルゴリズム。ほとんど並んでいるデータに強い。",
       "lessons": [
         "algorithms/06-insertion-sort"
+      ]
+    },
+    {
+      "id": "destructuring",
+      "term": "分割代入",
+      "reading": "ぶんかつだいにゅう",
+      "description": "オブジェクトのプロパティや配列の要素を、まとめて取り出して変数に入れる書き方。const { name } = user; や const [a, b] = list; のように書く。",
+      "lessons": [
+        "js-intermediate/01-destructuring"
+      ]
+    },
+    {
+      "id": "spread-syntax",
+      "term": "スプレッド構文",
+      "reading": "すぷれっどこうぶん",
+      "description": "配列やオブジェクトの前に ... を付けて、中身を 1 つずつ広げる書き方。元を変えずにコピーやつなげた新しい配列・オブジェクトを作れる。",
+      "lessons": [
+        "js-intermediate/02-spread"
+      ]
+    },
+    {
+      "id": "rest-parameter",
+      "term": "残余引数",
+      "reading": "ざんよひきすう",
+      "description": "関数の引数の最後に ...名前 と書き、渡された残りの引数を配列にまとめて受け取るしくみ。",
+      "lessons": [
+        "js-intermediate/02-spread"
+      ]
+    },
+    {
+      "id": "class",
+      "term": "クラス",
+      "reading": "くらす",
+      "description": "同じ形のオブジェクトを作るための設計図。class 名前 { ... } で定義し、new で実際のオブジェクト（インスタンス）を作る。",
+      "lessons": [
+        "js-intermediate/03-classes"
+      ]
+    },
+    {
+      "id": "instance",
+      "term": "インスタンス",
+      "reading": "いんすたんす",
+      "description": "クラスから new で作られた、実際のオブジェクト。同じクラスのインスタンスでも、プロパティの値はそれぞれ別々に持つ。",
+      "lessons": [
+        "js-intermediate/03-classes"
+      ]
+    },
+    {
+      "id": "constructor",
+      "term": "コンストラクタ",
+      "reading": "こんすとらくた",
+      "description": "new でインスタンスを作るときに自動で呼ばれる特別なメソッド（constructor）。最初の状態を準備するのに使う。",
+      "lessons": [
+        "js-intermediate/03-classes"
       ]
     }
   ]

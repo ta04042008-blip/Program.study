@@ -1,0 +1,47 @@
+{
+  "id": "01-destructuring",
+  "title": "分割代入：まとめて取り出す",
+  "status": "published",
+  "objectives": ["オブジェクトの分割代入で、プロパティを変数に取り出せる", "配列の分割代入で、先頭から順に変数に取り出せる", "初期値・名前の変更・引数での分割代入・省略記法を使える"],
+  "introduces": ["destructuring"],
+  "quiz": [
+    {
+      "question": "const { a, c = 5 } = { a: 1, b: 2 }; を実行したとき、c の値は？",
+      "choices": ["undefined", "2", "5"],
+      "answer": 2,
+      "explanation": "オブジェクトに c というプロパティがないので、= で決めた初期値 5 が使われます。"
+    },
+    {
+      "question": "const [x, y] = [10, 20, 30]; を実行したとき、y の値は？",
+      "choices": ["10", "20", "30"],
+      "answer": 1,
+      "explanation": "配列の分割代入は先頭から順番に入ります。x に 10、y に 20 が入り、30 は使われません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "オブジェクトから取り出す",
+      "hints": [
+        "const { name, age, role = \"guest\" } = user; と書くと、3 つの変数を一度に作れます。",
+        "return `名前: ${name} / 年齢: ${age} / 役割: ${role}`; のようにテンプレートリテラルで組み立てます。"
+      ],
+      "tests": [
+        { "name": "役割がある場合", "code": "assert.equal(formatUser({ name: 'Aki', age: 20, role: 'admin' }), '名前: Aki / 年齢: 20 / 役割: admin');" },
+        { "name": "役割がない場合は guest", "code": "assert.equal(formatUser({ name: 'Ken', age: 31 }), '名前: Ken / 年齢: 31 / 役割: guest');" },
+        { "name": "ほかのプロパティがあっても影響しない", "code": "assert.equal(formatUser({ id: 7, name: 'Mio', age: 18, role: 'editor' }), '名前: Mio / 年齢: 18 / 役割: editor');" }
+      ]
+    },
+    {
+      "title": "配列から取り出す",
+      "hints": [
+        "const [last, first] = fullName.split(\" \"); で、分けた配列の 1 つ目と 2 つ目を取り出せます。",
+        "return { last, first }; は return { last: last, first: first }; と同じ意味です。"
+      ],
+      "tests": [
+        { "name": "姓と名に分ける", "code": "assert.deepEqual(splitName('山田 太郎'), { last: '山田', first: '太郎' });" },
+        { "name": "別の名前でも分ける", "code": "assert.deepEqual(splitName('佐藤 花子'), { last: '佐藤', first: '花子' });" },
+        { "name": "ローマ字でも分ける", "code": "assert.deepEqual(splitName('Tanaka Ken'), { last: 'Tanaka', first: 'Ken' });" }
+      ]
+    }
+  ]
+}
