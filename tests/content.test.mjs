@@ -190,3 +190,26 @@ test('course runtime must be js or dom', async () => {
   content.courses[0].course = { ...content.courses[0].course, runtime: 'python' };
   assert.match(validateAll(content).globalErrors.join(), /runtime は js \/ dom/);
 });
+
+test('multi-file exercises: files are bundled with PSModules and checked like single-file ones', async () => {
+  const { loadContent } = await import('../scripts/lib/content.mjs');
+  const { validateLesson, exerciseProgram } = await import('../scripts/lib/validate.mjs');
+  const dir = new URL('./fixtures/module-content/courses', import.meta.url).pathname;
+  const content = loadContent(dir);
+  const report = validateAll(content);
+  assert.deepEqual(report.lessons.map((l) => [l.label, l.errors]), [['mod-sample/01-files', []]]);
+  const lesson = content.courses[0].lessons[0];
+  const ex = lesson.exercises[0];
+  assert.deepEqual(ex.sources.map((f) => [f.name, f.readonly]), [['data.js', true], ['math.js', false], ['main.js', false]]);
+  assert.equal(ex.entry, 'main.js');
+  assert.equal(ex.sources[0].solution, ex.sources[0].starter, 'a read-only file has no solution file');
+  assert.ok(exerciseProgram(ex, 'solution').code.includes('__modules["math.js"]'));
+  const withSources = (sources) => ({ ...lesson, exercises: [{ ...ex, sources }] });
+  // A solution that imports a name the file does not export is reported with the module error.
+  const broken = ex.sources.map((f) => (f.name === 'main.js' ? { ...f, solution: 'import { triple } from "./math.js";\nconst result = 20;' } : f));
+  assert.match(validateLesson('mod-sample', withSources(broken)).errors.join(), /math\.js に triple という export はありません/);
+  // Missing per-file starter / solution files are named.
+  const missing = ex.sources.map((f) => (f.name === 'math.js' ? { ...f, solution: null } : f));
+  assert.match(validateLesson('mod-sample', withSources(missing)).errors.join(), /solution\.math\.js がありません/);
+  assert.match(validateLesson('mod-sample', lesson, 'dom').errors.join(), /DOM 演習では複数ファイル/);
+});

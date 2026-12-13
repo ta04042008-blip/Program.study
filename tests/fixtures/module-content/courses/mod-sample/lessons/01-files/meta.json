@@ -1,0 +1,15 @@
+{
+  "id": "01-files",
+  "title": "ファイルを分ける（テスト用）",
+  "status": "published",
+  "objectives": ["import と export を使える"],
+  "introduces": ["const", "function", "return", "module-export", "module-import"],
+  "exercise": {
+    "files": [{ "name": "data.js", "readonly": true }, "math.js", "main.js"],
+    "hints": ["import { double } from \"./math.js\"; と書きます。"],
+    "tests": [
+      { "name": "double が 2 倍を返す", "code": "assert.equal(__modules['math.js'].double(4), 8);" },
+      { "name": "result が 20", "code": "assert.equal(result, 20);" }
+    ]
+  }
+}

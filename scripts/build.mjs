@@ -58,7 +58,9 @@ for (const c of content.courses) {
       exercises: l.exercises.map((ex) => ({
         title: ex.meta.title || null,
         instructions: ex.instructions,
-        starter: ex.starter,
+        starter: ex.sources ? null : ex.starter,
+        // Multi-file exercises: every file's starter code (the last file is the entry).
+        files: ex.sources ? ex.sources.map((f) => ({ name: f.name, starter: f.starter, readonly: f.readonly || undefined })) : undefined,
         hints: ex.meta.hints,
         tests: ex.meta.tests
       }))

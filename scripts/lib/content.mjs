@@ -39,16 +39,50 @@ export function exerciseMetas(meta) {
   return [];
 }
 
+/**
+ * Files of a multi-file exercise: meta "files": ["math.js", "main.js"] or [{ "name": "data.js", "readonly": true }, ...].
+ * The last file is the entry (it runs at the top level; the tests see its names). null for a single-file exercise.
+ */
+export function exerciseSources(m) {
+  if (!m || !Array.isArray(m.files)) return null;
+  return m.files.map((f) => (typeof f === 'string' ? { name: f, readonly: false } : { name: f && f.name, readonly: !!(f && f.readonly) }));
+}
+
+/** Joined text of every file (for the text checks: syntax order, difficulty, consistency). */
+export function joinSources(sources, kind) {
+  if (sources.some((f) => typeof f[kind] !== 'string')) return null;
+  return sources.map((f) => `// ${f.name}\n${f[kind]}`).join('\n');
+}
+
 function loadExercises(lessonPath, meta) {
   return exerciseMetas(meta).map((m, i) => {
     const f = exerciseFiles(i);
+    const names = exerciseSources(m);
+    if (!names) {
+      return {
+        index: i,
+        meta: m,
+        files: f,
+        instructions: readIfExists(path.join(lessonPath, f.instructions)),
+        starter: readIfExists(path.join(lessonPath, f.starter)),
+        solution: readIfExists(path.join(lessonPath, f.solution))
+      };
+    }
+    const suffix = i === 0 ? '' : `-${i + 1}`;
+    const sources = names.map((n) => {
+      const starter = readIfExists(path.join(lessonPath, `starter${suffix}.${n.name}`));
+      const solution = n.readonly ? starter : readIfExists(path.join(lessonPath, `solution${suffix}.${n.name}`));
+      return { name: n.name, readonly: n.readonly, starter, solution };
+    });
     return {
       index: i,
       meta: m,
-      files: f,
+      files: { instructions: f.instructions, starter: `starter${suffix}.<ファイル名>`, solution: `solution${suffix}.<ファイル名>` },
       instructions: readIfExists(path.join(lessonPath, f.instructions)),
-      starter: readIfExists(path.join(lessonPath, f.starter)),
-      solution: readIfExists(path.join(lessonPath, f.solution))
+      sources,
+      entry: names.length ? names[names.length - 1].name : null,
+      starter: joinSources(sources, 'starter'),
+      solution: joinSources(sources, 'solution')
     };
   });
 }

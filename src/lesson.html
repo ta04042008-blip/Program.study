@@ -38,7 +38,8 @@
         <div id="exercise-tabs" class="tabs" role="tablist" aria-label="演習の切り替え" hidden></div>
         <div id="exercise-panel" role="tabpanel">
         <div id="exercise-instructions" class="prose"></div>
-        <label for="editor" class="visually-hidden">コードエディタ</label>
+        <div id="file-tabs" class="file-tabs" role="tablist" aria-label="ファイルの切り替え" hidden></div>
+        <label for="editor" id="editor-label" class="visually-hidden">コードエディタ</label>
         <div class="editor-wrap">
           <pre id="gutter" class="gutter" aria-hidden="true">1</pre>
           <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="editor-help"></textarea>
@@ -67,6 +68,7 @@
   </main>
   <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
   <script src="js/markdown.js"></script>
+  <script src="js/modules.js"></script>
   <script src="js/runner.js"></script>
   <script src="js/dom-runner.js"></script>
   <script src="js/explain.js"></script>

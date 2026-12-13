@@ -39,6 +39,8 @@ export const FEATURES = [
   { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
   { id: 'optional-chaining', label: '?. / ??', re: /\?\.|\?\?/ },
   { id: 'ternary', label: '条件演算子（a ? b : c）', re: /(^|[^?])\?(?![.?])/ },
+  { id: 'module-export', label: 'export（モジュール）', re: /\bexport\s+(default\b|function\b|async\b|class\b|const\b|let\b|var\b|\{)/ },
+  { id: 'module-import', label: 'import（モジュール）', re: /\bimport\s*(\{|\*|[A-Za-z_$][\w$]*\s*(,|from\b))/ },
   { id: 'dom-query', label: 'document.querySelector など（要素の取得）', re: /\bdocument\.(querySelector|querySelectorAll|getElementById)\b/ },
   { id: 'dom-text', label: 'textContent', re: /\.textContent\b/ },
   { id: 'dom-class', label: 'classList', re: /\.classList\b/ },

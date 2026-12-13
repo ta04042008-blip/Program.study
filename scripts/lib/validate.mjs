@@ -5,6 +5,36 @@ import { loadContent, exerciseFiles, exerciseMetas } from './content.mjs';
 import { FEATURE_IDS, detectFeatures, codeBlocks, featureLabel, stripCode } from './syntax-features.mjs';
 
 const require = createRequire(import.meta.url);
+const PSModules = require('../../src/js/modules.js');
+
+/**
+ * The program that actually runs for an exercise: the code itself, or, for a multi-file exercise,
+ * its files bundled by PSModules (the same transform the browser uses). kind: 'starter' | 'solution'.
+ * Returns { code } or { error }.
+ */
+export function exerciseProgram(ex, kind) {
+  if (!ex.sources) return { code: ex[kind] };
+  const r = PSModules.bundle(ex.sources.map((f) => ({ name: f.name, code: f[kind] })), ex.entry);
+  return r.ok ? { code: r.code } : { error: r.error };
+}
+
+const SOURCE_NAME_RE = /^[a-z0-9][a-z0-9-]*\.js$/;
+
+function checkSources(ex, prefix, errors, execute) {
+  if (!ex.sources) return;
+  if (!execute) errors.push(`${prefix}DOM 演習では複数ファイル（files）は使えません`);
+  if (ex.sources.length < 2) errors.push(`${prefix}files には 2 つ以上のファイルを書きます`);
+  const seen = new Set();
+  const suffix = ex.index === 0 ? '' : `-${ex.index + 1}`;
+  for (const f of ex.sources) {
+    if (typeof f.name !== 'string' || !SOURCE_NAME_RE.test(f.name)) { errors.push(`${prefix}files のファイル名「${f.name}」は英小文字・数字・ハイフンと .js で書きます`); continue; }
+    if (seen.has(f.name)) errors.push(`${prefix}files に ${f.name} が 2 回あります`);
+    seen.add(f.name);
+    if (typeof f.starter !== 'string') errors.push(`${prefix}starter${suffix}.${f.name} がありません`);
+    if (!f.readonly && typeof f.solution !== 'string') errors.push(`${prefix}solution${suffix}.${f.name} がありません`);
+  }
+  if (ex.sources.length && ex.sources[ex.sources.length - 1].readonly) errors.push(`${prefix}最後のファイル（入口）は readonly にできません`);
+}
 const markdown = require('../../src/js/markdown.js');
 
 export const STATUSES = ['draft', 'review', 'published'];
@@ -93,8 +123,11 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
     else if (names.has(t.name)) errors.push(`${prefix}テスト名が重複しています: ${t.name}`);
     else names.add(t.name);
   });
-  if (typeof ex.starter !== 'string') errors.push(`${prefix}${files.starter} がありません`);
-  if (!isNonEmptyString(ex.solution)) errors.push(`${prefix}${files.solution} がありません`);
+  checkSources(ex, prefix, errors, execute);
+  if (!ex.sources) {
+    if (typeof ex.starter !== 'string') errors.push(`${prefix}${files.starter} がありません`);
+    if (!isNonEmptyString(ex.solution)) errors.push(`${prefix}${files.solution} がありません`);
+  }
   if (errors.length > start) return;
   if (!execute) {
     // DOM exercises cannot run in Node: scripts/validate-dom.mjs applies the execution rules in a real browser.
@@ -104,8 +137,13 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
   }
 
   // The reference solution must pass every test, twice (determinism).
+  const solutionProgram = exerciseProgram(ex, 'solution');
+  const starterProgram = exerciseProgram(ex, 'starter');
+  if (solutionProgram.error) errors.push(`${prefix}模範解答のファイルをまとめられません: ${solutionProgram.error}`);
+  if (starterProgram.error) errors.push(`${prefix}初期コードのファイルをまとめられません: ${starterProgram.error}`);
+  if (solutionProgram.error || starterProgram.error) return;
   for (let round = 1; round <= 2; round++) {
-    const res = runCode(ex.solution, tests);
+    const res = runCode(solutionProgram.code, tests);
     if (!res.passed) {
       const failed = res.results.filter((r) => !r.passed).map((r) => `「${r.name}」: ${r.message}`);
       errors.push(`${prefix}模範解答がテストに合格しません（${round}回目）${res.error ? ' ' + res.error : ''} ${failed.join(' / ')}`.trim());
@@ -113,7 +151,7 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
     }
   }
   // The starter code must run without a syntax error and must NOT pass (otherwise the exercise is trivial).
-  const starterRes = runCode(ex.starter, tests);
+  const starterRes = runCode(starterProgram.code, tests);
   if (starterRes.error && starterRes.error.startsWith('構文エラー')) errors.push(`${prefix}${files.starter} に構文エラーがあります: ${starterRes.error}`);
   if (starterRes.passed) errors.push(`${prefix}初期コード（${files.starter}）のままでテストに合格してしまいます`);
   // Every test must be able to fail: each must fail on the starter OR on an empty program.

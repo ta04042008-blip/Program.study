@@ -70,6 +70,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/markdown.js     安全な最小 Markdown レンダラ（生 HTML は常にエスケープ）
   js/runner*.js      Web Worker での隔離実行（3 秒でタイムアウト）
   sandbox.html / js/sandbox-host.js / js/sandbox.js / js/dom-runner.js  DOM 演習の実行環境（sandbox.html は同一オリジンの中継ページ。中に srcdoc で sandbox="allow-scripts allow-forms" の隔離フレームを作る）
+  js/modules.js      疑似モジュール（複数ファイルの演習の import / export を 1 つのスクリプトにまとめる。ブラウザと Node で共有）
   js/loopguard.js     ループガード（DOM 演習のサンドボックスで無限ループを止めるためのコード変換）
   js/editing.js      エディタの入力補助（純粋関数。インデント維持・閉じ括弧で字下げ解除）
   js/explain.js      エラーメッセージの日本語解説
@@ -84,6 +85,7 @@ content/courses/<course>/lessons/<id>/          レッスン 1 件
   meta.json  body.md  exercise.md  starter.js  solution.js
   page.html（runtime: dom のコースのみ。演習の画面。script・on〜 属性は不可）
   （演習が複数あるとき：meta.json の "exercises" 配列の 2 件目以降は exercise-2.md / starter-2.js / solution-2.js …）
+  （複数ファイルの演習：演習に "files": ["math.js", "main.js"]（最後が入口。{ "name", "readonly": true } も可）、ファイルは starter.math.js / solution.math.js …）
 scripts/             validate / build / e2e / serve / next-task
 tests/               ユニットテスト
 .github/workflows/   ci / deploy / autonomous-dev

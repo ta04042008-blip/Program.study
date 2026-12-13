@@ -26,6 +26,16 @@ if (!fs.existsSync(path.join(ROOT, 'dist', 'data', 'catalog.json'))) {
 }
 
 const failures = [];
+const fileTabId = (name) => '#file-tab-' + name.replace(/[^\w-]/g, '-');
+/** Types the reference solution: the editor, or every editable file of a multi-file exercise. */
+async function fillSolution(pg, ex) {
+  if (!ex.sources) return pg.fill('#editor', ex.solution);
+  for (const f of ex.sources) {
+    if (f.readonly) continue;
+    await pg.click(fileTabId(f.name));
+    await pg.fill('#editor', f.solution);
+  }
+}
 function check(cond, msg) {
   if (cond) console.log('  ✓ ' + msg);
   else { console.log('  ✗ ' + msg); failures.push(msg); }
@@ -73,12 +83,21 @@ try {
       for (const ex of src.exercises) {
         const tag = `${lesson.id}${multi ? ' #' + (ex.index + 1) : ''}`;
         if (multi) await page.click(`#exercise-tab-${ex.index + 1}`);
-        check((await page.locator('#editor').inputValue()) === ex.starter, `${tag}: starter code loaded`);
+        if (ex.sources) {
+          let loaded = true;
+          for (const f of ex.sources) {
+            await page.click(fileTabId(f.name));
+            loaded = loaded && (await page.locator('#editor').inputValue()) === f.starter;
+          }
+          check(loaded, `${tag}: starter code of every file loaded`);
+        } else {
+          check((await page.locator('#editor').inputValue()) === ex.starter, `${tag}: starter code loaded`);
+        }
         check(!(await page.locator('#completed-badge').isVisible()), `${tag}: completed badge hidden before solving`);
         await page.click('#check-btn');
         await page.waitForSelector('#output .result-fail, #output .result-pass');
         check(await page.locator('#output .result-fail').count() === 1, `${tag}: starter does not pass`);
-        await page.fill('#editor', ex.solution);
+        await fillSolution(page, ex);
         await page.click('#check-btn');
         await page.waitForSelector('#output .result-pass, #output .result-fail');
         check(await page.locator('#output .result-pass').count() >= 1, `${tag}: solution passes in the browser`);
@@ -89,7 +108,9 @@ try {
       }
       if (multi) {
         await page.click('#exercise-tab-1');
-        check((await page.locator('#editor').inputValue()) === src.exercises[0].solution, `${lesson.id}: switching tabs restores each exercise's code`);
+        const first = src.exercises[0];
+        const shown = first.sources ? first.sources[0].solution : first.solution;
+        check((await page.locator('#editor').inputValue()) === shown, `${lesson.id}: switching tabs restores each exercise's code`);
         check((await page.locator('#exercise-tabs .tab.done').count()) === src.exercises.length, `${lesson.id}: every tab marked done`);
       }
     }
@@ -578,6 +599,63 @@ try {
       }
     } finally {
       await dCtx.close();
+      srv.close();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
+  console.log('Multi-file exercises (fixture course)');
+  {
+    const os = await import('node:os');
+    const { execFileSync } = await import('node:child_process');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-mod-'));
+    const fixtures = path.join(ROOT, 'tests', 'fixtures', 'module-content', 'courses');
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--content', fixtures, '--out', tmp], { stdio: 'pipe' });
+    const srv = createServer(tmp);
+    await new Promise((r) => srv.listen(0, r));
+    const mBase = `http://127.0.0.1:${srv.address().port}/`;
+    const mCtx = await browser.newContext();
+    const mp = await mCtx.newPage();
+    mp.on('pageerror', (e) => consoleErrors.push(e.message));
+    mp.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+    const lessonJson = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'mod-sample', '01-files.json'), 'utf8'));
+    check(!JSON.stringify(lessonJson).includes('n * 2'), 'multi-file exercises: solutions are not published');
+    const ex = loadContent(fixtures).courses[0].lessons[0].exercises[0];
+    const url = mBase + 'lesson.html?c=mod-sample&l=01-files';
+    const waitResult = () => mp.waitForSelector('#output .result-pass, #output .result-fail', { timeout: 8000 }).catch(() => {});
+    try {
+      await mp.goto(url);
+      await mp.waitForSelector('#file-tabs .file-tab');
+      check(await mp.locator('#file-tabs .file-tab').count() === 3, 'one tab per file');
+      await mp.click(fileTabId('data.js'));
+      check(await mp.locator('#editor').evaluate((e) => e.readOnly), 'read-only files cannot be edited');
+      check(((await mp.locator('#editor-label').textContent()) || '').includes('data.js'), 'the editor is labelled with the file name');
+      await mp.click(fileTabId('math.js'));
+      check(!(await mp.locator('#editor').evaluate((e) => e.readOnly)), 'other files are editable');
+      // A wrong import is explained before anything runs.
+      await mp.click(fileTabId('main.js'));
+      await mp.fill('#editor', 'import { triple } from "./math.js";\nconst result = 0;');
+      await mp.click('#check-btn');
+      await waitResult();
+      check(((await mp.locator('#output').textContent()) || '').includes('math.js に triple という export はありません'), 'a wrong import is explained');
+      await fillSolution(mp, ex);
+      await mp.click(fileTabId('data.js'));
+      await mp.click(fileTabId('math.js'));
+      check((await mp.locator('#editor').inputValue()) === ex.sources[1].solution, 'switching files keeps what was typed');
+      await mp.click('#check-btn');
+      await waitResult();
+      check(await mp.locator('#output .result-pass').count() >= 1, 'the bundled files pass the tests');
+      await mp.reload();
+      await mp.waitForSelector('#file-tabs .file-tab');
+      await mp.click(fileTabId('main.js'));
+      check((await mp.locator('#editor').inputValue()) === ex.sources[2].solution, 'every file is restored after a reload');
+      check(await mp.locator('#completed-badge').isVisible(), 'the multi-file exercise is marked completed');
+      mp.once('dialog', (d) => d.accept());
+      await mp.click('#reset-btn');
+      await mp.click(fileTabId('math.js'));
+      check((await mp.locator('#editor').inputValue()) === ex.sources[1].starter, 'reset restores the starter code of every file');
+    } finally {
+      await mCtx.close();
       srv.close();
       fs.rmSync(tmp, { recursive: true, force: true });
     }

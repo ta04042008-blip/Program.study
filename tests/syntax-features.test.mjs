@@ -119,3 +119,13 @@ test('DOM APIs are detected as separate features', () => {
   assert.deepEqual(detectFeatures('const s = "document.querySelector(x).textContent";'), ['const']);
   assert.ok(!detectFeatures('const n = list.length;').some((id) => id.startsWith('dom-')));
 });
+
+test('import and export statements are detected', () => {
+  assert.ok(detectFeatures('export function add(a, b) { return a + b; }').includes('module-export'));
+  assert.ok(detectFeatures('export default 1;').includes('module-export'));
+  assert.ok(detectFeatures('export { a, b };').includes('module-export'));
+  for (const code of ['import { a } from "./m.js";', 'import m from "./m.js";', 'import * as m from "./m.js";', 'import m, { a } from "./m.js";']) {
+    assert.ok(detectFeatures(code).includes('module-import'), code);
+  }
+  assert.ok(!detectFeatures('const s = "import { a } from x"; // export default').some((id) => id.startsWith('module-')));
+});

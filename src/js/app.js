@@ -336,7 +336,76 @@
     var lineCount = 0;
     var saveTimer = null;
 
+    // Multi-file exercises (ex.files): one editor, a tab per file. The draft is stored as JSON in `code`.
+    var fileTabs = $('#file-tabs');
+    var contents = null; // { "math.js": "..." } for the current multi-file exercise
+    var currentFile = 0;
+
     function ex() { return exercises[current]; }
+    function files() { return ex().files || null; }
+    function draftValue() {
+      if (!files()) return editor.value;
+      contents[files()[currentFile].name] = editor.value;
+      return JSON.stringify({ files: contents });
+    }
+    function starterContents() {
+      var out = {};
+      files().forEach(function (f) { out[f.name] = f.starter; });
+      return out;
+    }
+    function savedContents(saved) {
+      var out = starterContents();
+      var parsed = null;
+      try { parsed = saved ? JSON.parse(saved) : null; } catch (e) { parsed = null; }
+      if (parsed && parsed.files) {
+        files().forEach(function (f) {
+          if (!f.readonly && typeof parsed.files[f.name] === 'string') out[f.name] = parsed.files[f.name];
+        });
+      }
+      return out;
+    }
+    function showFile(i) {
+      if (files()) contents[files()[currentFile].name] = editor.value;
+      currentFile = i;
+      var f = files()[i];
+      editor.value = contents[f.name];
+      editor.readOnly = !!f.readonly;
+      $('#editor-label').textContent = 'コードエディタ（' + f.name + (f.readonly ? '・読み取り専用' : '') + '）';
+      editor.scrollTop = 0;
+      updateGutter();
+      Array.prototype.forEach.call(fileTabs.children, function (b, k) {
+        b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        b.tabIndex = k === i ? 0 : -1;
+      });
+    }
+    function renderFileTabs() {
+      fileTabs.innerHTML = '';
+      fileTabs.hidden = !files();
+      editor.readOnly = false;
+      $('#editor-label').textContent = 'コードエディタ';
+      if (!files()) return;
+      files().forEach(function (f, k) {
+        var b = el('button', { type: 'button', role: 'tab', id: 'file-tab-' + f.name.replace(/[^\w-]/g, '-'), className: 'file-tab', 'aria-controls': 'editor', text: f.name });
+        if (f.readonly) b.appendChild(el('span', { className: 'readonly', text: '（読み取り専用）' }));
+        b.addEventListener('click', function () { showFile(k); });
+        fileTabs.appendChild(b);
+      });
+    }
+    fileTabs.addEventListener('keydown', function (e) {
+      if (!files() || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      var n = files().length;
+      var next = (currentFile + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+      showFile(next);
+      fileTabs.children[next].focus();
+    });
+    /** The program to run: the editor's code, or every file bundled into one script. */
+    function program() {
+      if (!files()) return { code: editor.value };
+      draftValue();
+      var r = PSModules.bundle(files().map(function (f) { return { name: f.name, code: contents[f.name] }; }), files()[files().length - 1].name);
+      return r.ok ? { code: r.code } : { error: r.error };
+    }
     function key() { return exerciseKey(course.id, lesson.id, current); }
 
     function updateGutter() {
@@ -355,7 +424,7 @@
       clearTimeout(saveTimer);
       saveTimer = null;
       var p = loadProgress();
-      p[key()] = Object.assign({}, p[key()], { code: editor.value });
+      p[key()] = Object.assign({}, p[key()], { code: draftValue() });
       saveProgress(p);
     }
 
@@ -394,9 +463,18 @@
       var p = loadProgress();
       var saved = p[key()] && typeof p[key()].code === 'string' ? p[key()].code : null;
       $('#exercise-instructions').innerHTML = PSMarkdown.render(ex().instructions);
-      editor.value = saved !== null ? saved : ex().starter;
-      editor.scrollTop = 0;
-      updateGutter();
+      renderFileTabs();
+      if (files()) {
+        contents = savedContents(saved);
+        currentFile = 0;
+        editor.value = contents[files()[0].name];
+        showFile(0);
+      } else {
+        contents = null;
+        editor.value = saved !== null ? saved : ex().starter;
+        editor.scrollTop = 0;
+        updateGutter();
+      }
       hintIndex = 0;
       $('#hints').innerHTML = '';
       hintBtn.hidden = (ex().hints || []).length === 0;
@@ -440,6 +518,7 @@
         execute(true);
         return;
       }
+      if (editor.readOnly) return; // read-only files of a multi-file exercise
       if (e.key === 'Tab' && plain) edit = PSEditing.indent(editor.value, editor.selectionStart, editor.selectionEnd);
       else if (e.key === 'Enter' && plain) edit = PSEditing.newline(editor.value, editor.selectionStart, editor.selectionEnd);
       else if (!e.altKey && !e.ctrlKey && !e.metaKey) edit = PSEditing.closeBracket(editor.value, editor.selectionStart, editor.selectionEnd, e.key);
@@ -470,7 +549,12 @@
       if (!confirm('コードを最初の状態に戻しますか？')) return;
       clearTimeout(saveTimer);
       saveTimer = null;
-      editor.value = ex().starter;
+      if (files()) {
+        contents = starterContents();
+        editor.value = contents[files()[currentFile].name];
+      } else {
+        editor.value = ex().starter;
+      }
       updateGutter();
       var p = loadProgress();
       if (p[key()]) { delete p[key()].code; saveProgress(p); }
@@ -486,7 +570,8 @@
       output.innerHTML = '';
       output.appendChild(el('p', { className: 'muted', text: '実行中…' }));
       announce(withTests ? '採点中…' : '実行中…');
-      var code = editor.value;
+      var draft = draftValue();
+      var prog = program();
       if (withTests) {
         // Learning record: count grading runs until the exercise is first passed.
         var rec = loadProgress();
@@ -496,14 +581,18 @@
           saveProgress(rec);
         }
       }
-      runCode(code, withTests ? ex().tests : [], !withTests).then(function (res) {
+      var tests = withTests ? ex().tests : [];
+      var run = prog.error
+        ? Promise.resolve({ logs: [], results: tests.map(function (t) { return { name: t.name, passed: false, message: '未実行' }; }), error: prog.error, passed: false })
+        : runCode(prog.code, tests, !withTests);
+      run.then(function (res) {
         buttons.forEach(function (b) { b.disabled = false; });
         if (index !== current) return; // the learner switched exercises while this was running
         renderResult(res, withTests);
         announce(resultSummary(res, withTests));
         if (withTests && res.passed) {
           var p = loadProgress();
-          p[key()] = Object.assign({}, p[key()], { code: code, completed: true, completedAt: new Date().toISOString() });
+          p[key()] = Object.assign({}, p[key()], { code: draft, completed: true, completedAt: new Date().toISOString() });
           saveProgress(p);
           refreshTabs();
           if (isCourseCompleted(p, course)) {
