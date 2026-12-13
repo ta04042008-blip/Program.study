@@ -1,0 +1,60 @@
+{
+  "id": "14-math",
+  "title": "Math：数値の計算を便利にする",
+  "status": "published",
+  "objectives": ["Math.round / floor / ceil で小数を整数にできる", "Math.max / Math.min で大きい方・小さい方を選べる", "Math.random で決まった範囲の整数の乱数を作れる", "toFixed で小数点以下の桁数をそろえて表示できる"],
+  "introduces": ["math", "to-fixed"],
+  "quiz": [
+    {
+      "question": "`Math.floor(3.9)` の結果は？",
+      "choices": ["3", "4", "3.9"],
+      "answer": 0,
+      "explanation": "`Math.floor` は小数点以下を **切り捨て** ます。四捨五入なら `Math.round`、切り上げなら `Math.ceil` を使います。"
+    },
+    {
+      "question": "`(3.14159).toFixed(2)` の結果はどれ？",
+      "choices": ["数値の 3.14", "文字列の \"3.14\"", "数値の 3"],
+      "answer": 1,
+      "explanation": "`toFixed` は表示用の **文字列** を返します。計算に使いたいときは `Number()` で数値に戻します。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "四捨五入した平均点",
+      "hints": [
+        "合計を求めて人数（scores.length）で割り、その結果を Math.round( ) で囲みます。",
+        "空の配列のときは割り算をする前に return 0; しておきましょう。"
+      ],
+      "tests": [
+        { "name": "[70, 80, 85] の平均 78.33… は 78", "code": "assert.equal(roundedAverage([70, 80, 85]), 78);" },
+        { "name": "[1, 2] の平均 1.5 は 2（0.5 は切り上げ）", "code": "assert.equal(roundedAverage([1, 2]), 2);" },
+        { "name": "[90, 91, 91] の平均 90.66… は 91", "code": "assert.equal(roundedAverage([90, 91, 91]), 91);" },
+        { "name": "空の配列なら 0", "code": "assert.equal(roundedAverage([]), 0);" }
+      ]
+    },
+    {
+      "title": "範囲におさめる",
+      "hints": [
+        "まず Math.max(value, min) で、min より小さくならないようにします。",
+        "その結果と max を Math.min( ) に入れると、max より大きくならないようにできます：Math.min(Math.max(value, min), max)"
+      ],
+      "tests": [
+        { "name": "clamp(5, 0, 10) は 5", "code": "assert.equal(clamp(5, 0, 10), 5);" },
+        { "name": "clamp(-3, 0, 10) は 0", "code": "assert.equal(clamp(-3, 0, 10), 0);" },
+        { "name": "clamp(15, 0, 10) は 10", "code": "assert.equal(clamp(15, 0, 10), 10);" },
+        { "name": "境界の値はそのまま", "code": "assert.equal(clamp(0, 0, 10), 0); assert.equal(clamp(10, 0, 10), 10);" }
+      ]
+    },
+    {
+      "title": "サイコロを作る",
+      "hints": [
+        "Math.random() * 6 は 0 以上 6 未満の小数になります。これを Math.floor で切り捨てると 0〜5 の整数になります。",
+        "最後に 1 を足すと 1〜6 になります：return Math.floor(Math.random() * 6) + 1;"
+      ],
+      "tests": [
+        { "name": "1〜6 の整数を返す", "code": "for (let i = 0; i < 1000; i++) { const n = rollDice(); assert.ok(Number.isInteger(n) && n >= 1 && n <= 6, '1〜6 の整数ではない値が出ました: ' + n); }" },
+        { "name": "1〜6 のすべての目が出る", "code": "const seen = [false, false, false, false, false, false, false]; for (let i = 0; i < 1000; i++) { const n = rollDice(); if (n >= 1 && n <= 6) seen[n] = true; } for (let k = 1; k <= 6; k++) { assert.ok(seen[k], k + ' の目が1回も出ませんでした'); }" }
+      ]
+    }
+  ]
+}

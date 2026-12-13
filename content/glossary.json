@@ -293,6 +293,24 @@
       "lessons": [
         "js-basics/04-conditionals"
       ]
+    },
+    {
+      "id": "math",
+      "term": "Math",
+      "reading": "ます",
+      "description": "`Math.round`（四捨五入）、`Math.floor`（切り捨て）、`Math.max`（最大値）など、計算に便利な機能をまとめたもの。",
+      "lessons": [
+        "js-basics/14-math"
+      ]
+    },
+    {
+      "id": "random",
+      "term": "乱数",
+      "reading": "らんすう",
+      "description": "ランダムに選ばれる数。`Math.random()` は 0 以上 1 未満の乱数を返し、`Math.floor(Math.random() * N)` で 0〜N-1 の整数が作れる。",
+      "lessons": [
+        "js-basics/14-math"
+      ]
     }
   ]
 }
