@@ -2,17 +2,28 @@
   "id": "10-scope",
   "title": "スコープ：変数が使える範囲",
   "status": "published",
-  "objectives": ["ブロックの中で宣言した変数は外で使えないことがわかる", "変数を宣言する場所を正しく選べる"],
+  "objectives": [
+    "ブロックの中で宣言した変数は外で使えないことがわかる",
+    "変数を宣言する場所を正しく選べる"
+  ],
+  "introduces": [],
   "quiz": [
     {
       "question": "次のコードを実行するとどうなりますか？ `if (true) { const msg = \"hi\"; } console.log(msg);`",
-      "choices": ["hi と表示される", "undefined と表示される", "エラーになる"],
+      "choices": [
+        "hi と表示される",
+        "undefined と表示される",
+        "エラーになる"
+      ],
       "answer": 2,
       "explanation": "`msg` は `if` の `{ }` の中で宣言されているので、その **ブロック** の外では使えません。`msg is not defined` というエラーになります。"
     },
     {
       "question": "関数の外で `let total = 0;` と宣言しました。関数の中から `total` を読むことはできますか？",
-      "choices": ["できる", "できない"],
+      "choices": [
+        "できる",
+        "できない"
+      ],
       "answer": 0,
       "explanation": "外側で宣言した変数は、内側（関数やブロックの中）から読み書きできます。逆に、内側で宣言した変数は外側からは使えません。"
     }
@@ -23,10 +34,22 @@
       "let count = 0; を for 文より前（関数の最初）に移動しましょう。そうすると、繰り返しのたびに 0 に戻ってしまう問題も一緒に直ります。"
     ],
     "tests": [
-      { "name": "countPassed([80, 50, 60]) は 2", "code": "assert.equal(countPassed([80, 50, 60]), 2);" },
-      { "name": "countPassed([100, 90, 70, 65]) は 4", "code": "assert.equal(countPassed([100, 90, 70, 65]), 4);" },
-      { "name": "全員 60 点未満なら 0", "code": "assert.equal(countPassed([10, 59]), 0);" },
-      { "name": "空の配列なら 0", "code": "assert.equal(countPassed([]), 0);" }
+      {
+        "name": "countPassed([80, 50, 60]) は 2",
+        "code": "assert.equal(countPassed([80, 50, 60]), 2);"
+      },
+      {
+        "name": "countPassed([100, 90, 70, 65]) は 4",
+        "code": "assert.equal(countPassed([100, 90, 70, 65]), 4);"
+      },
+      {
+        "name": "全員 60 点未満なら 0",
+        "code": "assert.equal(countPassed([10, 59]), 0);"
+      },
+      {
+        "name": "空の配列なら 0",
+        "code": "assert.equal(countPassed([]), 0);"
+      }
     ]
   }
 }

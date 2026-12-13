@@ -7,6 +7,10 @@
     "filter で条件に合う要素を取り出せる",
     "reduce で配列を1つの値にまとめられる"
   ],
+  "introduces": [
+    "arrow-function",
+    "array-hof"
+  ],
   "quiz": [
     {
       "question": "`[1, 2, 3].map((n) => n * 10)` の結果は？",

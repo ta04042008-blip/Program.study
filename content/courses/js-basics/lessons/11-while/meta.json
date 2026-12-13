@@ -2,17 +2,34 @@
   "id": "11-while",
   "title": "while 文と break：回数が決まっていない繰り返し",
   "status": "published",
-  "objectives": ["while 文で条件が成り立つ間だけ繰り返せる", "break で繰り返しを途中で終了できる", "continue で次の繰り返しに進める"],
+  "objectives": [
+    "while 文で条件が成り立つ間だけ繰り返せる",
+    "break で繰り返しを途中で終了できる",
+    "continue で次の繰り返しに進める"
+  ],
+  "introduces": [
+    "while",
+    "break-continue"
+  ],
   "quiz": [
     {
       "question": "`let n = 10; while (n < 5) { n++; }` の実行後、`n` の値は？",
-      "choices": ["5", "10", "11", "終わらない"],
+      "choices": [
+        "5",
+        "10",
+        "11",
+        "終わらない"
+      ],
       "answer": 1,
       "explanation": "最初から `10 < 5` は false なので、`while` の中身は **1回も実行されません**。`n` は 10 のままです。"
     },
     {
       "question": "繰り返しの途中で、残りの処理を飛ばして **次の回へ進む** ときに使うのはどれ？",
-      "choices": ["break", "continue", "return"],
+      "choices": [
+        "break",
+        "continue",
+        "return"
+      ],
       "answer": 1,
       "explanation": "`continue` は今回の残りを飛ばして次の繰り返しへ進みます。`break` は繰り返し全体を終了します。"
     }
@@ -25,10 +42,22 @@
         "中では if (n % 2 === 0) { n = n / 2; } else { n = n * 3 + 1; } としてから steps++; し、最後に return steps; します。"
       ],
       "tests": [
-        { "name": "stepsToOne(1) は 0", "code": "assert.equal(stepsToOne(1), 0);" },
-        { "name": "stepsToOne(2) は 1", "code": "assert.equal(stepsToOne(2), 1);" },
-        { "name": "stepsToOne(6) は 8", "code": "assert.equal(stepsToOne(6), 8);" },
-        { "name": "stepsToOne(27) は 111", "code": "assert.equal(stepsToOne(27), 111);" }
+        {
+          "name": "stepsToOne(1) は 0",
+          "code": "assert.equal(stepsToOne(1), 0);"
+        },
+        {
+          "name": "stepsToOne(2) は 1",
+          "code": "assert.equal(stepsToOne(2), 1);"
+        },
+        {
+          "name": "stepsToOne(6) は 8",
+          "code": "assert.equal(stepsToOne(6), 8);"
+        },
+        {
+          "name": "stepsToOne(27) は 111",
+          "code": "assert.equal(stepsToOne(27), 111);"
+        }
       ]
     },
     {
@@ -38,11 +67,26 @@
         "見つかった番号を入れる変数を let found = -1; で用意しておけば、見つからなかったときはそのまま -1 を返せます。"
       ],
       "tests": [
-        { "name": "findFirstNegative([3, -1, 4, -5]) は 1", "code": "assert.equal(findFirstNegative([3, -1, 4, -5]), 1);" },
-        { "name": "先頭が負の数なら 0", "code": "assert.equal(findFirstNegative([-2, 5]), 0);" },
-        { "name": "負の数がなければ -1", "code": "assert.equal(findFirstNegative([1, 2, 3]), -1);" },
-        { "name": "空の配列なら -1", "code": "assert.equal(findFirstNegative([]), -1);" },
-        { "name": "0 は負の数ではない", "code": "assert.equal(findFirstNegative([0, 0, -7]), 2);" }
+        {
+          "name": "findFirstNegative([3, -1, 4, -5]) は 1",
+          "code": "assert.equal(findFirstNegative([3, -1, 4, -5]), 1);"
+        },
+        {
+          "name": "先頭が負の数なら 0",
+          "code": "assert.equal(findFirstNegative([-2, 5]), 0);"
+        },
+        {
+          "name": "負の数がなければ -1",
+          "code": "assert.equal(findFirstNegative([1, 2, 3]), -1);"
+        },
+        {
+          "name": "空の配列なら -1",
+          "code": "assert.equal(findFirstNegative([]), -1);"
+        },
+        {
+          "name": "0 は負の数ではない",
+          "code": "assert.equal(findFirstNegative([0, 0, -7]), 2);"
+        }
       ]
     }
   ]

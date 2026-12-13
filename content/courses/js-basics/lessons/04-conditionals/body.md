@@ -38,3 +38,27 @@ console.log(judge(18)); // ちょうどいい
 - `a >= b` / `a <= b`：以上 / 以下
 
 > 等しいかどうかは `==` ではなく `===` を使いましょう。`==` は型を自動変換するため、思わぬ結果になることがあります。
+
+## 条件を組み合わせる：論理演算子
+
+2つ以上の条件を組み合わせたいときは **論理演算子** を使います。
+
+- `a && b`：a と b の **両方** が true のとき true（かつ）
+- `a || b`：a と b の **どちらか** が true のとき true（または）
+- `!a`：a の true / false を **反対** にする（〜ではない）
+
+```js
+const age = 20;
+const hasTicket = true;
+
+if (age >= 18 && hasTicket) {
+  console.log("入場できます");
+}
+
+const score = 120;
+if (score < 0 || score > 100) {
+  console.log("点数の範囲外です");
+}
+
+console.log(!hasTicket); // false
+```

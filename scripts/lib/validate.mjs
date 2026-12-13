@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { runCode } from './node-runner.mjs';
 import { loadContent, exerciseFiles, exerciseMetas } from './content.mjs';
+import { FEATURE_IDS, detectFeatures, codeBlocks, featureLabel } from './syntax-features.mjs';
 
 const require = createRequire(import.meta.url);
 const markdown = require('../../src/js/markdown.js');
@@ -175,6 +176,49 @@ export function validateGlossary(glossary, lessonLabels) {
   return errors;
 }
 
+function inlineCode(md) {
+  return (String(md || '').match(/`[^`\n]+`/g) || []).map((c) => c.slice(1, -1));
+}
+
+/**
+ * Lessons may only use syntax introduced by themselves or an earlier lesson of the same course.
+ * Checks reference solutions, starter code and ```js blocks of the body. Returns { label: [errors] }.
+ */
+export function checkSyntaxOrder(lessons) {
+  const errors = {};
+  const introducedIn = new Map();
+  const add = (label, msg) => { (errors[label] = errors[label] || []).push(msg); };
+  for (const l of lessons) {
+    const label = l.label;
+    const intro = l.meta && l.meta.introduces !== undefined ? l.meta.introduces : [];
+    if (!Array.isArray(intro)) { add(label, 'introduces は文法 ID の配列にしてください'); continue; }
+    for (const id of intro) {
+      if (!FEATURE_IDS.has(id)) add(label, `introduces に未知の文法 ID があります: ${id}`);
+      else if (introducedIn.has(id)) add(label, `「${featureLabel(id)}」は ${introducedIn.get(id)} ですでに導入されています`);
+    }
+    // A lesson that introduces something must actually show it in the body.
+    const bodyCode = codeBlocks(l.body);
+    const shown = new Set([...bodyCode, ...inlineCode(l.body)].flatMap(detectFeatures));
+    for (const id of intro) {
+      if (FEATURE_IDS.has(id) && !shown.has(id)) add(label, `導入する文法「${featureLabel(id)}」が body.md のコード例に出てきません`);
+    }
+    intro.forEach((id) => { if (!introducedIn.has(id)) introducedIn.set(id, label); });
+    const sources = [['body.md のコード例', bodyCode.join('\n')]];
+    for (const ex of l.exercises || []) {
+      const f = ex.files || exerciseFiles(ex.index);
+      sources.push([f.solution, ex.solution || ''], [f.starter, ex.starter || '']);
+    }
+    for (const [where, code] of sources) {
+      for (const id of detectFeatures(code)) {
+        if (!introducedIn.has(id)) {
+          add(label, `${where} で、まだ習っていない文法「${featureLabel(id)}」を使っています`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
 export function validateAll(content = loadContent()) {
   const results = [];
   const globalErrors = [...content.problems];
@@ -190,7 +234,12 @@ export function validateAll(content = loadContent()) {
     else if (new Set(course.lessons).size !== course.lessons.length) cerr.push('course.json の lessons に重複があります');
     for (const o of c.orphans) cerr.push(`course.json に記載されていないレッスンディレクトリがあります: ${o}`);
     cerr.forEach((e) => globalErrors.push(`${c.dir}: ${e}`));
-    for (const lesson of c.lessons) results.push({ course: c.dir, dir: lesson.dir, ...validateLesson(c.dir, lesson) });
+    const syntax = checkSyntaxOrder(c.lessons.map((l) => ({ ...l, label: `${c.dir}/${l.dir}` })));
+    for (const lesson of c.lessons) {
+      const r = validateLesson(c.dir, lesson);
+      r.errors.push(...(syntax[r.label] || []));
+      results.push({ course: c.dir, dir: lesson.dir, ...r });
+    }
   }
   const labels = new Set(content.courses.flatMap((c) => c.lessons.map((l) => `${c.dir}/${l.dir}`)));
   validateGlossary(content.glossary === undefined ? null : content.glossary, labels).forEach((e) => globalErrors.push(e));

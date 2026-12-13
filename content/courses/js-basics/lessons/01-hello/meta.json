@@ -6,6 +6,9 @@
     "console.log で値を表示できる",
     "文字列と数値の違いがわかる"
   ],
+  "introduces": [
+    "console-log"
+  ],
   "quiz": [
     {
       "question": "`console.log(\"3\" + \"4\");` を実行すると何が表示されますか？",

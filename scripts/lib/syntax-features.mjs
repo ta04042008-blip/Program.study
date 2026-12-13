@@ -1,0 +1,106 @@
+// Registry of JavaScript syntax features that lessons introduce, with detectors.
+// Detection runs on code with comments and string contents removed (see stripCode),
+// except `template-literal`, which looks for backticks before strings are removed.
+
+export const FEATURES = [
+  { id: 'console-log', label: 'console.log', re: /\bconsole\.log\b/ },
+  { id: 'let', label: 'let', re: /\blet\b/ },
+  { id: 'const', label: 'const', re: /\bconst\b/ },
+  { id: 'template-literal', label: 'テンプレートリテラル', raw: true, re: /`/ },
+  { id: 'function', label: 'function 宣言', re: /\bfunction\b/ },
+  { id: 'return', label: 'return', re: /\breturn\b/ },
+  { id: 'if-else', label: 'if / else', re: /\bif\s*\(|\belse\b/ },
+  { id: 'strict-equality', label: '=== / !==', re: /[=!]==/ },
+  { id: 'logical-operators', label: '&& / || / !（論理演算子）', re: /&&|\|\||!(?!=)/ },
+  { id: 'for', label: 'for 文', re: /\bfor\s*\(\s*(let|var|;)/ },
+  { id: 'increment', label: '++ / += などの複合代入', re: /\+\+|--|[+\-*/%]=(?!=)/ },
+  { id: 'array-push', label: 'push', re: /\.push\s*\(/ },
+  { id: 'length', label: 'length', re: /\.length\b/ },
+  { id: 'for-of', label: 'for...of', re: /\bfor\s*\(\s*(const|let)\s+\w+\s+of\b/ },
+  { id: 'string-methods', label: '文字列メソッド（trim / split / slice / includes / toUpperCase / toLowerCase）', re: /\.(trim|split|slice|includes|toUpperCase|toLowerCase)\s*\(/ },
+  { id: 'arrow-function', label: 'アロー関数', re: /=>/ },
+  { id: 'array-hof', label: 'map / filter / reduce', re: /\.(map|filter|reduce)\s*\(/ },
+  { id: 'while', label: 'while 文', re: /\bwhile\s*\(/ },
+  { id: 'break-continue', label: 'break / continue', re: /\b(break|continue)\b/ },
+  { id: 'number-conversion', label: 'Number() / Number.isInteger', re: /\bNumber\s*[.(]/ },
+  { id: 'throw', label: 'throw / new Error', re: /\bthrow\b|\bnew\s+Error\b/ },
+  { id: 'try-catch', label: 'try...catch', re: /\btry\s*\{|\bcatch\b/ },
+  { id: 'math', label: 'Math オブジェクト', re: /\bMath\./ },
+  { id: 'to-fixed', label: 'toFixed', re: /\.toFixed\s*\(/ },
+  { id: 'default-parameters', label: 'デフォルト引数', re: /\bfunction\b[^(]*\([^)]*\w\s*=[^=>]/ },
+  // Not taught in any lesson yet: using these is always reported until a lesson introduces them.
+  { id: 'array-search', label: 'some / every / find / findIndex / indexOf', re: /\.(some|every|find|findIndex|indexOf)\s*\(/ },
+  { id: 'for-each', label: 'forEach', re: /\.forEach\s*\(/ },
+  { id: 'spread', label: 'スプレッド構文 / 残余引数（...）', re: /\.\.\.(?=[\w[{(])/ },
+  { id: 'class', label: 'class', re: /\bclass\s+\w/ },
+  { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
+  { id: 'optional-chaining', label: '?. / ??', re: /\?\.|\?\?/ },
+  { id: 'var', label: 'var', re: /\bvar\b/ },
+  { id: 'loose-equality', label: '== / !=（=== を使う）', re: /[^=!<>]==(?!=)|!=(?!=)/ }
+];
+
+export const FEATURE_IDS = new Set(FEATURES.map((f) => f.id));
+
+/** Remove comments and the contents of string/template literals (keeps the quote characters). */
+export function stripCode(code) {
+  let out = '';
+  let i = 0;
+  const s = String(code);
+  while (i < s.length) {
+    const c = s[i];
+    const n = s[i + 1];
+    if (c === '/' && n === '/') {
+      while (i < s.length && s[i] !== '\n') i++;
+    } else if (c === '/' && n === '*') {
+      i += 2;
+      while (i < s.length && !(s[i] === '*' && s[i + 1] === '/')) i++;
+      i += 2;
+    } else if (c === '"' || c === "'" || c === '`') {
+      out += c;
+      i++;
+      while (i < s.length && s[i] !== c) {
+        if (s[i] === '\\') i++;
+        else if (c === '`' && s[i] === '$' && s[i + 1] === '{') {
+          // keep template expressions: they are code
+          let depth = 0;
+          i++;
+          while (i < s.length) {
+            if (s[i] === '{') depth++;
+            else if (s[i] === '}' && --depth === 0) break;
+            out += s[i];
+            i++;
+          }
+          out += ' ';
+        } else if (c !== '`' && s[i] === '\n') break;
+        i++;
+      }
+      out += c;
+      i++;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+/** Feature ids used by a piece of code. */
+export function detectFeatures(code) {
+  const raw = String(code).replace(/\/\/[^\n]*/g, '');
+  const stripped = stripCode(code);
+  return FEATURES.filter((f) => f.re.test(f.raw ? raw : stripped)).map((f) => f.id);
+}
+
+/** ```js fenced blocks of a markdown document. */
+export function codeBlocks(md) {
+  const blocks = [];
+  const re = /^```\s*(js|javascript)\s*\n([\s\S]*?)^```\s*$/gm;
+  let m;
+  while ((m = re.exec(String(md || ''))) !== null) blocks.push(m[2]);
+  return blocks;
+}
+
+export function featureLabel(id) {
+  const f = FEATURES.find((x) => x.id === id);
+  return f ? f.label : id;
+}

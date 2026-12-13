@@ -6,6 +6,9 @@
     "length / slice / includes / toUpperCase / trim を使える",
     "split で文字列を配列に分割できる"
   ],
+  "introduces": [
+    "string-methods"
+  ],
   "quiz": [
     {
       "question": "`\"Hello\".length` の値は？",

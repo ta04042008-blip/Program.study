@@ -86,6 +86,9 @@ tests/               ユニットテスト
 ## 8. 教材の追加手順（生成 → 検査 → 修正 → 登録 を一括で）
 
 1. `content/courses/<course>/lessons/<id>/` に 5 ファイルを作成。`meta.json` の `status` は最初 `draft`。
+   `"introduces": [文法 ID]` に、このレッスンで初めて教える文法を書く（ID は scripts/lib/syntax-features.mjs）。
+   それより前のレッスンで導入されていない文法を、模範解答・初期コード・本文のコード例で使うと validate がエラーにする。
+   新しい文法を教えるときは、必要なら syntax-features.mjs に検出パターンを追加してから introduces に書く。
    理解度チェックは任意で `"quiz": [{question, choices, answer(0 始まりの番号), explanation}]`。
    演習が 1 つなら `"exercise": {hints, tests}`、複数なら `"exercises": [{title, hints, tests}, ...]`（2 件目以降は `-2` 付きのファイル）。
 2. `course.json` の `lessons` に ID を追加。

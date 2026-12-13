@@ -6,6 +6,11 @@
     "let と const の使い分けがわかる",
     "テンプレートリテラルで文字列を組み立てられる"
   ],
+  "introduces": [
+    "let",
+    "const",
+    "template-literal"
+  ],
   "quiz": [
     {
       "question": "あとから値を変更する必要がない場合、基本的にどちらで宣言しますか？",

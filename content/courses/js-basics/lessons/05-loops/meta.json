@@ -7,6 +7,10 @@
     "繰り返しの中で値を足し合わせられる",
     "繰り返しの中で値を掛け合わせられる"
   ],
+  "introduces": [
+    "for",
+    "increment"
+  ],
   "quiz": [
     {
       "question": "`for (let i = 0; i < 3; i++) { console.log(i); }` で表示される数は？",

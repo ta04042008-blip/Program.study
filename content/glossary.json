@@ -284,6 +284,15 @@
       "lessons": [
         "js-basics/13-practice"
       ]
+    },
+    {
+      "id": "logical-operator",
+      "term": "論理演算子",
+      "reading": "ろんりえんざんし",
+      "description": "`&&`（かつ）、`||`（または）、`!`（ではない）のように、条件を組み合わせたり反対にしたりする記号。",
+      "lessons": [
+        "js-basics/04-conditionals"
+      ]
     }
   ]
 }

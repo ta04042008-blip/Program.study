@@ -4,7 +4,13 @@
   "status": "published",
   "objectives": [
     "if / else if / else を使い分けられる",
-    "比較演算子を使える"
+    "比較演算子を使える",
+    "&& / || / ! で条件を組み合わせられる"
+  ],
+  "introduces": [
+    "if-else",
+    "strict-equality",
+    "logical-operators"
   ],
   "quiz": [
     {

@@ -6,6 +6,11 @@
     "配列を作り、要素を取り出せる",
     "for...of と push を使って新しい配列を作れる"
   ],
+  "introduces": [
+    "array-push",
+    "length",
+    "for-of"
+  ],
   "quiz": [
     {
       "question": "`const a = [\"x\", \"y\", \"z\"];` のとき、`a[1]` の値は？",
