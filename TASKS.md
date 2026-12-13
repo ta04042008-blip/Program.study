@@ -6,10 +6,16 @@
 
 ## 進行中・未着手
 
+- [ ] P2 T-061 複数ファイルの演習のエラー行番号 — まとめたスクリプトの行番号ではなく「main.js の 3 行目」のように、元のファイルと行で表示する（PSModules.bundle が行の対応表を返す）
+- [ ] P3 T-062 色のコントラスト検査 — style.css の文字色と背景色の組み合わせが WCAG AA（4.5:1）を満たすかをユニットテストで検査（依存なしで計算）
+- [ ] P3 T-063 配信サイズの上限 — dist の合計サイズ・ページごとの JS/CSS のサイズに上限を設け、build で超えたら警告（テストで固定）
+- [ ] P3 T-064 DOM 操作入門 06：表示の切り替え — タブ・アコーディオン（hidden 属性・aria-expanded・data 属性）
+- [ ] P3 T-065 アルゴリズム入門 07：スタックとキュー — 配列の push/pop/shift で実装し、かっこの対応チェックに応用
 
 
 ## 要確認（人間）
 
+- [ ] H-005 Python 入門コースのために Pyodide（ブラウザで動く Python。外部依存・数 MB の配信）を導入してよいか — 導入しない場合は Python コースを見送る（ROADMAP フェーズ 3）
 - [ ] H-001 GitHub Pages の有効化 — Settings → Pages → Source を「GitHub Actions」にし、リポジトリ変数 `PAGES_ENABLED=true` を設定すると main からデプロイされる
 - [ ] H-002 GitHub Actions 自律実行の有効化 — シークレット `CLAUDE_CODE_OAUTH_TOKEN`（または `ANTHROPIC_API_KEY`）とリポジトリ変数 `AUTO_DEV_ENABLED=true` を設定（API キーは従量課金になり得るため人間が判断）
 - [ ] H-003 開発ブランチから main への初回マージ（PR 承認）
