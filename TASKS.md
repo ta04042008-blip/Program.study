@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-039 教材の難易度の段差チェック — 前レッスン比で模範解答の行数・テスト数が急増したら validate で警告（エラーではない）
 - [ ] P3 T-040 ホーム画面に追加（Web App Manifest） — manifest.json と SVG アイコン、theme-color。依存なし
 
 - [ ] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスで Promise / async 関数のテスト（await を含むテスト）に対応させてから、Promise・async/await のレッスンを追加
@@ -20,6 +19,7 @@
 
 ## 完了
 
+- [x] P3 T-039 教材の難易度の段差チェック — validate で模範解答の行数の急増・新しい文法の多さを警告。総合演習は allowDifficultyStep で意図した段差として明示
 - [x] P3 T-038 スクリーンリーダー対応の監査 — 結果の要約を単一の status 領域で読み上げ（出力全体の再読み上げを解消）、ヒントの読み上げ、✓✗・絵文字を aria-hidden にして文字で意味を補足。E2E で検査
 - [x] P2 T-037 JavaScript 中級コースの新設（js-intermediate） — 分割代入・スプレッド構文と残余引数・クラスの 3 レッスン（各演習 2 つ）。文法 ID destructuring を追加
 - [x] P2 T-036 アルゴリズム入門：挿入ソートと計算量 — 06-insertion-sort（その場での並べ替え・比較回数を数える、演習 2 つ）。ほぼ整列済み入力で Proxy により手間を検査（バブルソートは不合格）

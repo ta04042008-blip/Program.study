@@ -128,3 +128,23 @@ test('glossary validation', async () => {
   assert.ok(errs.some((e) => e.includes('ひらがな')));
   assert.ok(errs.some((e) => e.includes('c/missing')));
 });
+
+test('difficulty steps: warns on steep jumps, honors allowDifficultyStep', async () => {
+  const { checkDifficultySteps, codeLines } = await import('../scripts/lib/validate.mjs');
+  const code = (n) => Array.from({ length: n }, (_, i) => 'x' + i + '();').join('\n');
+  const lesson = (label, sizes, meta = {}) => ({ label, meta, exercises: sizes.map((n) => ({ solution: code(n) })) });
+  assert.equal(codeLines('a();\n\n  // comment\nb();'), 2);
+  const w = checkDifficultySteps([
+    lesson('c/1', [4]),
+    lesson('c/2', [6]),
+    lesson('c/3', [20]), // 20 > 6 * 2 and +14 → warn
+    lesson('c/4', [5, 18]), // 18 within lesson: > 5 * 2 and +13 → warn; first exercise fine
+    lesson('c/5', [5, 18], { allowDifficultyStep: true }),
+    lesson('c/6', [21]), // compared with the longest so far (20) → fine
+    lesson('c/7', [3], { introduces: ['a', 'b', 'c', 'd', 'e'] })
+  ]);
+  assert.deepEqual(Object.keys(w).sort(), ['c/3', 'c/4', 'c/7']);
+  assert.match(w['c/3'][0], /20 行/);
+  assert.match(w['c/4'][0], /演習 2/);
+  assert.match(w['c/7'][0], /新しい文法が 5 個/);
+});

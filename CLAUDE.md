@@ -93,7 +93,7 @@ tests/               ユニットテスト
    理解度チェックは任意で `"quiz": [{question, choices, answer(0 始まりの番号), explanation}]`。
    演習が 1 つなら `"exercise": {hints, tests}`、複数なら `"exercises": [{title, hints, tests}, ...]`（2 件目以降は `-2` 付きのファイル）。
 2. `course.json` の `lessons` に ID を追加。
-3. `npm run validate` が通るまで修正（再試行上限 3 回のルールを適用）。
+3. `npm run validate` が通るまで修正（再試行上限 3 回のルールを適用）。警告（難易度の段差など）も確認し、意図したものでなければ演習を分ける。
 4. `QUALITY.md` の教材チェックリストを自己レビューし、満たしたら `status` を `published` にする。
 5. `npm run check && npm run e2e` が通ったらコミット。
 

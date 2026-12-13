@@ -8,6 +8,7 @@
     "console.log を使って途中の値を確かめられる"
   ],
   "introduces": [],
+  "allowDifficultyStep": true,
   "quiz": [
     {
       "question": "思ったとおりに動かないとき、まず試すとよいことは？",
