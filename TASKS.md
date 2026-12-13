@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-055 DOM 操作入門 05：要素の削除と総合演習 — remove()、完了の切り替え（classList.toggle）、やることリストの完成版
 - [ ] P3 T-057 DOM 演習の完全なオフライン対応の調査 — サンドボックス iframe（opaque origin）は Service Worker が扱えない。blob: / srcdoc は親ページの CSP（eval 不可）を引き継ぐため、そのままでは使えない。親の CSP を緩めずに済む方法があるか調べ、なければ現状（接続が必要と表示）を維持
 - [ ] P3 T-056 JavaScript 中級：モジュールの考え方 — import / export を Worker・vm でどう扱うか（実行せずに説明のみ／疑似モジュール）を設計してから教材化
 
@@ -20,6 +19,7 @@
 
 ## 完了
 
+- [x] P3 T-055 DOM 操作入門 05：要素の削除と総合演習 — 05-todo-app（remove()・行ごとのイベント・classList.toggle・表示更新の関数。演習 2 つ）。文法 ID dom-remove（classList.remove とは区別）
 - [x] P3 T-054 DOM 操作入門 04：フォームと入力チェック — 04-forms（submit・preventDefault・入力チェック、演習 2 つ）。サンドボックスに allow-forms を付け、CSP の form-action 'none' で実際の送信は禁止（allow-forms なしでは submit イベント自体が発火しないことを実験で確認）。E2E・単体テストで設定を固定
 - [x] P3 T-053 E2E：DOM コースの実画面検査 — build --dom-verified で一時サイトを作り、DOM コースの全演習（初期コードは不合格・模範解答は合格）とプレビューの操作（カウンター）を実画面で検査
 - [x] P2 T-052 DOM 演習のオフライン動作 — 確認の結果、サンドボックスの iframe は Service Worker の管理外でオフラインでは読み込めない（「無限ループ」と誤表示していた）。オフライン時は「インターネット接続が必要」と表示し、読み込み（10 秒）と実行（3 秒）の時間制限を分けた。E2E でオフライン→再接続を検査

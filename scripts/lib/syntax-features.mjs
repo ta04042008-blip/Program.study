@@ -45,6 +45,7 @@ export const FEATURES = [
   { id: 'dom-event', label: 'addEventListener（イベント）', re: /\.addEventListener\s*\(/ },
   { id: 'dom-create', label: 'createElement / appendChild（要素の作成と追加）', re: /\bdocument\.createElement\b|\.appendChild\s*\(/ },
   { id: 'dom-prevent-default', label: 'preventDefault（既定の動作を止める）', re: /\.preventDefault\s*\(/ },
+  { id: 'dom-remove', label: 'remove()（要素の削除）', re: /\.remove\s*\(\s*\)/ },
   { id: 'var', label: 'var', re: /\bvar\b/ },
   { id: 'loose-equality', label: '== / !=（=== を使う）', re: /[^=!<>]==(?!=)|!=(?!=)/ }
 ];

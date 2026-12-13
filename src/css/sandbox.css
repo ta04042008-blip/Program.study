@@ -11,3 +11,6 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.2em; }
 .error { color: #b91c1c; min-height: 1.6em; }
 .invalid { border-color: #b91c1c; outline: 2px solid #fecaca; }
 form label { display: block; margin: 6px 0; }
+#todo-list li { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+#todo-list .text { cursor: pointer; flex: 1; }
+#todo-list li.done .text { text-decoration: line-through; color: #6b7280; }

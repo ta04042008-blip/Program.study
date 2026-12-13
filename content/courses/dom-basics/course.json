@@ -13,6 +13,7 @@
     "01-select",
     "02-events",
     "03-create",
-    "04-forms"
+    "04-forms",
+    "05-todo-app"
   ]
 }

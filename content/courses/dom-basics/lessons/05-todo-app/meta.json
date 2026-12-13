@@ -1,0 +1,94 @@
+{
+  "id": "05-todo-app",
+  "title": "総合演習：やることリストを完成させる",
+  "status": "published",
+  "allowDifficultyStep": true,
+  "objectives": [
+    "remove() で要素を取り除ける",
+    "作った要素ごとにイベントを登録し、その要素に関わる処理を書ける",
+    "classList.toggle で状態を切り替え、表示を更新する関数をまとめて呼び出せる"
+  ],
+  "introduces": [
+    "dom-remove"
+  ],
+  "quiz": [
+    {
+      "question": "削除ボタンを行ごとに作り、del.addEventListener(\"click\", () => { li.remove(); }); と登録した。2 行目の削除ボタンを押すと？",
+      "choices": [
+        "最後に作った行が消える",
+        "2 行目だけが消える",
+        "すべての行が消える"
+      ],
+      "answer": 1,
+      "explanation": "関数は作られたときの変数 li を覚えています。各ボタンの関数はそれぞれ自分の行の li を覚えているので、押したボタンの行だけが消えます。"
+    },
+    {
+      "question": "class done が付いている要素で el.classList.toggle(\"done\") を実行すると？",
+      "choices": [
+        "done が外れる",
+        "done がもう 1 つ付く",
+        "何も起きない"
+      ],
+      "answer": 0,
+      "explanation": "toggle は「付いていれば外し、付いていなければ付ける」メソッドです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "追加と削除",
+      "hints": [
+        "submit の関数で event.preventDefault(); をして、trim() した文字が空なら return; します。",
+        "li・span・button を createElement で作り、span には classList.add(\"text\")、button には classList.add(\"delete\") と textContent = \"削除\" を設定します。",
+        "del.addEventListener(\"click\", () => { li.remove(); updateRemaining(); }); で、押したら自分の行を消します。",
+        "li.appendChild(span); li.appendChild(del); list.appendChild(li); のあと、input.value = \"\"; と updateRemaining(); を書きます。"
+      ],
+      "tests": [
+        {
+          "name": "preventDefault でページの移動を止めている",
+          "code": "document.querySelector('#todo-input').value = 'テスト'; const notPrevented = document.querySelector('#todo-form').dispatchEvent(new Event('submit', { cancelable: true })); assert.equal(notPrevented, false, 'event.preventDefault() が呼ばれていません');"
+        },
+        {
+          "name": "入力した内容を、文字と削除ボタンの入った li として追加する",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; const before = items().length; add('  牛乳を買う '); assert.equal(items().length, before + 1, 'li が 1 つ増えていません'); const text = last().querySelector('.text'); const del = last().querySelector('button.delete'); assert.ok(text, 'class text の要素がありません'); assert.equal(text.textContent, '牛乳を買う'); assert.ok(del, 'class delete の button がありません'); assert.equal(del.textContent, '削除'); assert.equal(document.querySelector('#todo-input').value, '');"
+        },
+        {
+          "name": "空の入力では追加しない",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('そうじ'); const before = items().length; assert.ok(before > 0, 'li が追加されていません'); add('   '); assert.equal(items().length, before);"
+        },
+        {
+          "name": "削除ボタンを押すと、その行だけが消える",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('のこす'); add('けす'); add('のこす2'); const target = items()[items().length - 2]; const before = items().length; target.querySelector('.delete').click(); assert.equal(items().length, before - 1); const texts = []; for (const li of items()) { texts.push(li.querySelector('.text').textContent); } assert.ok(!texts.includes('けす'), '「けす」が残っています'); assert.ok(texts.includes('のこす') && texts.includes('のこす2'), 'ほかの行まで消えています');"
+        },
+        {
+          "name": "追加・削除のたびに件数を更新する",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('a'); assert.equal(document.querySelector('#remaining').textContent, '残り ' + items().length + ' 件'); last().querySelector('.delete').click(); assert.equal(document.querySelector('#remaining').textContent, '残り ' + items().length + ' 件'); add('b'); add('c'); assert.equal(document.querySelector('#remaining').textContent, '残り ' + items().length + ' 件');"
+        }
+      ]
+    },
+    {
+      "title": "完了の切り替え",
+      "hints": [
+        "span.addEventListener(\"click\", () => { li.classList.toggle(\"done\"); updateRemaining(); }); を追加します。",
+        "updateRemaining の中では let count = 0; を用意し、for (const li of document.querySelectorAll(\"#todo-list li\")) で回して、!li.classList.contains(\"done\") のときだけ count++; します。"
+      ],
+      "tests": [
+        {
+          "name": "文字を押すと class done が付き、もう一度押すと外れる",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('本を読む'); const li = last(); li.querySelector('.text').click(); assert.ok(li.classList.contains('done'), 'class done が付いていません'); li.querySelector('.text').click(); assert.ok(!li.classList.contains('done'), 'もう一度押しても class done が外れません');"
+        },
+        {
+          "name": "完了していないものだけを数える",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('x'); add('y'); last().querySelector('.text').click(); assert.ok(notDone() < items().length, '完了にできていません'); assert.equal(document.querySelector('#remaining').textContent, '残り ' + notDone() + ' 件');"
+        },
+        {
+          "name": "完了したものを削除しても件数が合う",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('p'); add('q'); last().querySelector('.text').click(); last().querySelector('.delete').click(); assert.equal(document.querySelector('#remaining').textContent, '残り ' + notDone() + ' 件'); add('r'); assert.equal(document.querySelector('#remaining').textContent, '残り ' + notDone() + ' 件');"
+        },
+        {
+          "name": "追加と削除は引き続き使える",
+          "code": "const add = (t) => { document.querySelector('#todo-input').value = t; document.querySelector('#todo-form').requestSubmit(); }; const items = () => document.querySelectorAll('#todo-list li'); const last = () => items()[items().length - 1]; const notDone = () => { let n = 0; for (const li of items()) { if (!li.classList.contains('done')) n++; } return n; }; add('のこる'); add('きえる'); const before = items().length; last().querySelector('.delete').click(); assert.equal(items().length, before - 1); assert.equal(last().querySelector('.text').textContent, 'のこる');"
+        }
+      ]
+    }
+  ]
+}
