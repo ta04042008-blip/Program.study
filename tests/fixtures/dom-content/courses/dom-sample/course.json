@@ -1,0 +1,9 @@
+{
+  "id": "dom-sample",
+  "title": "DOM テスト用コース",
+  "description": "validate / validate-dom のテスト用の教材（公開しない）。",
+  "level": "テスト",
+  "language": "javascript",
+  "runtime": "dom",
+  "lessons": ["01-good", "02-bad"]
+}

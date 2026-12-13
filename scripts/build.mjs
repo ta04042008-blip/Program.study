@@ -11,6 +11,9 @@ import { validateAll } from './lib/validate.mjs';
 const DIST = path.join(ROOT, 'dist');
 const SRC = path.join(ROOT, 'src');
 const allowInvalid = process.argv.includes('--allow-invalid-drafts');
+// DOM lessons are only published when `npm run validate:dom` has passed in the same pipeline.
+const domVerified = process.argv.includes('--dom-verified');
+const skippedDom = [];
 
 const content = loadContent();
 const report = validateAll(content);
@@ -31,7 +34,11 @@ fs.mkdirSync(path.join(DIST, 'data'), { recursive: true });
 const catalog = { generatedAt: new Date().toISOString(), courses: [] };
 let lessonCount = 0;
 for (const c of content.courses) {
-  const lessons = c.lessons.filter((l) => l.meta && l.meta.status === 'published' && valid.has(`${c.dir}/${l.dir}`));
+  let lessons = c.lessons.filter((l) => l.meta && l.meta.status === 'published' && valid.has(`${c.dir}/${l.dir}`));
+  if (c.course.runtime === 'dom' && !domVerified) {
+    lessons.forEach((l) => skippedDom.push(`${c.dir}/${l.dir}`));
+    lessons = [];
+  }
   if (!lessons.length) continue;
   const outDir = path.join(DIST, 'data', c.course.id);
   fs.mkdirSync(outDir, { recursive: true });
@@ -41,6 +48,7 @@ for (const c of content.courses) {
       title: l.meta.title,
       objectives: l.meta.objectives,
       body: l.body,
+      page: c.course.runtime === 'dom' ? l.page : undefined,
       quiz: l.meta.quiz || [],
       exercises: l.exercises.map((ex) => ({
         title: ex.meta.title || null,
@@ -60,6 +68,7 @@ for (const c of content.courses) {
     description: c.course.description,
     level: c.course.level,
     language: c.course.language,
+    runtime: c.course.runtime || 'js',
     prerequisites: (c.course.prerequisites || []).map((id) => {
       const dep = content.courses.find((x) => x.course.id === id);
       return { id, title: dep ? dep.course.title : id };
@@ -141,4 +150,5 @@ if (!swSource.includes('__BUILD_VERSION__') || !swSource.includes("['__PRECACHE_
 fs.writeFileSync(swPath, swSource
   .replace('__BUILD_VERSION__', swVersion)
   .replace("['__PRECACHE_LIST__']", JSON.stringify(['./', ...precache])));
+if (skippedDom.length) console.log(`Skipped ${skippedDom.length} DOM lesson(s) (run validate:dom and build with --dom-verified to publish): ${skippedDom.join(', ')}`);
 console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries, ${precache.length + 1} offline files (sw ${swVersion}).`);

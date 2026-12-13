@@ -55,6 +55,7 @@ Program.study は、ブラウザだけでコードを書いて実行し、自動
 | --- | --- |
 | `npm run next` | 次に取り組むべきタスクを表示 |
 | `npm run validate` | 教材の検査（構造・模範解答の合格・初期コードの不合格・常に合格するテストの検出など） |
+| `npm run validate:dom` | DOM 演習（runtime: dom のコース）の実行検査を実ブラウザで行う（build 後に実行） |
 | `npm test` | ユニットテスト（Node 組み込みテストランナー、依存なし） |
 | `npm run build` | `dist/` を生成（検証失敗があれば中断。`published` の教材のみ収録、模範解答は含めない） |
 | `npm run check` | validate + test + build |
@@ -81,6 +82,7 @@ content/glossary.json                           用語集（lessons で関連レ
 content/courses/<course>/course.json            コース定義（lessons の順番が表示順。prerequisites で前提コース ID を指定）
 content/courses/<course>/lessons/<id>/          レッスン 1 件
   meta.json  body.md  exercise.md  starter.js  solution.js
+  page.html（runtime: dom のコースのみ。演習の画面。script・on〜 属性は不可）
   （演習が複数あるとき：meta.json の "exercises" 配列の 2 件目以降は exercise-2.md / starter-2.js / solution-2.js …）
 scripts/             validate / build / e2e / serve / next-task
 tests/               ユニットテスト

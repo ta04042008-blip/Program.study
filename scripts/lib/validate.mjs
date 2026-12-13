@@ -68,7 +68,7 @@ export function checkConsistency(instructions, solution, tests) {
   return out;
 }
 
-function validateExercise(ex, files, prefix, errors, warnings) {
+function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
   const start = errors.length;
   const meta = ex.meta;
   if (!meta || typeof meta !== 'object') {
@@ -96,6 +96,12 @@ function validateExercise(ex, files, prefix, errors, warnings) {
   if (typeof ex.starter !== 'string') errors.push(`${prefix}${files.starter} がありません`);
   if (!isNonEmptyString(ex.solution)) errors.push(`${prefix}${files.solution} がありません`);
   if (errors.length > start) return;
+  if (!execute) {
+    // DOM exercises cannot run in Node: scripts/validate-dom.mjs applies the execution rules in a real browser.
+    if (ex.solution.trim() === String(ex.starter).trim()) errors.push(`${prefix}${files.starter} と ${files.solution} が同一です`);
+    checkConsistency(ex.instructions, ex.solution, tests).forEach((w) => warnings.push(prefix + w));
+    return;
+  }
 
   // The reference solution must pass every test, twice (determinism).
   for (let round = 1; round <= 2; round++) {
@@ -143,7 +149,9 @@ export function validateQuiz(quiz, errors) {
   });
 }
 
-export function validateLesson(courseId, lesson) {
+export const RUNTIMES = ['js', 'dom'];
+
+export function validateLesson(courseId, lesson, runtime = 'js') {
   const errors = [];
   const warnings = [];
   const label = `${courseId}/${lesson.dir}`;
@@ -174,12 +182,17 @@ export function validateLesson(courseId, lesson) {
     const prefix = exercises.length > 1 ? `演習${ex.index + 1}: ` : '';
     const files = ex.files || exerciseFiles(ex.index);
     Object.values(files).forEach((f) => expected.add(f));
-    validateExercise(ex, files, prefix, errors, warnings);
+    validateExercise(ex, files, prefix, errors, warnings, runtime !== 'dom');
   });
+  if (runtime === 'dom') {
+    // The fixed page the learner's code works on. Authored content: no scripts or inline handlers.
+    if (!isNonEmptyString(lesson.page)) errors.push('page.html がありません（DOM 演習の画面）');
+    else if (/<script|\son\w+\s*=|javascript:/i.test(lesson.page)) errors.push('page.html に script・on〜 属性・javascript: は書けません');
+  }
   for (const f of lesson.extraFiles || []) {
     if (!expected.has(f)) errors.push(`${f} に対応する演習が meta.json にありません`);
   }
-  return { label, errors, warnings, status: meta.status };
+  return { label, errors, warnings, status: meta.status, runtime };
 }
 
 export function validateGlossary(glossary, lessonLabels) {
@@ -353,6 +366,7 @@ export function validateAll(content = loadContent()) {
     if (courseIds.has(course.id)) cerr.push(`コース ID が重複しています: ${course.id}`);
     courseIds.add(course.id);
     for (const f of ['title', 'description', 'level', 'language']) if (!isNonEmptyString(course[f])) cerr.push(`course.json に ${f} がありません`);
+    if (course.runtime !== undefined && !RUNTIMES.includes(course.runtime)) cerr.push(`course.json の runtime は ${RUNTIMES.join(' / ')} のどれかにしてください`);
     if (!Array.isArray(course.lessons) || course.lessons.length === 0) cerr.push('course.json の lessons が空です');
     else if (new Set(course.lessons).size !== course.lessons.length) cerr.push('course.json の lessons に重複があります');
     for (const o of c.orphans) cerr.push(`course.json に記載されていないレッスンディレクトリがあります: ${o}`);
@@ -368,7 +382,7 @@ export function validateAll(content = loadContent()) {
       .reduce((m, dep) => Math.max(m, courseMaxWritten(dep)), 0);
     const steps = checkDifficultySteps(labeled, DIFFICULTY, preMax || null);
     for (const lesson of c.lessons) {
-      const r = validateLesson(c.dir, lesson);
+      const r = validateLesson(c.dir, lesson, course.runtime || 'js');
       r.errors.push(...(syntax[r.label] || []));
       r.warnings.push(...(steps[r.label] || []));
       results.push({ course: c.dir, dir: lesson.dir, ...r });

@@ -1,0 +1,24 @@
+{
+  "id": "02-bad",
+  "title": "ボタンで文字を変える（02-bad）",
+  "status": "published",
+  "objectives": [
+    "要素を取り出して文字を変えられる"
+  ],
+  "introduces": [],
+  "exercise": {
+    "hints": [
+      "addEventListener で click を登録します。"
+    ],
+    "tests": [
+      {
+        "name": "2 回押しても「押された」",
+        "code": "const btn = document.querySelector('#btn'); btn.click(); btn.click(); assert.equal(document.querySelector('#msg').textContent, '押された');"
+      },
+      {
+        "name": "押すと「押された」",
+        "code": "document.querySelector('#btn').click(); assert.equal(document.querySelector('#msg').textContent, '押された');"
+      }
+    ]
+  }
+}

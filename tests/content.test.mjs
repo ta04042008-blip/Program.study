@@ -171,3 +171,22 @@ test('consistency: instructions name what the tests use, and match the solution'
   // Class methods, parameters and built-ins the solution uses are fine.
   assert.deepEqual(checkConsistency('`new Box(w)` の `area()` と `split(" ")`', 'class Box {\n  area() { return "a b".split(" ").length; }\n}', [{ code: 'new Box(1).area();' }]), []);
 });
+
+test('DOM lessons: structure is checked in Node, execution is left to validate:dom', async () => {
+  const { validateLesson } = await import('../scripts/lib/validate.mjs');
+  const { loadContent } = await import('../scripts/lib/content.mjs');
+  const dir = new URL('./fixtures/dom-content/courses', import.meta.url).pathname;
+  const report = validateAll(loadContent(dir));
+  assert.deepEqual(report.lessons.map((l) => [l.label, l.errors.length, l.runtime]), [['dom-sample/01-good', 0, 'dom'], ['dom-sample/02-bad', 0, 'dom']]);
+  const lesson = loadContent(dir).courses[0].lessons[0];
+  assert.match(validateLesson('dom-sample', { ...lesson, page: null }, 'dom').errors.join(), /page\.html がありません/);
+  assert.match(validateLesson('dom-sample', { ...lesson, page: '<button onclick="x()">a</button>' }, 'dom').errors.join(), /on〜 属性/);
+  assert.match(validateLesson('dom-sample', { ...lesson, page: '<script src="a.js"></script>' }, 'dom').errors.join(), /script/);
+});
+
+test('course runtime must be js or dom', async () => {
+  const { loadContent } = await import('../scripts/lib/content.mjs');
+  const content = loadContent(new URL('./fixtures/dom-content/courses', import.meta.url).pathname);
+  content.courses[0].course = { ...content.courses[0].course, runtime: 'python' };
+  assert.match(validateAll(content).globalErrors.join(), /runtime は js \/ dom/);
+});

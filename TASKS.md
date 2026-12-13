@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-049 DOM 演習の検査 — validate-dom.mjs（Playwright で実行検査）と教材形式（course.json の runtime: dom、page.html）
 - [ ] P3 T-050 レッスン画面のプレビュー表示（runtime: dom のコース）
 - [ ] P3 T-051 DOM 操作入門の最初の 3 レッスン（H-004 の承認までは draft のまま）
 
@@ -20,6 +19,7 @@
 
 ## 完了
 
+- [x] P3 T-049 DOM 演習の検査 — course.json の runtime: dom・page.html。Node の validate は構造のみ、npm run validate:dom（Playwright）が実行規則を検査。build は --dom-verified なしでは DOM レッスンを公開しない。CI に validate:dom を追加。テスト用教材 tests/fixtures/dom-content
 - [x] P2 T-048 サンドボックス実行 — sandbox.html（専用 CSP）/ sandbox.js / dom-runner.js。E2E で DOM 操作とクリック、await、親・localStorage・Cookie への到達不可、無限ループ停止（ページは応答を維持）、構文エラー、フレームの後片付けを検査
 - [x] P2 T-047 ループガード — src/js/loopguard.js。ループの見出し（条件式）に __guard() を入れる方式で、本体内の try...catch でも止められない。全模範解答で変換前後の結果が一致することをテスト
 - [x] P3 T-046 DOM 操作入門コースの設計 — docs/design-dom-course.md。サンドボックス iframe（opaque origin・専用 CSP）＋ループガード＋Playwright による実行検査。試作で隔離と「iframe の無限ループは親も固まる」ことを確認

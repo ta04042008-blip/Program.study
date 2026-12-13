@@ -4,9 +4,12 @@
   "private": true,
   "description": "ブラウザで学べるプログラミング学習サイト",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "validate": "node scripts/validate-content.mjs",
+    "validate:dom": "node scripts/validate-dom.mjs",
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
     "e2e": "node scripts/e2e.mjs",

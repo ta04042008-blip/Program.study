@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, loadContent } from './lib/content.mjs';
 import { createServer } from './serve.mjs';
+import { validateDom } from './validate-dom.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -433,6 +434,12 @@ try {
     r = await runDom({ code: 'console.log(', tests: [{ name: 't', code: 'assert.ok(true);' }] });
     check(/構文エラー/.test(r.error || ''), 'syntax errors are reported from the sandbox');
     check(await sb.locator('iframe').count() === 0, 'grading frames are removed after each run');
+    // validate:dom on fixtures: the good lesson passes, the broken one is reported.
+    const fixtures = path.join(ROOT, 'tests', 'fixtures', 'dom-content', 'courses');
+    const domReport = await validateDom(sb, base, fixtures);
+    const byLabel = Object.fromEntries(domReport.map((r) => [r.label, r.errors]));
+    check(byLabel['dom-sample/01-good'] && byLabel['dom-sample/01-good'].length === 0, 'validate:dom accepts a correct DOM lesson (' + JSON.stringify(byLabel['dom-sample/01-good']) + ')');
+    check((byLabel['dom-sample/02-bad'] || []).some((e) => e.includes('模範解答がテストに合格しません')), 'validate:dom reports a DOM solution that fails its tests');
     await sb.close();
   }
 

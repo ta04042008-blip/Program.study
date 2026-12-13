@@ -27,5 +27,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
+      - name: DOM exercises (execution checks in a real browser)
+        run: npm run validate:dom
       - name: E2E
         run: npm run e2e

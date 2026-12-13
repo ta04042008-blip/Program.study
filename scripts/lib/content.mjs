@@ -84,6 +84,7 @@ export function loadContent(contentDir = CONTENT_DIR) {
         path: lp,
         meta,
         body: readIfExists(path.join(lp, 'body.md')),
+        page: readIfExists(path.join(lp, 'page.html')),
         exercises: loadExercises(lp, meta),
         extraFiles: fs.readdirSync(lp).filter((f) => /^(exercise|starter|solution)-\d+\.(md|js)$/.test(f)).sort()
       });

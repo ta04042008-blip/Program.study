@@ -1,6 +1,6 @@
 # 設計メモ：DOM 操作入門コース
 
-状態：設計（T-046）。実装は T-047 以降。
+状態：T-047（ループガード）・T-048（サンドボックス実行）・T-049（検査）実装済み。T-050 以降が未実装。
 
 ## 目的
 
@@ -70,3 +70,9 @@ iframe は止められないため、実行前に学習者のコードを変換�
 3. T-049 DOM 演習の検査（validate-dom.mjs）と content 形式（runtime: dom、page.html）
 4. T-050 レッスン画面のプレビュー表示
 5. T-051 DOM 操作入門の最初の 3 レッスン（要素の取得と書き換え・イベント・リストの追加）— H-004 の承認までは draft
+
+## 実装メモ（T-049）
+
+- `npm run validate`：DOM レッスンは構造・Markdown・文法の順序・整合性と page.html（script / on〜 属性 / javascript: 禁止）を検査し、「実行検査は validate:dom」と表示する。
+- `npm run validate:dom`：build 済みの dist を配信し、Playwright で PSDomRunner を使って、模範解答の合格（2 回）・初期コードの不合格と構文エラーなし・「何も書かなくても合格するテスト」なしを検査する。
+- `npm run build`：runtime: dom のコースのレッスンは、`--dom-verified` を付けたときだけ収録する（付けなければ「Skipped …」と表示して除外）。deploy で公開するには、validate:dom のあとに `node scripts/build.mjs --dom-verified` を実行する変更が必要（H-004）。
