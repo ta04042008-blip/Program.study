@@ -6,7 +6,11 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-046 DOM 操作入門コースの設計 — サンドボックス iframe（sandbox 属性・CSP）でのプレビュー方式を docs/ に設計メモとしてまとめ、採点方法（DOM の状態をテスト）を決める。実装は設計後に別タスク
+- [ ] P2 T-047 ループガード — src/js/loopguard.js（トークナイザで for/while/do の本体先頭に __guard() を挿入）とユニットテスト。設計：docs/design-dom-course.md
+- [ ] P2 T-048 サンドボックス実行 — sandbox.html / sandbox.js（専用 CSP）と親側ランナー。E2E で隔離・無限ループ停止・結果受け渡しを検査
+- [ ] P3 T-049 DOM 演習の検査 — validate-dom.mjs（Playwright で実行検査）と教材形式（course.json の runtime: dom、page.html）
+- [ ] P3 T-050 レッスン画面のプレビュー表示（runtime: dom のコース）
+- [ ] P3 T-051 DOM 操作入門の最初の 3 レッスン（H-004 の承認までは draft のまま）
 
 
 ## 要確認（人間）
@@ -14,9 +18,11 @@
 - [ ] H-001 GitHub Pages の有効化 — Settings → Pages → Source を「GitHub Actions」にし、リポジトリ変数 `PAGES_ENABLED=true` を設定すると main からデプロイされる
 - [ ] H-002 GitHub Actions 自律実行の有効化 — シークレット `CLAUDE_CODE_OAUTH_TOKEN`（または `ANTHROPIC_API_KEY`）とリポジトリ変数 `AUTO_DEV_ENABLED=true` を設定（API キーは従量課金になり得るため人間が判断）
 - [ ] H-003 開発ブランチから main への初回マージ（PR 承認）
+- [ ] H-004 deploy ワークフローに E2E（DOM 演習の実行検査を含む）を追加してよいか — DOM 操作コースを公開するための条件（docs/design-dom-course.md「検査」節）。承認までは DOM コースを draft のままにする
 
 ## 完了
 
+- [x] P3 T-046 DOM 操作入門コースの設計 — docs/design-dom-course.md。サンドボックス iframe（opaque origin・専用 CSP）＋ループガード＋Playwright による実行検査。試作で隔離と「iframe の無限ループは親も固まる」ことを確認
 - [x] P3 T-045 JavaScript 中級：総合演習 — 07-practice（タスク管理アプリ：createTask・TaskList クラス・async の保存処理、演習 3 つ）。Markdown の表に対応
 - [x] P2 T-044 JavaScript 中級：条件演算子と ?. / ?? — 06-conditional-operators（演習 2 つ）。ternary・optional-chaining を導入、0 と ?? / || の違いをテスト
 - [x] P2 T-043 説明と演習の整合チェック — validate で「テストが使う名前が問題文にない」「問題文の関数名が模範解答にない」を警告。既存教材は警告 0 件
