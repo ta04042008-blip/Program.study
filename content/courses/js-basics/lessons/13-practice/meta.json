@@ -1,0 +1,109 @@
+{
+  "id": "13-practice",
+  "title": "総合演習：在庫管理プログラムを作る",
+  "status": "published",
+  "objectives": [
+    "問題を小さな手順に分けて考えられる",
+    "配列・オブジェクト・繰り返し・条件分岐・エラー処理を組み合わせてプログラムを書ける",
+    "console.log を使って途中の値を確かめられる"
+  ],
+  "quiz": [
+    {
+      "question": "思ったとおりに動かないとき、まず試すとよいことは？",
+      "choices": [
+        "コードを全部消して最初から書き直す",
+        "console.log で途中の変数の値を表示して確かめる",
+        "同じコードを何度も実行する"
+      ],
+      "answer": 1,
+      "explanation": "`console.log` で途中の値を表示すると、どこから予想と違っているのかを見つけやすくなります。これを **デバッグ** と呼びます。"
+    },
+    {
+      "question": "関数の中で引数の配列 `items` を直接書き換えると、どんな問題が起こりやすい？",
+      "choices": [
+        "実行が遅くなる",
+        "呼び出し元のデータまで知らないうちに変わってしまう",
+        "構文エラーになる"
+      ],
+      "answer": 1,
+      "explanation": "配列やオブジェクトは、関数に渡しても同じものを指しています。中で書き換えると呼び出し元のデータも変わるため、新しい配列を作って返すほうが安全です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "在庫が少ない商品",
+      "hints": [
+        "filter で item.stock < threshold の商品だけを残します。",
+        "続けて .map((item) => item.name) で名前だけの配列にします。"
+      ],
+      "tests": [
+        {
+          "name": "在庫 5 未満の商品名",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; assert.deepEqual(lowStock(items, 5), ['ペン', '消しゴム']);"
+        },
+        {
+          "name": "在庫 1 未満（在庫切れ）の商品名",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; assert.deepEqual(lowStock(items, 1), ['消しゴム']);"
+        },
+        {
+          "name": "該当なしなら []",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; assert.deepEqual(lowStock(items, 0), []);"
+        },
+        {
+          "name": "商品がなければ []",
+          "code": "assert.deepEqual(lowStock([], 10), []);"
+        }
+      ]
+    },
+    {
+      "title": "在庫の合計金額",
+      "hints": [
+        "合計用の変数を 0 で用意し、for...of で各商品の price * stock を足していきます。",
+        "reduce を使うなら items.reduce((sum, item) => sum + item.price * item.stock, 0) です。"
+      ],
+      "tests": [
+        {
+          "name": "3 商品の合計",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; assert.equal(inventoryValue(items), 2100);"
+        },
+        {
+          "name": "1 商品の合計",
+          "code": "assert.equal(inventoryValue([{ name: 'A', price: 250, stock: 4 }]), 1000);"
+        },
+        {
+          "name": "商品がなければ 0",
+          "code": "assert.equal(inventoryValue([]), 0);"
+        }
+      ]
+    },
+    {
+      "title": "入荷処理",
+      "hints": [
+        "最初に amount を確かめ、正の整数でなければ throw します。次に、items.filter((item) => item.name === name).length が 0 なら商品がないので throw します。",
+        "map で新しい配列を作り、名前が一致する商品だけ { name: item.name, price: item.price, stock: item.stock + amount } という新しいオブジェクトに、それ以外はそのまま item を返します。"
+      ],
+      "tests": [
+        {
+          "name": "指定した商品の在庫が増える",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; const result = restock(items, 'ペン', 10); assert.deepEqual(result, [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 13 }, { name: '消しゴム', price: 80, stock: 0 }]);"
+        },
+        {
+          "name": "元の配列とオブジェクトは変更しない",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; restock(items, '消しゴム', 5); assert.equal(items[2].stock, 0, '元の商品の stock が変わっています'); assert.equal(items.length, 3);"
+        },
+        {
+          "name": "存在しない商品ならエラー",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; let msg = null; try { restock(items, 'のり', 1); } catch (e) { msg = e.message; } assert.ok(msg !== null, 'エラーが発生していません'); assert.includes(msg, '商品が見つかりません');"
+        },
+        {
+          "name": "数量が 0 以下ならエラー",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; let msg = null; try { restock(items, 'ペン', 0); } catch (e) { msg = e.message; } assert.ok(msg !== null, 'エラーが発生していません'); assert.includes(msg, '数量が正しくありません');"
+        },
+        {
+          "name": "数量が小数ならエラー",
+          "code": "const items = [{ name: 'ノート', price: 150, stock: 12 }, { name: 'ペン', price: 100, stock: 3 }, { name: '消しゴム', price: 80, stock: 0 }]; assert.throws(() => restock(items, 'ペン', 1.5), '1.5 でエラーが発生していません');"
+        }
+      ]
+    }
+  ]
+}

@@ -265,6 +265,25 @@
       "lessons": [
         "js-basics/12-errors"
       ]
+    },
+    {
+      "id": "bug",
+      "term": "バグ",
+      "reading": "ばぐ",
+      "description": "プログラムの誤り。思ったとおりに動かない原因になる。",
+      "lessons": [
+        "js-basics/10-scope",
+        "js-basics/13-practice"
+      ]
+    },
+    {
+      "id": "debug",
+      "term": "デバッグ",
+      "reading": "でばっぐ",
+      "description": "バグを見つけて直す作業。`console.log` で途中の値を表示して確かめるのが基本の方法。",
+      "lessons": [
+        "js-basics/13-practice"
+      ]
     }
   ]
 }
