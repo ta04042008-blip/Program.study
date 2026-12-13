@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <!-- Loaded only inside <iframe sandbox="allow-scripts"> (opaque origin: no access to the site, its storage or cookies).
+       'unsafe-eval' is allowed on this page only, to run the learner's code. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self'; img-src 'self' data:">
+  <meta name="robots" content="noindex">
+  <title>実行環境</title>
+  <link rel="stylesheet" href="css/sandbox.css">
+</head>
+<body>
+  <div id="root"></div>
+  <script src="js/harness.js"></script>
+  <script src="js/loopguard.js"></script>
+  <script src="js/sandbox.js"></script>
+</body>
+</html>

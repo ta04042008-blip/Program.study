@@ -33,7 +33,7 @@ test('every icon file exists and PNG sizes match the manifest', () => {
 });
 
 test('every page links the manifest, icon and theme color', () => {
-  for (const f of fs.readdirSync(SRC).filter((n) => n.endsWith('.html'))) {
+  for (const f of fs.readdirSync(SRC).filter((n) => n.endsWith('.html') && n !== 'sandbox.html')) {
     const html = fs.readFileSync(path.join(SRC, f), 'utf8');
     assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), `${f}: manifest link`);
     assert.ok(html.includes('<link rel="icon" href="icons/icon.svg"'), `${f}: icon link`);

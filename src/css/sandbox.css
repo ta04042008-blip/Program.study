@@ -1,0 +1,4 @@
+/* Base styles for the learner's page inside the DOM sandbox. */
+body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 12px; color: #1d2433; background: #ffffff; line-height: 1.6; }
+button { font: inherit; padding: 4px 12px; }
+input { font: inherit; padding: 4px 6px; }

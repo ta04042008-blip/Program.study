@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-047 まで完了）
-- 次の一手：`npm run next` → T-048（サンドボックス実行）。sandbox.js では PSLoopGuard.transform の結果が ok でない、またはコンパイルできない場合は実行しないこと。__guard は createGuard() で実行ごとに作る。
+- 現在のタスク：なし（T-048 まで完了）
+- 次の一手：`npm run next` → T-049（DOM 演習の検査 validate-dom.mjs と教材形式 runtime: dom / page.html）。PSDomRunner.run({ html, code, tests }) で Playwright から模範解答・初期コード・空のプログラムを実行して、validate と同じ規則で判定する。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
   - Markdown は `#`/`##` → h2、`###` → h3（h1 はページタイトル専用）。
@@ -34,6 +34,8 @@
   - 難易度の段差の行数は「模範解答のうち初期コードにない行」。前提コースがあれば、その最大値から比べ始める。
   - 条件演算子・?. / ?? は js-intermediate/06 で導入済み（js-basics・algorithms では未習扱い）。
   - Markdown は表（| a | b | の行＋ | --- | の区切り行）に対応。セルは inline() で描画（生 HTML はエスケープ）。
+  - DOM サンドボックス：sandbox.html は sandbox="allow-scripts" の iframe 専用（opaque origin）。sandbox.js は 1 フレーム 1 回だけ実行し、親（dom-runner.js）は実行ごとにフレームを作り直す。メッセージは event.source で相手を確認する（origin は "null"）。
+  - サンドボックスのフレームは Service Worker の管理外になる可能性があり、オフラインでの DOM 演習は未検証。
   - CSS の `[hidden]` は `!important` で非表示にしている。display を指定するクラスでも hidden が効く。
 
 ## 判断ログ（軽微な仕様の補完）
@@ -60,7 +62,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-047 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード）、T-047〜T-051・H-004 を起票 |
+| 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-048 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行）、T-047〜T-051・H-004 を起票 |
 | 2026-12-13 06:20 UTC | Claude Code（定期実行） | T-027〜T-044 完了（アルゴリズム入門コース新設・再帰・二分探索・挿入ソート、JavaScript 中級コース新設、スクリーンリーダー対応、難易度の段差チェック、ホーム画面に追加、非同期処理（採点ハーネス対応＋レッスン）、配列メソッドの応用、オフライン対応、学習の記録）、T-034〜T-040 を起票 |
 | 2026-12-13 00:20 UTC | Claude Code（定期実行） | T-019〜T-026 完了、T-027〜T-033 を起票 |
 | 2026-12-12 18:20 UTC | Claude Code（定期実行） | T-014〜T-018 完了、T-019〜T-026 を起票 |

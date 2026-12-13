@@ -400,6 +400,42 @@ try {
     }
   }
 
+  console.log('DOM sandbox');
+  {
+    const sb = await context.newPage();
+    sb.on('pageerror', (e) => consoleErrors.push(e.message));
+    await sb.goto(base + 'index.html');
+    await sb.addScriptTag({ url: 'js/dom-runner.js' });
+    const runDom = (opts) => sb.evaluate((o) => PSDomRunner.run(o), opts);
+    const html = '<p id="msg">はじめ</p><button id="btn">押す</button>';
+    let r = await runDom({
+      html,
+      code: 'const msg = document.querySelector("#msg");\ndocument.querySelector("#btn").addEventListener("click", () => { msg.textContent = "押された"; });\nconsole.log(msg.textContent);',
+      tests: [
+        { name: 'click changes text', code: 'document.querySelector("#btn").click(); assert.equal(document.querySelector("#msg").textContent, "押された");' },
+        { name: 'await works', code: 'await new Promise((r) => setTimeout(r, 20)); assert.ok(true);' }
+      ]
+    });
+    check(r.passed && r.logs[0] === 'はじめ', 'DOM code and tests run in the sandbox (' + JSON.stringify(r.results) + ')');
+    r = await runDom({
+      code: '',
+      tests: [
+        { name: 'no parent access', code: 'let blocked = false; try { parent.document.title; } catch (e) { blocked = true; } assert.ok(blocked);' },
+        { name: 'no storage', code: 'let blocked = false; try { localStorage.getItem("ps.progress.v1"); } catch (e) { blocked = true; } assert.ok(blocked);' },
+        { name: 'no cookies', code: 'let blocked = false; try { document.cookie; } catch (e) { blocked = true; } assert.ok(blocked);' }
+      ]
+    });
+    check(r.results.every((x) => x.passed), 'sandbox cannot reach the site, its storage or cookies (' + JSON.stringify(r.results) + ')');
+    const t0 = Date.now();
+    r = await runDom({ code: 'let n = 0;\nwhile (true) { try { n++; } catch (e) {} }', tests: [{ name: 't', code: 'assert.ok(true);' }] });
+    const responsive = await sb.evaluate(() => 1 + 1);
+    check(/実行時間の上限/.test(r.error || '') && responsive === 2 && Date.now() - t0 < 4000, 'infinite loop in the sandbox is stopped and the page stays responsive (' + r.error + ')');
+    r = await runDom({ code: 'console.log(', tests: [{ name: 't', code: 'assert.ok(true);' }] });
+    check(/構文エラー/.test(r.error || ''), 'syntax errors are reported from the sandbox');
+    check(await sb.locator('iframe').count() === 0, 'grading frames are removed after each run');
+    await sb.close();
+  }
+
   console.log('Screen reader support');
   {
     const src0 = sources.get(`${first.id}/${first.lessons[0].id}`);

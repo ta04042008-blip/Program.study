@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P2 T-048 サンドボックス実行 — sandbox.html / sandbox.js（専用 CSP）と親側ランナー。E2E で隔離・無限ループ停止・結果受け渡しを検査
 - [ ] P3 T-049 DOM 演習の検査 — validate-dom.mjs（Playwright で実行検査）と教材形式（course.json の runtime: dom、page.html）
 - [ ] P3 T-050 レッスン画面のプレビュー表示（runtime: dom のコース）
 - [ ] P3 T-051 DOM 操作入門の最初の 3 レッスン（H-004 の承認までは draft のまま）
@@ -21,6 +20,7 @@
 
 ## 完了
 
+- [x] P2 T-048 サンドボックス実行 — sandbox.html（専用 CSP）/ sandbox.js / dom-runner.js。E2E で DOM 操作とクリック、await、親・localStorage・Cookie への到達不可、無限ループ停止（ページは応答を維持）、構文エラー、フレームの後片付けを検査
 - [x] P2 T-047 ループガード — src/js/loopguard.js。ループの見出し（条件式）に __guard() を入れる方式で、本体内の try...catch でも止められない。全模範解答で変換前後の結果が一致することをテスト
 - [x] P3 T-046 DOM 操作入門コースの設計 — docs/design-dom-course.md。サンドボックス iframe（opaque origin・専用 CSP）＋ループガード＋Playwright による実行検査。試作で隔離と「iframe の無限ループは親も固まる」ことを確認
 - [x] P3 T-045 JavaScript 中級：総合演習 — 07-practice（タスク管理アプリ：createTask・TaskList クラス・async の保存処理、演習 3 つ）。Markdown の表に対応
