@@ -359,6 +359,36 @@ try {
     check(overflow <= 0, `no horizontal overflow at 375px: ${url.replace(base, '')}`);
   }
 
+  console.log('Offline support');
+  {
+    // A fresh context: open only the top page, then go offline and use a lesson never opened before.
+    const offCtx = await browser.newContext();
+    const off = await offCtx.newPage();
+    off.on('pageerror', (e) => consoleErrors.push(e.message));
+    await off.goto(base + 'index.html');
+    const swReady = await off.evaluate(() => Promise.race([
+      navigator.serviceWorker.ready.then((r) => !!r.active),
+      new Promise((r) => setTimeout(() => r(false), 5000))
+    ]).catch(() => false));
+    check(swReady, 'service worker is installed and active');
+    const lastCourse = catalog.courses[catalog.courses.length - 1];
+    const lastLesson = lastCourse.lessons[lastCourse.lessons.length - 1];
+    const src = sources.get(`${lastCourse.id}/${lastLesson.id}`);
+    await offCtx.setOffline(true);
+    await off.goto(base + `lesson.html?c=${lastCourse.id}&l=${lastLesson.id}`).catch(() => {});
+    await off.waitForSelector('#lesson-body h2', { timeout: 5000 }).catch(() => {});
+    check(((await off.locator('h1').textContent({ timeout: 2000 }).catch(() => '')) || '').includes(lastLesson.title), 'offline: an unvisited lesson opens from the cache');
+    await off.fill('#editor', src.exercises[0].solution, { timeout: 2000 }).catch(() => {});
+    await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
+    await off.waitForSelector('#output .result-pass, #output .result-fail, #output .result-error', { timeout: 10000 }).catch(() => {});
+    check(await off.locator('#output .result-pass').count() >= 1, 'offline: grading works (worker script from the cache)');
+    await off.goto(base + 'glossary.html').catch(() => {});
+    await off.waitForSelector('#glossary-list dt', { timeout: 5000 }).catch(() => {});
+    check(await off.locator('#glossary-list dt').count() > 0, 'offline: glossary opens from the cache');
+    await offCtx.setOffline(false);
+    await offCtx.close();
+  }
+
   check(consoleErrors.length === 0, 'no console errors' + (consoleErrors.length ? ': ' + consoleErrors.join(' | ') : ''));
 } finally {
   await browser.close();

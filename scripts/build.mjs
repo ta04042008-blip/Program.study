@@ -4,6 +4,7 @@
 // If ANY lesson has a validation error the build fails, so unverified content is never deployed.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { ROOT, loadContent } from './lib/content.mjs';
 import { validateAll } from './lib/validate.mjs';
 
@@ -111,4 +112,33 @@ for (const t of glossary.terms) {
 }
 fs.writeFileSync(path.join(DIST, 'data', 'search.json'), JSON.stringify(searchIndex));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
-console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries.`);
+
+// Service worker: precache every built file. The version is a hash of the contents (excluding the
+// catalog timestamp), so the cache is replaced only when something actually changed.
+function listFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    return e.isDirectory() ? listFiles(full) : [full];
+  });
+}
+const precache = listFiles(DIST)
+  .map((f) => path.relative(DIST, f).split(path.sep).join('/'))
+  .filter((f) => f !== 'sw.js' && !f.startsWith('.'))
+  .sort();
+const hash = crypto.createHash('sha256');
+for (const f of precache) {
+  let data = fs.readFileSync(path.join(DIST, f), 'utf8');
+  if (f === 'data/catalog.json') data = data.replace(/"generatedAt": "[^"]*"/, '');
+  hash.update(f + '\0' + data + '\0');
+}
+const swVersion = hash.digest('hex').slice(0, 12);
+const swPath = path.join(DIST, 'sw.js');
+const swSource = fs.readFileSync(swPath, 'utf8');
+if (!swSource.includes('__BUILD_VERSION__') || !swSource.includes("['__PRECACHE_LIST__']")) {
+  console.error('Build aborted: src/sw.js placeholders not found.');
+  process.exit(1);
+}
+fs.writeFileSync(swPath, swSource
+  .replace('__BUILD_VERSION__', swVersion)
+  .replace("['__PRECACHE_LIST__']", JSON.stringify(['./', ...precache])));
+console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries, ${precache.length + 1} offline files (sw ${swVersion}).`);
