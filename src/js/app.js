@@ -153,6 +153,7 @@
     holder.appendChild(progressBar(done, course.lessons.length));
     var list = $('#lesson-list');
     list.innerHTML = '';
+    renderCourseComplete(catalog, course, progress, done === course.lessons.length && done > 0);
     course.lessons.forEach(function (lesson, idx) {
       var completed = isCompleted(progress, course.id, lesson);
       list.appendChild(el('li', { className: completed ? 'completed' : '' }, [
@@ -163,6 +164,30 @@
         ])
       ]));
     });
+  }
+
+  function isCourseCompleted(progress, course) {
+    return course.lessons.length > 0 && course.lessons.every(function (l) { return isCompleted(progress, course.id, l); });
+  }
+
+  function renderCourseComplete(catalog, course, progress, complete) {
+    var section = $('#course-complete');
+    section.hidden = !complete;
+    if (!complete) return;
+    var summary = $('#complete-summary');
+    summary.innerHTML = '';
+    course.lessons.forEach(function (l) { summary.appendChild(el('li', { text: l.title })); });
+    var next = $('#complete-next');
+    next.innerHTML = '';
+    var others = catalog.courses.filter(function (c) { return c.id !== course.id && !isCourseCompleted(progress, c); });
+    if (others.length) {
+      next.appendChild(el('h3', { text: '次のコース' }));
+      others.forEach(function (c) {
+        next.appendChild(el('p', {}, [el('a', { className: 'next-course', href: 'course.html?c=' + encodeURIComponent(c.id), text: c.title + ' →' })]));
+      });
+    } else {
+      next.appendChild(el('p', { className: 'muted', text: '新しいコースは準備中です。用語集やサイト内検索で、学んだ内容を復習してみましょう。' }));
+    }
   }
 
   // ---------- lesson ----------
@@ -412,7 +437,12 @@
           p[key()] = Object.assign({}, p[key()], { code: code, completed: true, completedAt: new Date().toISOString() });
           saveProgress(p);
           refreshTabs();
-          if (exercises.length > 1 && isCompleted(p, course.id, { id: lesson.id, exercises: exercises.length })) {
+          if (isCourseCompleted(p, course)) {
+            output.appendChild(el('p', { className: 'result-pass' }, [
+              document.createTextNode('🎓 このコースのすべてのレッスンを完了しました！ '),
+              el('a', { href: 'course.html?c=' + encodeURIComponent(course.id), text: '修了ページを見る' })
+            ]));
+          } else if (exercises.length > 1 && isCompleted(p, course.id, { id: lesson.id, exercises: exercises.length })) {
             output.appendChild(el('p', { className: 'result-pass', text: 'このレッスンの演習をすべて完了しました！' }));
           } else if (index + 1 < exercises.length) {
             var nextBtn = el('button', { type: 'button', className: 'primary', text: '次の演習へ →' });

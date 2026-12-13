@@ -56,6 +56,7 @@ try {
     await page.goto(base + 'course.html?c=' + course.id);
     await page.waitForSelector('#lesson-list li');
     check(await page.locator('#lesson-list li').count() === course.lessons.length, 'all lessons listed');
+    check(!(await page.locator('#course-complete').isVisible()), 'completion section hidden before finishing');
 
     for (const lesson of course.lessons) {
       const src = sources.get(`${course.id}/${lesson.id}`);
@@ -77,6 +78,9 @@ try {
         check(await page.locator('#output .result-pass').count() >= 1, `${tag}: solution passes in the browser`);
         check(await page.locator('#completed-badge').isVisible(), `${tag}: completed badge shown`);
       }
+      if (lesson === course.lessons[course.lessons.length - 1]) {
+        check(await page.locator('#output a', { hasText: '修了ページ' }).count() === 1, 'finishing the last exercise links to the completion page');
+      }
       if (multi) {
         await page.click('#exercise-tab-1');
         check((await page.locator('#editor').inputValue()) === src.exercises[0].solution, `${lesson.id}: switching tabs restores each exercise's code`);
@@ -86,6 +90,9 @@ try {
     await page.goto(base + 'course.html?c=' + course.id);
     await page.waitForSelector('#lesson-list li');
     check(await page.locator('#lesson-list li.completed').count() === course.lessons.length, 'completion persisted in localStorage');
+    check(await page.locator('#course-complete').isVisible(), 'course completion section shown');
+    check(await page.locator('#complete-summary li').count() === course.lessons.length, 'completion summary lists every lesson');
+    check(await page.locator('#complete-next p').count() > 0, 'completion section suggests what to do next');
   }
 
   console.log('Progress export / import');
