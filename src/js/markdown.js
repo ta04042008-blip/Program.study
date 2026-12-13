@@ -38,6 +38,33 @@
     return out;
   }
 
+  // Lightweight JavaScript highlighter. Every piece of text is escaped; only fixed span tags are added.
+  var JS_TOKEN = new RegExp([
+    '(\\/\\/[^\\n]*)',                                                         // 1 comment
+    '("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)', // 2 string
+    '(\\b\\d+(?:\\.\\d+)?\\b)',                                                 // 3 number
+    '(\\b(?:const|let|var|function|return|if|else|for|while|do|break|continue|of|in|new|throw|try|catch|finally|class|true|false|null|undefined|typeof)\\b)' // 4 keyword
+  ].join('|'), 'g');
+  var TOKEN_CLASS = { 1: 'tok-comment', 2: 'tok-string', 3: 'tok-number', 4: 'tok-keyword' };
+
+  function highlightJs(code) {
+    var out = '';
+    var last = 0;
+    var m;
+    JS_TOKEN.lastIndex = 0;
+    while ((m = JS_TOKEN.exec(code)) !== null) {
+      out += escapeHtml(code.slice(last, m.index));
+      for (var g = 1; g <= 4; g++) {
+        if (m[g] !== undefined) {
+          out += '<span class="' + TOKEN_CLASS[g] + '">' + escapeHtml(m[g]) + '</span>';
+          break;
+        }
+      }
+      last = JS_TOKEN.lastIndex;
+    }
+    return out + escapeHtml(code.slice(last));
+  }
+
   function render(src) {
     var lines = String(src).replace(/\r\n?/g, '\n').split('\n');
     var html = [];
@@ -64,8 +91,10 @@
           i++;
         }
         i++; // closing fence
+        var body = code.join('\n');
+        var isJs = lang === 'js' || lang === 'javascript';
         html.push('<pre><code' + (lang ? ' class="lang-' + escapeHtml(lang) + '"' : '') + '>' +
-          escapeHtml(code.join('\n')) + '</code></pre>');
+          (isJs ? highlightJs(body) : escapeHtml(body)) + '</code></pre>');
         continue;
       }
       var h = line.match(/^(#{1,3})\s+(.*)$/);
@@ -109,5 +138,5 @@
     return html.join('\n');
   }
 
-  return { render: render, escapeHtml: escapeHtml, inline: inline };
+  return { render: render, escapeHtml: escapeHtml, inline: inline, highlightJs: highlightJs };
 });

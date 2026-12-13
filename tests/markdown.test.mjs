@@ -16,8 +16,13 @@ test('raw HTML is escaped', () => {
 });
 
 test('code blocks are escaped and not formatted', () => {
-  const html = render('```js\nconst a = "<b>" ** 2;\n```');
-  assert.equal(html, '<pre><code class="lang-js">const a = &quot;&lt;b&gt;&quot; ** 2;</code></pre>');
+  const html = render('```text\nconst a = "<b>" ** 2;\n```');
+  assert.equal(html, '<pre><code class="lang-text">const a = &quot;&lt;b&gt;&quot; ** 2;</code></pre>');
+});
+
+test('js code blocks are highlighted safely', () => {
+  const html = render('```js\nconst a = "<b>"; // <i>\n```');
+  assert.equal(html, '<pre><code class="lang-js"><span class="tok-keyword">const</span> a = <span class="tok-string">&quot;&lt;b&gt;&quot;</span>; <span class="tok-comment">// &lt;i&gt;</span></code></pre>');
 });
 
 test('inline formatting', () => {
@@ -37,4 +42,19 @@ test('lists and notes', () => {
 
 test('paragraph lines are joined', () => {
   assert.equal(render('a\nb\n\nc'), '<p>a b</p>\n<p>c</p>');
+});
+
+test('highlighter: tokens inside strings and comments are not re-coloured', async () => {
+  const { highlightJs } = require('../src/js/markdown.js');
+  assert.equal(highlightJs("'if 1'"), '<span class="tok-string">&#39;if 1&#39;</span>');
+  assert.equal(highlightJs('// return 2'), '<span class="tok-comment">// return 2</span>');
+  assert.equal(highlightJs('x1 = constant'), 'x1 = constant');
+  assert.equal(highlightJs('n >= 3.5'), 'n &gt;= <span class="tok-number">3.5</span>');
+});
+
+test('highlighter output never contains unescaped markup from the source', async () => {
+  const { highlightJs } = require('../src/js/markdown.js');
+  const nasty = '"<script>alert(1)</script>" + `<img src=x onerror=1>` // </span><b>';
+  const html = highlightJs(nasty).replace(/<\/?span( class="tok-[a-z]+")?>/g, '');
+  assert.ok(!/[<>]/.test(html), html);
 });

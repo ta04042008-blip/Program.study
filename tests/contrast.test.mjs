@@ -43,7 +43,11 @@ const PAIRS = [
   ['pass', 'bg', 'success messages'],
   ['fail', 'surface', 'failed tests, errors'],
   ['fail', 'bg', 'error messages'],
-  ['editor-text', 'editor-bg', 'code editor, console']
+  ['editor-text', 'editor-bg', 'code editor, console'],
+  ['syn-keyword', 'code-bg', 'highlighted keywords'],
+  ['syn-string', 'code-bg', 'highlighted strings'],
+  ['syn-number', 'code-bg', 'highlighted numbers'],
+  ['syn-comment', 'code-bg', 'highlighted comments']
 ];
 
 test('no hard-coded white text on the pass colour', () => {

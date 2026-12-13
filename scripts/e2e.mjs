@@ -205,6 +205,12 @@ try {
     check(false, 'at least one lesson has multiple exercises');
   }
 
+  console.log('Syntax highlighting');
+  await page.goto(base + `lesson.html?c=${first.id}&l=${first.lessons[2].id}`);
+  await page.waitForSelector('#lesson-body pre');
+  check(await page.locator('#lesson-body pre .tok-keyword').count() > 0, 'lesson code blocks are highlighted');
+  check(await page.locator('#lesson-body pre script, #lesson-body pre img').count() === 0, 'highlighted code contains no injected elements');
+
   console.log('Editor input assistance');
   {
     await page.goto(lessonUrl);
