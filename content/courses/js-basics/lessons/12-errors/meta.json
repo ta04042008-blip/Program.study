@@ -1,0 +1,51 @@
+{
+  "id": "12-errors",
+  "title": "エラー処理：throw と try...catch",
+  "status": "published",
+  "objectives": ["Number と Number.isInteger で文字列を数値に変換・確認できる", "throw で自分でエラーを発生させられる", "try...catch でエラーを受け止めて処理を続けられる"],
+  "quiz": [
+    {
+      "question": "`Number(\"abc\")` の結果は？",
+      "choices": ["0", "\"abc\"", "NaN", "エラーになる"],
+      "answer": 2,
+      "explanation": "数値に変換できない文字列は **NaN**（Not a Number：数ではない）になります。エラーにはならないので、自分で確かめる必要があります。"
+    },
+    {
+      "question": "`try { ... } catch (e) { ... }` の catch の中が実行されるのはどんなとき？",
+      "choices": ["try の中でエラーが発生したとき", "try の中が正常に終わったとき", "いつも必ず実行される"],
+      "answer": 0,
+      "explanation": "catch は try の中でエラーが発生したときだけ実行されます。エラーがなければ catch は飛ばされます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "エラーを投げる",
+      "hints": [
+        "まず const age = Number(text); で数値に変換し、Number.isInteger(age) で整数かどうかを調べます。",
+        "if (!Number.isInteger(age) || age < 0 || age > 150) { throw new Error(\"年齢が正しくありません\"); } のあとで return age; します。"
+      ],
+      "tests": [
+        { "name": "parseAge(\"20\") は 20", "code": "assert.equal(parseAge('20'), 20);" },
+        { "name": "parseAge(\"0\") は 0", "code": "assert.equal(parseAge('0'), 0);" },
+        { "name": "parseAge(\"150\") は 150", "code": "assert.equal(parseAge('150'), 150);" },
+        { "name": "数字でない文字列ならエラー", "code": "let msg = null; try { parseAge('abc'); } catch (e) { msg = e.message; } assert.ok(msg !== null, 'エラーが発生していません'); assert.includes(msg, '年齢が正しくありません', 'エラーメッセージが違います');" },
+        { "name": "負の数ならエラー", "code": "assert.throws(() => parseAge('-5'), '\"-5\" でエラーが発生していません');" },
+        { "name": "151 以上ならエラー", "code": "assert.throws(() => parseAge('151'), '\"151\" でエラーが発生していません');" },
+        { "name": "小数ならエラー", "code": "assert.throws(() => parseAge('12.5'), '\"12.5\" でエラーが発生していません');" }
+      ]
+    },
+    {
+      "title": "エラーを受け止める",
+      "hints": [
+        "try { ... } の中で parseAge(text) を呼び、その結果を return します。",
+        "catch (e) { return defaultAge; } と書けば、エラーが発生したときだけ defaultAge が返されます。"
+      ],
+      "tests": [
+        { "name": "ageOrDefault(\"20\", 0) は 20", "code": "assert.equal(ageOrDefault('20', 0), 20);" },
+        { "name": "ageOrDefault(\"abc\", 0) は 0", "code": "assert.equal(ageOrDefault('abc', 0), 0);" },
+        { "name": "ageOrDefault(\"-5\", 18) は 18", "code": "assert.equal(ageOrDefault('-5', 18), 18);" },
+        { "name": "エラーが外に漏れない", "code": "let leaked = false; try { ageOrDefault('xyz', 1); } catch (e) { leaked = true; } assert.ok(!leaked, 'ageOrDefault からエラーが外に出ています'); assert.equal(ageOrDefault('xyz', 1), 1);" }
+      ]
+    }
+  ]
+}

@@ -238,6 +238,33 @@
       "lessons": [
         "js-basics/11-while"
       ]
+    },
+    {
+      "id": "nan",
+      "term": "NaN",
+      "reading": "なん",
+      "description": "Not a Number（数ではない）の略。`Number(\"abc\")` のように数値に変換できなかったときの値。",
+      "lessons": [
+        "js-basics/12-errors"
+      ]
+    },
+    {
+      "id": "throw",
+      "term": "throw",
+      "reading": "すろー",
+      "description": "`throw new Error(\"メッセージ\")` の形で、自分でエラーを発生させる命令。投げられた時点で関数の残りの処理は実行されない。",
+      "lessons": [
+        "js-basics/12-errors"
+      ]
+    },
+    {
+      "id": "try-catch",
+      "term": "try...catch",
+      "reading": "とらいきゃっち",
+      "description": "`try { }` の中で発生したエラーを `catch (e) { }` で受け止め、処理を続けるための書き方。`e.message` でエラーメッセージを読める。",
+      "lessons": [
+        "js-basics/12-errors"
+      ]
     }
   ]
 }
