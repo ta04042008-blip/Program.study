@@ -1,0 +1,75 @@
+// WCAG 2.x contrast checks for the colour pairs the UI actually uses, in light and dark themes.
+// Colours are read from src/css/style.css so a palette change cannot silently break contrast.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const css = fs.readFileSync(new URL('../src/css/style.css', import.meta.url), 'utf8');
+
+function vars(block) {
+  const out = {};
+  for (const m of block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{3,6})\s*;/g)) out[m[1]] = m[2];
+  return out;
+}
+const light = vars(css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))));
+const darkStart = css.indexOf(':root {', css.indexOf('prefers-color-scheme: dark'));
+const dark = { ...light, ...vars(css.slice(darkStart, css.indexOf('}', darkStart))) };
+const gutter = (css.match(/\.gutter \{[^}]*?color:\s*(#[0-9a-fA-F]{6})/) || [])[1];
+
+function lum(hex) {
+  let h = hex.slice(1);
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function contrast(a, b) {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+// [foreground, background, where it is used]
+const PAIRS = [
+  ['text', 'bg', 'body text'],
+  ['text', 'surface', 'cards / panels'],
+  ['text', 'code-bg', 'inline code, notes'],
+  ['muted', 'bg', 'secondary text'],
+  ['muted', 'surface', 'secondary text on cards'],
+  ['muted', 'code-bg', 'badges'],
+  ['accent', 'bg', 'links'],
+  ['accent', 'surface', 'links on cards, selected tab'],
+  ['accent-text', 'accent', 'primary buttons'],
+  ['pass', 'surface', 'passed tests'],
+  ['pass', 'bg', 'success messages'],
+  ['fail', 'surface', 'failed tests, errors'],
+  ['fail', 'bg', 'error messages'],
+  ['editor-text', 'editor-bg', 'code editor, console']
+];
+
+test('no hard-coded white text on the pass colour', () => {
+  assert.ok(!/background:\s*var\(--pass\);\s*color:\s*#fff/.test(css));
+});
+
+test('palette was parsed', () => {
+  for (const k of ['text', 'bg', 'surface', 'muted', 'accent', 'pass', 'fail']) {
+    assert.ok(light[k] && dark[k], `missing --${k}`);
+  }
+  assert.ok(gutter, 'gutter colour not found');
+});
+
+for (const [name, theme] of [['light', light], ['dark', dark]]) {
+  for (const [fg, bg, where] of PAIRS) {
+    test(`${name}: --${fg} on --${bg} (${where}) ≥ 4.5:1`, () => {
+      const ratio = contrast(theme[fg], theme[bg]);
+      assert.ok(ratio >= 4.5, `${theme[fg]} on ${theme[bg]} = ${ratio.toFixed(2)}:1`);
+    });
+  }
+  test(`${name}: line numbers on editor ≥ 4.5:1`, () => {
+    const ratio = contrast(gutter, theme['editor-bg']);
+    assert.ok(ratio >= 4.5, `${gutter} on ${theme['editor-bg']} = ${ratio.toFixed(2)}:1`);
+  });
+  test(`${name}: --on-pass on --pass (completed badge) ≥ 4.5:1`, () => {
+    const ratio = contrast(theme['on-pass'], theme.pass);
+    assert.ok(ratio >= 4.5, `${theme['on-pass']} on ${theme.pass} = ${ratio.toFixed(2)}:1`);
+  });
+}

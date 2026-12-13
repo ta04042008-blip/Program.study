@@ -223,6 +223,58 @@ try {
   });
   check(rowsAligned, 'gutter rows align with editor rows');
 
+  console.log('Accessibility');
+  {
+    // Keyboard only: reach the editor with Tab, type, grade with Ctrl+Enter, then leave with Esc + Tab.
+    await page.goto(lessonUrl);
+    await page.waitForSelector('#lesson-body p');
+    let reached = false;
+    for (let i = 0; i < 80 && !reached; i++) {
+      await page.keyboard.press('Tab');
+      reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'editor');
+    }
+    check(reached, 'editor is reachable with the Tab key');
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('consol.log(1)');
+    await page.keyboard.press('Tab');
+    check((await page.locator('#editor').inputValue()).endsWith('  '), 'Tab inside the editor indents');
+    check(await page.evaluate(() => document.activeElement.id) === 'editor', 'Tab keeps focus in the editor while typing');
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await page.waitForSelector('#output .test-results');
+    check(true, 'Ctrl+Enter grades from the keyboard');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Tab');
+    check(await page.evaluate(() => document.activeElement.id) === 'run-btn', 'Esc then Tab leaves the editor (no keyboard trap)');
+    await page.keyboard.press('Shift+Tab');
+    check(await page.evaluate(() => document.activeElement.id) === 'editor', 'Shift+Tab returns to the editor');
+    await page.keyboard.press('Tab');
+    check(await page.evaluate(() => document.activeElement.id) === 'editor', 'Tab indents again after returning');
+
+    // Structure of every page type.
+    for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html']) {
+      await page.goto(url);
+      await page.waitForLoadState('networkidle');
+      const audit = await page.evaluate(() => {
+        const visible = (el) => !el.closest('[hidden]') && el.getClientRects().length > 0;
+        const name = (el) => (el.getAttribute('aria-label') || el.textContent || '').trim() ||
+          (el.id && document.querySelector('label[for="' + el.id + '"]') ? 'label' : '');
+        return {
+          lang: document.documentElement.lang,
+          h1: document.querySelectorAll('h1').length,
+          unnamedButtons: [...document.querySelectorAll('button')].filter(visible).filter((b) => !name(b)).length,
+          unlabeledInputs: [...document.querySelectorAll('input:not([type=hidden]):not([type=radio]), textarea, select')]
+            .filter((i) => !i.hidden && !i.getAttribute('aria-label') && !(i.id && document.querySelector('label[for="' + i.id + '"]'))).length,
+          emptyLinks: [...document.querySelectorAll('a')].filter(visible).filter((a) => !a.textContent.trim()).length
+        };
+      });
+      const short = url.replace(base, '');
+      check(audit.lang === 'ja', `${short}: <html lang="ja">`);
+      check(audit.h1 === 1, `${short}: exactly one h1 (found ${audit.h1})`);
+      check(audit.unnamedButtons === 0 && audit.emptyLinks === 0, `${short}: every visible button and link has a name`);
+      check(audit.unlabeledInputs === 0, `${short}: every input has a label`);
+    }
+  }
+
   console.log('Mobile layout');
   const mobile = await browser.newPage({ viewport: { width: 375, height: 740 } });
   mobile.on('pageerror', (e) => consoleErrors.push(e.message));

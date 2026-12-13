@@ -344,7 +344,16 @@
       saveTimer = setTimeout(saveDraftNow, 400);
     });
     editor.addEventListener('scroll', function () { gutter.scrollTop = editor.scrollTop; });
+    // Tab indents, but Esc releases it so keyboard users can always leave the editor (no keyboard trap).
+    var tabIndents = true;
+    editor.addEventListener('focus', function () { tabIndents = true; });
     editor.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        tabIndents = false;
+        return;
+      }
+      if (e.key === 'Tab' && !tabIndents) return; // default: move focus
+      if (e.key !== 'Tab' && e.key !== 'Shift') tabIndents = true;
       if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         var s = editor.selectionStart;

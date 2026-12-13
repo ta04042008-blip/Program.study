@@ -37,8 +37,9 @@
         <label for="editor" class="visually-hidden">コードエディタ</label>
         <div class="editor-wrap">
           <pre id="gutter" class="gutter" aria-hidden="true">1</pre>
-          <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+          <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="editor-help"></textarea>
         </div>
+        <p id="editor-help" class="editor-help muted">Tab でインデント／Ctrl+Enter で採点／Esc を押してから Tab でエディタの外へ移動</p>
         <div class="toolbar">
           <button id="run-btn" type="button">▶ 実行</button>
           <button id="check-btn" type="button" class="primary">✓ 採点する <small>(Ctrl+Enter)</small></button>
