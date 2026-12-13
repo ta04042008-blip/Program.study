@@ -482,6 +482,33 @@ try {
       check((await preview.locator('#msg').textContent().catch(() => '')) === '押された', 'after 実行, the preview reacts to clicks');
       check(await dp.locator('iframe').count() === 1, 'only the preview frame remains on the page');
       check(await dp.evaluate(() => localStorage.getItem('ps.progress.v1') || '').then((v) => v.includes('dom-sample/01-good')), 'passing a DOM exercise is saved as progress');
+
+      // Offline: the sandbox frame (opaque origin) must still load its files from the cache.
+      const offCtx = await browser.newContext();
+      try {
+        const off = await offCtx.newPage();
+        off.on('pageerror', (e) => consoleErrors.push(e.message));
+        await off.goto(domBase + 'index.html');
+        await off.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 5000))]));
+        await offCtx.setOffline(true);
+        await off.goto(domBase + 'lesson.html?c=dom-sample&l=01-good').catch(() => {});
+        await off.waitForSelector('#editor', { timeout: 5000 }).catch(() => {});
+        // The sandbox frame has an opaque origin, which the Service Worker does not serve:
+        // DOM exercises need a connection, and say so instead of reporting an infinite loop.
+        check(((await off.locator('#preview .sandbox-notice').textContent({ timeout: 5000 }).catch(() => '')) || '').includes('インターネット接続が必要'), 'offline: the DOM preview explains that a connection is needed');
+        await off.fill('#editor', sol, { timeout: 2000 }).catch(() => {});
+        await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
+        await off.waitForSelector('#output .result-pass, #output .result-fail, #output .result-error', { timeout: 8000 }).catch(() => {});
+        const offOut = (await off.locator('#output').textContent().catch(() => '')) || '';
+        check(offOut.includes('インターネット接続が必要') && !offOut.includes('無限ループ'), 'offline: grading a DOM exercise explains that a connection is needed');
+        await offCtx.setOffline(false);
+        await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
+        await off.waitForSelector('#output .result-pass', { timeout: 8000 }).catch(() => {});
+        check(await off.locator('#output .result-pass').count() >= 1, 'back online: the DOM exercise is graded again');
+      } finally {
+        await offCtx.setOffline(false);
+        await offCtx.close();
+      }
     } finally {
       await dp.close();
       domServer.close();
