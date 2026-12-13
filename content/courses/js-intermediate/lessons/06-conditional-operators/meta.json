@@ -1,0 +1,48 @@
+{
+  "id": "06-conditional-operators",
+  "title": "条件演算子と ?. / ??：値を短く選ぶ",
+  "status": "published",
+  "objectives": ["条件演算子（a ? b : c）で、条件によって値を選べる", "?? と || の違い（0 や空文字の扱い）を説明できる", "?. で、途中が null / undefined でもエラーにせずプロパティをたどれる"],
+  "introduces": ["ternary", "optional-chaining"],
+  "quiz": [
+    {
+      "question": "const n = 0; のとき、n ?? 10 と n || 10 の値の組み合わせは？",
+      "choices": ["0 と 10", "10 と 10", "0 と 0"],
+      "answer": 0,
+      "explanation": "?? は null / undefined のときだけ置き換えるので 0 のまま。|| は 0 を「false 扱い」するので 10 に置き換えます。"
+    },
+    {
+      "question": "const user = {}; のとき、user.profile?.name の結果は？",
+      "choices": ["TypeError になる", "undefined", "空文字 \"\""],
+      "answer": 1,
+      "explanation": "user.profile は undefined なので、?. の時点でたどるのをやめて undefined を返します。?. がなければ TypeError になります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "表示する文字列を選ぶ",
+      "hints": [
+        "まず if (count === 0) { return \"\"; } で 0 のときを先に処理すると、残りは 2 通りになります。",
+        "return count > 99 ? \"99+\" : String(count); のように、条件演算子で 2 つの値のどちらかを返します。"
+      ],
+      "tests": [
+        { "name": "0 件なら空文字", "code": "assert.equal(badge(0), '');" },
+        { "name": "1〜99 件はその数の文字列", "code": "assert.equal(badge(1), '1'); assert.equal(badge(5), '5'); assert.equal(badge(99), '99');" },
+        { "name": "100 件以上は 99+", "code": "assert.equal(badge(100), '99+'); assert.equal(badge(120), '99+');" }
+      ]
+    },
+    {
+      "title": "足りない設定を補う",
+      "hints": [
+        "volume は settings?.volume ?? 50 で求められます。|| を使うと 0 が 50 になってしまいます。",
+        "theme は settings?.display?.theme ?? \"light\" です。return { volume: ..., theme: ... }; でまとめて返します。"
+      ],
+      "tests": [
+        { "name": "すべてそろっていればそのまま", "code": "assert.deepEqual(readSettings({ volume: 80, display: { theme: 'dark' } }), { volume: 80, theme: 'dark' });" },
+        { "name": "音量 0 は 0 のまま", "code": "assert.deepEqual(readSettings({ volume: 0, display: { theme: 'dark' } }), { volume: 0, theme: 'dark' });" },
+        { "name": "項目がなければ初期値", "code": "assert.deepEqual(readSettings({}), { volume: 50, theme: 'light' }); assert.deepEqual(readSettings({ display: {} }), { volume: 50, theme: 'light' });" },
+        { "name": "settings が undefined や null でもエラーにしない", "code": "assert.deepEqual(readSettings(undefined), { volume: 50, theme: 'light' }); assert.deepEqual(readSettings(null), { volume: 50, theme: 'light' });" }
+      ]
+    }
+  ]
+}

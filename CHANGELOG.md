@@ -36,6 +36,7 @@
 - 新コース「JavaScript中級」（分割代入・スプレッド構文と残余引数・クラスの 3 レッスン）
 - レッスン「非同期処理：Promise と async / await」（js-intermediate/04-async、演習 2 つ）
 - レッスン「配列メソッドの応用：探す・確かめる・並べ替える」（js-intermediate/05-array-methods、演習 3 つ）
+- レッスン「条件演算子と ?. / ??：値を短く選ぶ」（js-intermediate/06-conditional-operators、演習 2 つ）
 - 教材の自動検査に「説明と演習の整合」の警告を追加（テストが使う名前が問題文にない／問題文の関数名が模範解答と食い違う）
 - 未習文法の検出に sort・Object.keys/values/entries・条件演算子を追加
 - 採点で async 関数・Promise・setTimeout を扱えるように（テスト内で await 可能、時間切れのテストは個別に不合格）

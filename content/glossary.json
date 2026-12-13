@@ -520,6 +520,33 @@
       "lessons": [
         "js-intermediate/05-array-methods"
       ]
+    },
+    {
+      "id": "conditional-operator",
+      "term": "条件演算子",
+      "reading": "じょうけんえんざんし",
+      "description": "条件 ? A : B の形で、条件が true なら A、false なら B の値になる演算子。三項演算子とも呼ぶ。",
+      "lessons": [
+        "js-intermediate/06-conditional-operators"
+      ]
+    },
+    {
+      "id": "nullish-coalescing",
+      "term": "null 合体演算子（??）",
+      "reading": "なるがったいえんざんし",
+      "description": "a ?? b の形で、a が null か undefined のときだけ b になる演算子。0 や空文字はそのまま残る。",
+      "lessons": [
+        "js-intermediate/06-conditional-operators"
+      ]
+    },
+    {
+      "id": "optional-chaining",
+      "term": "オプショナルチェーン（?.）",
+      "reading": "おぷしょなるちぇーん",
+      "description": "a?.b の形で、a が null か undefined ならエラーにせず undefined を返してたどるのをやめる書き方。",
+      "lessons": [
+        "js-intermediate/06-conditional-operators"
+      ]
     }
   ]
 }
