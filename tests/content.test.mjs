@@ -134,6 +134,8 @@ test('difficulty steps: warns on steep jumps, honors allowDifficultyStep', async
   const code = (n) => Array.from({ length: n }, (_, i) => 'x' + i + '();').join('\n');
   const lesson = (label, sizes, meta = {}) => ({ label, meta, exercises: sizes.map((n) => ({ solution: code(n) })) });
   assert.equal(codeLines('a();\n\n  // comment\nb();'), 2);
+  const { writtenLines } = await import('../scripts/lib/validate.mjs');
+  assert.equal(writtenLines('function f() {\n  return 1;\n}\nf();', 'function f() {\n  // ここに書く\n}\nf();'), 1);
   const w = checkDifficultySteps([
     lesson('c/1', [4]),
     lesson('c/2', [6]),
@@ -146,5 +148,9 @@ test('difficulty steps: warns on steep jumps, honors allowDifficultyStep', async
   assert.deepEqual(Object.keys(w).sort(), ['c/3', 'c/4', 'c/7']);
   assert.match(w['c/3'][0], /20 行/);
   assert.match(w['c/4'][0], /演習 2/);
+  assert.match(w['c/3'][0], /書く行数/);
   assert.match(w['c/7'][0], /新しい文法が 5 個/);
+  // A course with prerequisites starts from what the learner already did there.
+  assert.deepEqual(checkDifficultySteps([lesson('d/1', [12])], undefined, 10), {});
+  assert.equal(Object.keys(checkDifficultySteps([lesson('d/1', [30])], undefined, 10)).length, 1);
 });

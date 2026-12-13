@@ -253,30 +253,49 @@ export function codeLines(code) {
   return String(code || '').split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).length;
 }
 
+/** Lines the learner has to write: code lines of the solution that are not already in the starter. */
+export function writtenLines(solution, starter) {
+  const given = new Map();
+  for (const l of String(starter || '').split('\n')) {
+    const t = l.trim();
+    if (t) given.set(t, (given.get(t) || 0) + 1);
+  }
+  let n = 0;
+  for (const l of String(solution || '').split('\n')) {
+    const t = l.trim();
+    if (!t || t.startsWith('//')) continue;
+    if (given.get(t)) given.set(t, given.get(t) - 1);
+    else n++;
+  }
+  return n;
+}
+
 export const DIFFICULTY = { ratio: 2, minIncrease: 8, minIncreaseWithin: 10, maxIntroduces: 4 };
 
 /**
  * Warn about steep steps in difficulty, in course order (warnings only, never errors):
+ * (size = lines the learner writes, i.e. solution lines that are not already in the starter)
  * - the first exercise of a lesson needs a much longer solution than anything solved earlier in the course
  * - an exercise needs a much longer solution than the previous exercise of the same lesson
  * - a lesson introduces too many new syntax features at once
+ * initialMax: the largest size in the prerequisite courses (the learner has already done those).
  * A lesson can acknowledge an intended step (e.g. a capstone) with "allowDifficultyStep": true.
  * Returns { [label]: string[] }.
  */
-export function checkDifficultySteps(lessons, limits = DIFFICULTY) {
+export function checkDifficultySteps(lessons, limits = DIFFICULTY, initialMax = null) {
   const out = {};
-  let prevMax = null;
+  let prevMax = initialMax;
   for (const l of lessons) {
     const warn = (w) => { (out[l.label] = out[l.label] || []).push(w); };
-    const sizes = (l.exercises || []).map((e) => codeLines(e.solution));
+    const sizes = (l.exercises || []).map((e) => writtenLines(e.solution, e.starter));
     const allowed = l.meta && l.meta.allowDifficultyStep === true;
     if (!allowed && sizes.length) {
       if (prevMax !== null && sizes[0] > prevMax * limits.ratio && sizes[0] - prevMax >= limits.minIncrease) {
-        warn(`難易度の段差：最初の演習の模範解答が ${sizes[0]} 行あり、これまでのレッスン（最大 ${prevMax} 行）より大幅に長くなっています。小さな演習を前に挟むことを検討してください`);
+        warn(`難易度の段差：最初の演習で書く行数（模範解答のうち初期コードにない行）が ${sizes[0]} 行あり、これまでのレッスン（最大 ${prevMax} 行）より大幅に長くなっています。小さな演習を前に挟むことを検討してください`);
       }
       for (let i = 1; i < sizes.length; i++) {
         if (sizes[i] > sizes[i - 1] * limits.ratio && sizes[i] - sizes[i - 1] >= limits.minIncreaseWithin) {
-          warn(`難易度の段差：演習 ${i + 1} の模範解答（${sizes[i]} 行）が演習 ${i}（${sizes[i - 1]} 行）より大幅に長くなっています`);
+          warn(`難易度の段差：演習 ${i + 1} で書く行数（${sizes[i]} 行）が演習 ${i}（${sizes[i - 1]} 行）より大幅に多くなっています`);
         }
       }
     }
@@ -285,6 +304,13 @@ export function checkDifficultySteps(lessons, limits = DIFFICULTY) {
     if (sizes.length) prevMax = Math.max(prevMax || 0, ...sizes);
   }
   return out;
+}
+
+/** Largest number of written lines over all exercises of a course. */
+function courseMaxWritten(c) {
+  let max = 0;
+  for (const l of c.lessons) for (const e of l.exercises || []) max = Math.max(max, writtenLines(e.solution, e.starter));
+  return max;
 }
 
 export function validateAll(content = loadContent()) {
@@ -307,7 +333,11 @@ export function validateAll(content = loadContent()) {
     preErrors.forEach((e) => globalErrors.push(`${c.dir}: ${e}`));
     const labeled = c.lessons.map((l) => ({ ...l, label: `${c.dir}/${l.dir}` }));
     const syntax = checkSyntaxOrder(labeled, pre);
-    const steps = checkDifficultySteps(labeled);
+    const preMax = (course.prerequisites || [])
+      .map((id) => content.courses.find((x) => x.course.id === id))
+      .filter(Boolean)
+      .reduce((m, dep) => Math.max(m, courseMaxWritten(dep)), 0);
+    const steps = checkDifficultySteps(labeled, DIFFICULTY, preMax || null);
     for (const lesson of c.lessons) {
       const r = validateLesson(c.dir, lesson);
       r.errors.push(...(syntax[r.label] || []));

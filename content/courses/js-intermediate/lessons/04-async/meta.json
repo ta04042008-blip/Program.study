@@ -1,0 +1,50 @@
+{
+  "id": "04-async",
+  "title": "非同期処理：Promise と async / await",
+  "status": "published",
+  "objectives": ["setTimeout を使うと処理の順番がどう変わるかを説明できる", "Promise を返す関数を作り、then や await で結果を受け取れる", "async / await と try...catch で、待つ処理と失敗を順番に書ける"],
+  "introduces": ["async"],
+  "quiz": [
+    {
+      "question": "次のプログラムの表示順は？ console.log(\"A\"); setTimeout(() => console.log(\"B\"), 0); console.log(\"C\");",
+      "choices": ["A → B → C", "A → C → B", "B → A → C"],
+      "answer": 1,
+      "explanation": "setTimeout は待ち時間が 0 でも「あとで実行する予約」をするだけです。先に最後の行まで進むので、A → C → B の順になります。"
+    },
+    {
+      "question": "async function f() { return 5; } のとき、const x = f(); の x は？",
+      "choices": ["5", "5 で解決する Promise", "undefined"],
+      "answer": 1,
+      "explanation": "async を付けた関数は必ず Promise を返します。5 を取り出すには await f() か f().then(...) を使います。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "待ってから結果を返す",
+      "hints": [
+        "return new Promise((resolve) => { ... }); の形で Promise を返します。",
+        "Promise の中で setTimeout(() => resolve(value), ms); と書くと、ms ミリ秒後に value で解決します。"
+      ],
+      "tests": [
+        { "name": "Promise を返す", "code": "const p = delay(10, 'x'); assert.ok(p instanceof Promise, 'Promise を返していません'); await p;" },
+        { "name": "await すると value を受け取れる", "code": "assert.equal(await delay(100, 'ok'), 'ok'); assert.deepEqual(await delay(10, [1, 2]), [1, 2]);" },
+        { "name": "時間が経ってから解決する", "code": "let done = false; const p = delay(200, 1).then(() => { done = true; }); await new Promise((r) => setTimeout(r, 50)); assert.equal(done, false, '200 ミリ秒より前に解決しています'); await p; assert.equal(done, true);" },
+        { "name": "短い待ち時間のほうが先に解決する", "code": "const order = []; await Promise.all([delay(150, 'slow').then((v) => order.push(v)), delay(30, 'fast').then((v) => order.push(v))]); assert.deepEqual(order, ['fast', 'slow']);" }
+      ]
+    },
+    {
+      "title": "await で合計する",
+      "hints": [
+        "let sum = 0; とし、for (const id of ids) の中で sum += await getPrice(id); と書きます。",
+        "for 文全体を try { ... } catch (e) { return null; } で囲み、最後に return sum; します。"
+      ],
+      "tests": [
+        { "name": "合計金額を返す", "code": "assert.equal(await totalPrice(['apple', 'bread']), 300);" },
+        { "name": "3 つでも合計する", "code": "assert.equal(await totalPrice(['apple', 'bread', 'milk']), 500);" },
+        { "name": "空の配列なら 0", "code": "assert.equal(await totalPrice([]), 0);" },
+        { "name": "知らない ID があれば null", "code": "assert.equal(await totalPrice(['apple', 'cake']), null);" },
+        { "name": "async 関数として Promise を返す", "code": "const p = totalPrice(['milk']); assert.ok(p instanceof Promise, 'Promise を返していません（async を付けましょう）'); assert.equal(await p, 200);" }
+      ]
+    }
+  ]
+}

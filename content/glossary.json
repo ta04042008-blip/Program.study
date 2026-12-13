@@ -481,6 +481,33 @@
       "lessons": [
         "js-intermediate/03-classes"
       ]
+    },
+    {
+      "id": "asynchronous",
+      "term": "非同期処理",
+      "reading": "ひどうきしょり",
+      "description": "結果が出るまで時間のかかる処理を、終わるのを待たずに先へ進め、終わったときに続きを実行するしくみ。setTimeout やデータの読み込みなど。",
+      "lessons": [
+        "js-intermediate/04-async"
+      ]
+    },
+    {
+      "id": "promise",
+      "term": "Promise",
+      "reading": "ぷろみす",
+      "description": "「処理が終わったら結果を渡す」という約束を表すオブジェクト。成功すると resolve、失敗すると reject され、then や await で結果を受け取る。",
+      "lessons": [
+        "js-intermediate/04-async"
+      ]
+    },
+    {
+      "id": "async-await",
+      "term": "async / await",
+      "reading": "えいしんくあうぇいと",
+      "description": "async を付けた関数の中で await を使うと、Promise が解決するまで待ってから結果を受け取れる。非同期処理を上から順番に読める形で書ける。",
+      "lessons": [
+        "js-intermediate/04-async"
+      ]
     }
   ]
 }

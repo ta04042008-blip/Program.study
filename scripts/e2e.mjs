@@ -372,6 +372,34 @@ try {
     }
   }
 
+  console.log('Asynchronous code in the browser');
+  {
+    const asyncLesson = [...sources.entries()].find(([, l]) => l.meta.introduces && l.meta.introduces.includes('async'));
+    if (asyncLesson) {
+      const [label, src] = asyncLesson;
+      const [cId, lId] = label.split('/');
+      await page.goto(base + `lesson.html?c=${cId}&l=${lId}`);
+      await page.waitForSelector('#editor');
+      await page.fill('#editor', src.exercises[0].solution);
+      await page.click('#run-btn');
+      await page.waitForSelector('#output .console, #output .muted:not(:empty)', { timeout: 5000 }).catch(() => {});
+      await page.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
+      const logs = await page.locator('#output .console').textContent().catch(() => '');
+      check(logs.includes('こんにちは'), 'console output from setTimeout / Promise is shown after it fires (got "' + logs + '")');
+      // Every test awaits a promise that never settles: results must still arrive within the runner limit.
+      await page.fill('#editor', 'function delay(ms, value) { return new Promise(() => {}); }');
+      await page.evaluate(() => { window.__t0 = Date.now(); });
+      await page.click('#check-btn');
+      await page.waitForSelector('#output .test-results', { timeout: 8000 });
+      const elapsed = await page.evaluate(() => Date.now() - window.__t0);
+      check(elapsed < 3000 && await page.locator('#output .test-results li.fail').count() === src.exercises[0].meta.tests.length,
+        'never-settling promises fail each test within the overall time limit (' + elapsed + 'ms)');
+      check((await page.locator('#output .test-results li.fail .detail').first().textContent()).includes('時間内'), 'a timed-out test explains that the promise did not settle');
+    } else {
+      check(false, 'a lesson introduces async');
+    }
+  }
+
   console.log('Screen reader support');
   {
     const src0 = sources.get(`${first.id}/${first.lessons[0].id}`);

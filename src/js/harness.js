@@ -87,6 +87,8 @@
   };
 
   var TEST_TIMEOUT_MS = 1000;
+  // After one test has timed out, the rest get a short limit so the whole run stays within the runner's limit.
+  var TEST_TIMEOUT_AFTER_TIMEOUT_MS = 150;
 
   /**
    * Build a self-invoking program that runs the user's code and then each test
@@ -122,7 +124,7 @@
       '    if (ok) __report.pass(i); else __report.fail(i, e);',
       '    __runTest(i + 1);',
       '  }',
-      '  if (__setTimer) timer = __setTimer(function () { settle(false, __report.timeoutError()); }, __report.testTimeout);',
+      '  if (__setTimer) timer = __setTimer(function () { settle(false, __report.timeoutError()); }, __report.testTimeout());',
       '  var p;',
       '  try { p = __tests[i](); } catch (e) { settle(false, e); return; }',
       '  p.then(function () { settle(true); }, function (e) { settle(false, e); });',
@@ -136,7 +138,7 @@
     var results = (tests || []).map(function (t) {
       return { name: t.name, passed: false, message: '未実行' };
     });
-    var state = { phase: 'init', logs: logs, results: results, finished: false };
+    var state = { phase: 'init', logs: logs, results: results, finished: false, timedOut: false };
     var consoleObj = {
       log: function () {
         var args = Array.prototype.slice.call(arguments);
@@ -148,10 +150,13 @@
     consoleObj.error = consoleObj.log;
     var report = {
       logs: logs,
-      testTimeout: TEST_TIMEOUT_MS,
       onFinish: null,
+      testTimeout: function () {
+        return state.timedOut ? TEST_TIMEOUT_AFTER_TIMEOUT_MS : TEST_TIMEOUT_MS;
+      },
       timeoutError: function () {
-        return AssertionError('テストが ' + TEST_TIMEOUT_MS / 1000 + ' 秒以内に終わりませんでした。Promise が解決（resolve）されているか、await を付け忘れていないか確認しましょう');
+        state.timedOut = true;
+        return AssertionError('テストが時間内（' + TEST_TIMEOUT_MS / 1000 + ' 秒）に終わりませんでした。Promise が解決（resolve）されているか、await を付け忘れていないか確認しましょう');
       },
       finish: function () {
         state.finished = true;

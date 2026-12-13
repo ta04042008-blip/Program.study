@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { runCode, harness } from '../scripts/lib/node-runner.mjs';
 
 const addTests = [
@@ -101,7 +102,7 @@ test('async tests: a promise that never settles fails after the per-test timeout
     { name: 'next test still runs', code: 'assert.ok(true);' }
   ]);
   assert.equal(res.results[0].passed, false);
-  assert.match(res.results[0].message, /秒以内に終わりませんでした/);
+  assert.match(res.results[0].message, /時間内（1 秒）に終わりませんでした/);
   assert.equal(res.results[1].passed, true);
   assert.equal(res.passed, false);
 });
@@ -130,4 +131,26 @@ test('timers: an infinite loop inside a timer callback is stopped', () => {
 test('a forgotten await shows the value as Promise', () => {
   const res = runCode('async function f() { return 8; }', [{ name: 'no await', code: 'assert.equal(f(), 8);' }]);
   assert.match(res.results[0].message, /実際: Promise$/);
+});
+
+test('an unhandled rejection in learner code does not crash the process', () => {
+  // Run in a child process: node:test reports any unhandled rejection in its own process as a failure.
+  const script = `
+    import { runCode } from ${JSON.stringify(new URL('../scripts/lib/node-runner.mjs', import.meta.url).href)};
+    const res = runCode('async function f() { throw new Error("x"); }\\nf();\\nPromise.reject(new Error("y"));', [{ name: 'ok', code: 'assert.ok(true);' }]);
+    setTimeout(() => console.log(res.passed ? 'PASSED' : 'FAILED'), 20);
+  `;
+  const out = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
+  assert.equal(out.status, 0, out.stderr);
+  assert.equal(out.stdout.trim(), 'PASSED');
+});
+
+test('after one test times out, the following hanging tests use a short limit', () => {
+  const never = { code: 'await new Promise(() => {});' };
+  const env = harness.createEnv([1, 2, 3].map((n) => ({ name: 't' + n, ...never })));
+  assert.equal(env.report.testTimeout(), harness.TEST_TIMEOUT_MS);
+  env.report.timeoutError();
+  assert.ok(env.report.testTimeout() < 300);
+  const res = runCode('', [1, 2, 3].map((n) => ({ name: 't' + n, ...never })));
+  assert.deepEqual(res.results.map((r) => r.passed), [false, false, false]);
 });

@@ -7,7 +7,6 @@
 ## 進行中・未着手
 
 
-- [~] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスで Promise / async 関数のテスト（await を含むテスト）に対応させてから、Promise・async/await のレッスンを追加
 - [ ] P3 T-042 JavaScript 中級：配列メソッドの応用 — find / some / every / sort（比較関数）/ Object.keys・entries
 
 ## 要確認（人間）
@@ -18,6 +17,7 @@
 
 ## 完了
 
+- [x] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスを async テスト・テストごとの時間制限・タイマーに対応（Node は仮想時計で同期的・決定的に検査）。レッスン 04-async（演習 2 つ）を追加。Promise の表示と await 関連のエラー解説も追加
 - [x] P3 T-040 ホーム画面に追加（Web App Manifest） — manifest.webmanifest、SVG/PNG アイコン（192・512・maskable）、theme-color を全ページに。ユニットテストと E2E で検査
 - [x] P3 T-039 教材の難易度の段差チェック — validate で模範解答の行数の急増・新しい文法の多さを警告。総合演習は allowDifficultyStep で意図した段差として明示
 - [x] P3 T-038 スクリーンリーダー対応の監査 — 結果の要約を単一の status 領域で読み上げ（出力全体の再読み上げを解消）、ヒントの読み上げ、✓✗・絵文字を aria-hidden にして文字で意味を補足。E2E で検査

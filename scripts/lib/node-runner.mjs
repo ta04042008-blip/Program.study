@@ -12,6 +12,13 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const harness = require('../../src/js/harness.js');
 
+// A rejected promise that learner code never handles must not crash the validator process.
+// Sandbox promises come from the vm context's own Promise, so they are told apart from host ones.
+process.on('unhandledRejection', (reason, promise) => {
+  if (promise && promise.constructor !== Promise) return;
+  throw reason;
+});
+
 export const DEFAULT_TIMEOUT_MS = 2000;
 // Virtual time the program may keep running after the tests finished (matches the browser runner).
 export const AFTER_FINISH_MS = 1000;
