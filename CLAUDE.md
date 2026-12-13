@@ -68,6 +68,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/harness.js      採点ハーネス（ブラウザ Worker と Node の両方で共有）
   js/markdown.js     安全な最小 Markdown レンダラ（生 HTML は常にエスケープ）
   js/runner*.js      Web Worker での隔離実行（3 秒でタイムアウト）
+  js/loopguard.js     ループガード（DOM 演習のサンドボックスで無限ループを止めるためのコード変換）
   js/editing.js      エディタの入力補助（純粋関数。インデント維持・閉じ括弧で字下げ解除）
   js/explain.js      エラーメッセージの日本語解説
   js/progress.js     進捗の書き出し・読み込み（検査・統合）

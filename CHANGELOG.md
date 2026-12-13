@@ -39,6 +39,7 @@
 - レッスン「条件演算子と ?. / ??：値を短く選ぶ」（js-intermediate/06-conditional-operators、演習 2 つ）
 - レッスン「総合演習：タスク管理アプリの中身を作る」（js-intermediate/07-practice、演習 3 つ）
 - レッスン本文で表（Markdown のテーブル）を使えるように
+- ループガード（無限ループを止めるためのコード変換。DOM 演習の準備）
 - DOM 操作入門コースの設計メモ（docs/design-dom-course.md）
 - 教材の自動検査に「説明と演習の整合」の警告を追加（テストが使う名前が問題文にない／問題文の関数名が模範解答と食い違う）
 - 未習文法の検出に sort・Object.keys/values/entries・条件演算子を追加

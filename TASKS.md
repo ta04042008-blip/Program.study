@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P2 T-047 ループガード — src/js/loopguard.js（トークナイザで for/while/do の本体先頭に __guard() を挿入）とユニットテスト。設計：docs/design-dom-course.md
 - [ ] P2 T-048 サンドボックス実行 — sandbox.html / sandbox.js（専用 CSP）と親側ランナー。E2E で隔離・無限ループ停止・結果受け渡しを検査
 - [ ] P3 T-049 DOM 演習の検査 — validate-dom.mjs（Playwright で実行検査）と教材形式（course.json の runtime: dom、page.html）
 - [ ] P3 T-050 レッスン画面のプレビュー表示（runtime: dom のコース）
@@ -22,6 +21,7 @@
 
 ## 完了
 
+- [x] P2 T-047 ループガード — src/js/loopguard.js。ループの見出し（条件式）に __guard() を入れる方式で、本体内の try...catch でも止められない。全模範解答で変換前後の結果が一致することをテスト
 - [x] P3 T-046 DOM 操作入門コースの設計 — docs/design-dom-course.md。サンドボックス iframe（opaque origin・専用 CSP）＋ループガード＋Playwright による実行検査。試作で隔離と「iframe の無限ループは親も固まる」ことを確認
 - [x] P3 T-045 JavaScript 中級：総合演習 — 07-practice（タスク管理アプリ：createTask・TaskList クラス・async の保存処理、演習 3 つ）。Markdown の表に対応
 - [x] P2 T-044 JavaScript 中級：条件演算子と ?. / ?? — 06-conditional-operators（演習 2 つ）。ternary・optional-chaining を導入、0 と ?? / || の違いをテスト
