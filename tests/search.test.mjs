@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const S = require('../src/js/search.js');
+
+const index = [
+  { type: 'lesson', title: '繰り返し：for 文', text: 'ループを使うと同じ処理を何度も実行できます。for 文は回数が決まっているときに使います。', url: 'a' },
+  { type: 'lesson', title: '配列', text: '複数の値をまとめます。for...of でループできます。', url: 'b' },
+  { type: 'term', title: '無限ループ', text: '終わらない繰り返し。', url: 'c' }
+];
+
+test('normalize: width, case and kana', () => {
+  assert.equal(S.normalize('ＡＢＣ ｶﾀｶﾅ'), 'abc かたかな');
+  assert.equal(S.normalize('ループ'), 'るーぷ');
+});
+
+test('katakana query matches hiragana and vice versa', () => {
+  assert.equal(S.search(index, 'るーぷ').length, 3);
+  assert.equal(S.search(index, 'ループ').length, 3);
+});
+
+test('title matches rank first', () => {
+  const r = S.search(index, 'ループ');
+  assert.equal(r[0].entry.url, 'c');
+});
+
+test('all terms must match (AND)', () => {
+  const r = S.search(index, 'ループ 回数');
+  assert.deepEqual(r.map((x) => x.entry.url), ['a']);
+});
+
+test('snippet points at the original text around the match', () => {
+  const r = S.search(index, 'ＦＯＲ');
+  const s = r.find((x) => x.entry.url === 'b').snippet;
+  assert.equal(s.match, 'for');
+  assert.ok(s.before.endsWith('。'));
+});
+
+test('snippet survives characters whose normalisation changes length', () => {
+  const r = S.search([{ title: 'x', text: 'ｶﾞｲﾄﾞ と ガイド', url: 'z' }], 'がいど');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].snippet.match.length > 0, true);
+});
+
+test('empty query returns nothing', () => {
+  assert.deepEqual(S.search(index, '   '), []);
+});
+
+test('exact title match ranks first', () => {
+  const idx = [
+    { title: '配列：たくさんの値', text: '配列とは…', url: 'lesson' },
+    { title: '配列', text: '値を並べたもの', url: 'term' }
+  ];
+  assert.equal(S.search(idx, '配列')[0].entry.url, 'term');
+});
+
+test('keywords are searchable but not used for snippets', () => {
+  const r = S.search([{ title: '配列', text: '値を並べたもの', keywords: 'はいれつ', url: 'x' }], 'はいれつ');
+  assert.equal(r.length, 1);
+  assert.ok(!JSON.stringify(r[0].snippet).includes('はいれつ'));
+});

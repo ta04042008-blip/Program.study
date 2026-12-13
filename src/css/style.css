@@ -13,6 +13,7 @@
   --syn-string: #0b6e35;
   --syn-number: #a14a00;
   --syn-comment: #5b6475;
+  --mark-bg: #ffe58a;
   --code-bg: #f0f2f6;
   --editor-bg: #1e2230;
   --editor-text: #e6e9ef;
@@ -37,6 +38,7 @@
     --syn-string: #8be0a4;
     --syn-number: #f5b06b;
     --syn-comment: #a0a8b8;
+    --mark-bg: #6b5512;
     --code-bg: #232836;
     --editor-bg: #0e1118;
   }
@@ -101,6 +103,14 @@ code, pre, textarea { font-family: var(--mono); }
 .progress-label { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
 
 .search { width: 100%; max-width: 32em; font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.search-form { display: flex; gap: 8px; max-width: 40em; }
+.search-form .search { flex: 1; min-width: 0; }
+.search-results { list-style: none; padding: 0; margin: 12px 0; }
+.search-results li { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.search-results li > a { font-weight: 700; margin-right: 8px; }
+.search-results .context { font-size: 0.85rem; margin-left: 6px; }
+.search-results .snippet { margin: 4px 0 0; font-size: 0.92rem; color: var(--muted); }
+.search-results mark { background: var(--mark-bg); color: var(--text); border-radius: 3px; padding: 0 2px; }
 .glossary dt { font-weight: 700; font-size: 1.05rem; margin-top: 18px; scroll-margin-top: 12px; }
 .glossary dt small { font-weight: 400; margin-left: 4px; }
 .glossary dt.highlight { color: var(--accent); }

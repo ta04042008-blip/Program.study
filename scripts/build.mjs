@@ -73,5 +73,38 @@ const glossary = {
     .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
 };
 fs.writeFileSync(path.join(DIST, 'data', 'glossary.json'), JSON.stringify(glossary));
+
+// Search index: published lessons (body + exercise instructions) and glossary terms.
+function plainText(md) {
+  return String(md || '')
+    .replace(/^```.*$/gm, '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/^\s*([-*]|\d+\.)\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const searchIndex = [];
+for (const c of content.courses) {
+  const courseMeta = catalog.courses.find((x) => x.id === c.course.id);
+  if (!courseMeta) continue;
+  for (const l of c.lessons) {
+    if (!published.has(`${c.dir}/${l.dir}`)) continue;
+    searchIndex.push({
+      type: 'lesson',
+      title: l.meta.title,
+      context: courseMeta.title,
+      url: `lesson.html?c=${encodeURIComponent(c.course.id)}&l=${encodeURIComponent(l.meta.id)}`,
+      text: plainText([l.body, ...l.exercises.map((ex) => ex.instructions)].join('\n'))
+    });
+  }
+}
+for (const t of glossary.terms) {
+  searchIndex.push({ type: 'term', title: t.term, context: '用語集', url: `glossary.html#${encodeURIComponent(t.id)}`, text: plainText(t.description), keywords: t.reading });
+}
+fs.writeFileSync(path.join(DIST, 'data', 'search.json'), JSON.stringify(searchIndex));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
-console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s).`);
+console.log(`Built dist/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries.`);

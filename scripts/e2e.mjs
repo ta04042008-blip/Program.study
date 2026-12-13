@@ -160,6 +160,30 @@ try {
     check((await page.locator('#glossary-list dt.highlight').getAttribute('id')) === withLesson.id, 'lesson term links back to the highlighted glossary entry');
   }
 
+  console.log('Site search');
+  {
+    await page.goto(base + 'search.html?q=' + encodeURIComponent('ループ'));
+    await page.waitForSelector('#search-results li');
+    const n = await page.locator('#search-results li').count();
+    check(n > 0, `search from the URL finds results (${n})`);
+    check(await page.locator('#search-results mark').count() > 0, 'matches are highlighted in snippets');
+    await page.fill('#search-input', 'ぷろぐらむ');
+    await page.waitForFunction(() => location.search.includes('q='));
+    await page.waitForSelector('#search-results li');
+    check((await page.locator('#search-results li a').first().textContent()).length > 0, 'hiragana query finds katakana text');
+    await page.fill('#search-input', 'zzzz存在しない語');
+    await page.waitForFunction(() => document.querySelector('#search-count').textContent.includes('見つかりませんでした'));
+    check(await page.locator('#search-results li').count() === 0, 'no-hit query shows a message');
+    await page.fill('#search-input', '<img src=x onerror=alert(1)>');
+    await page.waitForTimeout(400);
+    check(await page.locator('#search-count img, #search-results img').count() === 0, 'query text is never rendered as HTML');
+    await page.fill('#search-input', 'try catch');
+    await page.waitForSelector('#search-results li a');
+    await page.locator('#search-results li a').first().click();
+    await page.waitForLoadState('networkidle');
+    check(/lesson\.html|glossary\.html/.test(page.url()), 'clicking a result opens the page');
+  }
+
   console.log('Quiz');
   const quizLesson = [...sources.entries()].find(([, l]) => Array.isArray(l.meta.quiz) && l.meta.quiz.length);
   if (quizLesson) {
@@ -289,7 +313,7 @@ try {
     check(await page.evaluate(() => document.activeElement.id) === 'editor', 'Tab indents again after returning');
 
     // Structure of every page type.
-    for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html']) {
+    for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html', base + 'search.html?q=%E9%85%8D%E5%88%97']) {
       await page.goto(url);
       await page.waitForLoadState('networkidle');
       const audit = await page.evaluate(() => {
@@ -316,7 +340,7 @@ try {
   console.log('Mobile layout');
   const mobile = await browser.newPage({ viewport: { width: 375, height: 740 } });
   mobile.on('pageerror', (e) => consoleErrors.push(e.message));
-  for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html']) {
+  for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html', base + 'search.html?q=%E9%85%8D%E5%88%97']) {
     await mobile.goto(url);
     await mobile.waitForLoadState('networkidle');
     const overflow = await mobile.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

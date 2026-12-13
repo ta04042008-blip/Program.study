@@ -1,5 +1,5 @@
 /* Program.study front-end. Pages: index (course list), course (lesson list), lesson (study + exercise). */
-/* global PSMarkdown, PSRunner, PSExplain, PSProgress, PSEditing */
+/* global PSMarkdown, PSRunner, PSExplain, PSProgress, PSEditing, PSSearch */
 (function () {
   'use strict';
 
@@ -528,9 +528,52 @@
     }).catch(function () { /* glossary is optional */ });
   }
 
+  // ---------- search ----------
+  function renderSearch(index) {
+    var input = $('#search-input');
+    var list = $('#search-results');
+    var count = $('#search-count');
+    function update(pushHistory) {
+      var q = input.value.trim();
+      list.innerHTML = '';
+      if (pushHistory) history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
+      document.title = (q ? q + ' の検索結果 | ' : '検索 | ') + 'Program.study';
+      if (!q) { count.textContent = 'キーワードを入力してください。'; return; }
+      var results = PSSearch.search(index, q, 50);
+      count.textContent = results.length ? results.length + ' 件見つかりました' : '「' + q + '」に一致するページは見つかりませんでした。';
+      results.forEach(function (r) {
+        var e = r.entry;
+        var snip = null;
+        if (r.snippet) {
+          snip = el('p', { className: 'snippet' }, [
+            document.createTextNode(r.snippet.before),
+            r.snippet.match ? el('mark', { text: r.snippet.match }) : null,
+            document.createTextNode(r.snippet.after)
+          ]);
+        }
+        list.appendChild(el('li', {}, [
+          el('a', { href: e.url, text: e.title }),
+          el('span', { className: 'badge', text: e.type === 'term' ? '用語' : 'レッスン' }),
+          el('span', { className: 'muted context', text: e.context }),
+          snip
+        ]));
+      });
+    }
+    $('#search-form').addEventListener('submit', function (ev) { ev.preventDefault(); update(true); });
+    var timer = null;
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { update(true); }, 200); });
+    input.value = params().get('q') || '';
+    update(false);
+    input.focus();
+  }
+
   // ---------- boot ----------
   document.addEventListener('DOMContentLoaded', function () {
     var page = document.body.getAttribute('data-page');
+    if (page === 'search') {
+      getJSON('data/search.json').then(renderSearch).catch(function (e) { showError(e.message); });
+      return;
+    }
     if (page === 'glossary') {
       getJSON('data/glossary.json').then(renderGlossary).catch(function (e) { showError(e.message); });
       return;

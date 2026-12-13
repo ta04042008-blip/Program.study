@@ -71,6 +71,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/editing.js      エディタの入力補助（純粋関数。インデント維持・閉じ括弧で字下げ解除）
   js/explain.js      エラーメッセージの日本語解説
   js/progress.js     進捗の書き出し・読み込み（検査・統合）
+  js/search.js       サイト内検索（ビルド時に生成する data/search.json を検索。かな・全半角・大小文字を同一視）
   js/app.js          画面ロジック（進捗は localStorage に保存）
 content/glossary.json                           用語集（lessons で関連レッスンを "<course>/<lesson>" 形式で参照）
 content/courses/<course>/course.json            コース定義（lessons の順番が表示順）

@@ -47,7 +47,8 @@ const PAIRS = [
   ['syn-keyword', 'code-bg', 'highlighted keywords'],
   ['syn-string', 'code-bg', 'highlighted strings'],
   ['syn-number', 'code-bg', 'highlighted numbers'],
-  ['syn-comment', 'code-bg', 'highlighted comments']
+  ['syn-comment', 'code-bg', 'highlighted comments'],
+  ['text', 'mark-bg', 'search match highlight']
 ];
 
 test('no hard-coded white text on the pass colour', () => {
