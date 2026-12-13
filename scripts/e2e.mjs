@@ -516,6 +516,65 @@ try {
     }
   }
 
+  console.log('DOM courses (real content, built with --dom-verified)');
+  {
+    // The normal dist skips DOM lessons; build a site that includes them and solve every exercise in the real page.
+    const os = await import('node:os');
+    const { execFileSync } = await import('node:child_process');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-domc-'));
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--out', tmp, '--dom-verified'], { stdio: 'pipe' });
+    const domCatalog = JSON.parse(fs.readFileSync(path.join(tmp, 'data', 'catalog.json'), 'utf8'));
+    const domCourses = domCatalog.courses.filter((c) => c.runtime === 'dom');
+    check(domCourses.length > 0, 'the --dom-verified build includes the DOM courses');
+    const srv = createServer(tmp);
+    await new Promise((r) => srv.listen(0, r));
+    const dBase = `http://127.0.0.1:${srv.address().port}/`;
+    const dCtx = await browser.newContext();
+    const dp = await dCtx.newPage();
+    dp.on('pageerror', (e) => consoleErrors.push(e.message));
+    dp.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+    const waitResult = () => dp.waitForSelector('#output .result-pass, #output .result-fail, #output .result-error', { timeout: 8000 }).catch(() => {});
+    try {
+      for (const course of domCourses) {
+        for (const lesson of course.lessons) {
+          const src = sources.get(`${course.id}/${lesson.id}`);
+          await dp.goto(dBase + `lesson.html?c=${course.id}&l=${lesson.id}`);
+          await dp.waitForSelector('#editor');
+          check(await dp.locator('#preview-wrap').isVisible(), `${course.id}/${lesson.id}: preview shown`);
+          const multi = src.exercises.length > 1;
+          for (const ex of src.exercises) {
+            const tag = `${course.id}/${lesson.id}${multi ? ' #' + (ex.index + 1) : ''}`;
+            if (multi) await dp.click(`#exercise-tab-${ex.index + 1}`);
+            await dp.click('#check-btn');
+            await waitResult();
+            check(await dp.locator('#output .result-pass').count() === 0, `${tag}: starter does not pass`);
+            await dp.fill('#editor', ex.solution);
+            await dp.click('#check-btn');
+            await waitResult();
+            check(await dp.locator('#output .result-pass').count() >= 1, `${tag}: solution passes in the real page`);
+          }
+        }
+      }
+      // The preview is interactive: run the counter solution and click its button inside the frame.
+      const events = sources.get('dom-basics/02-events');
+      if (events) {
+        await dp.goto(dBase + 'lesson.html?c=dom-basics&l=02-events');
+        await dp.waitForSelector('#editor');
+        await dp.fill('#editor', events.exercises[0].solution);
+        await dp.click('#run-btn');
+        await dp.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
+        const pv = dp.frameLocator('#preview iframe');
+        await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
+        await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
+        check((await pv.locator('#count').textContent().catch(() => '')) === '2', 'dom-basics/02-events: the counter works in the preview');
+      }
+    } finally {
+      await dCtx.close();
+      srv.close();
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+
   console.log('Screen reader support');
   {
     const src0 = sources.get(`${first.id}/${first.lessons[0].id}`);

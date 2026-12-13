@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-053 E2E：DOM コースの実画面検査 — build --dom-verified で作った dist を使い、dom-basics の全演習を実画面（エディタ→採点・プレビュー操作）で通す
 - [ ] P3 T-054 DOM 操作入門 04：フォームと入力チェック — submit イベントと preventDefault、入力値の検査とエラー表示（文法 ID を追加して導入）
 - [ ] P3 T-055 DOM 操作入門 05：要素の削除と総合演習 — remove()、完了の切り替え（classList.toggle）、やることリストの完成版
 - [ ] P3 T-057 DOM 演習の完全なオフライン対応の調査 — サンドボックス iframe（opaque origin）は Service Worker が扱えない。blob: / srcdoc は親ページの CSP（eval 不可）を引き継ぐため、そのままでは使えない。親の CSP を緩めずに済む方法があるか調べ、なければ現状（接続が必要と表示）を維持
@@ -22,6 +21,7 @@
 
 ## 完了
 
+- [x] P3 T-053 E2E：DOM コースの実画面検査 — build --dom-verified で一時サイトを作り、DOM コースの全演習（初期コードは不合格・模範解答は合格）とプレビューの操作（カウンター）を実画面で検査
 - [x] P2 T-052 DOM 演習のオフライン動作 — 確認の結果、サンドボックスの iframe は Service Worker の管理外でオフラインでは読み込めない（「無限ループ」と誤表示していた）。オフライン時は「インターネット接続が必要」と表示し、読み込み（10 秒）と実行（3 秒）の時間制限を分けた。E2E でオフライン→再接続を検査
 - [x] P3 T-051 DOM 操作入門の最初の 3 レッスン — コース dom-basics（runtime: dom、前提 js-basics）：01-select（querySelector・textContent・classList）、02-events（addEventListener）、03-create（createElement・appendChild）。各演習 2 つ・クイズ 2 問・用語 4 語。文法 ID dom-query / dom-text / dom-class / dom-event / dom-create。status は published だが、H-004 承認まで通常の build（--dom-verified なし）では公開されない
 - [x] P3 T-050 レッスン画面のプレビュー表示 — runtime: dom のコースでは PSDomRunner で実行し、「実行」の結果をプレビュー（操作可能な iframe）に表示。採点は見えない別フレーム。build に --content / --out を追加し、E2E でテスト用 DOM コースを実画面で検査
