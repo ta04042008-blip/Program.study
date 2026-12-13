@@ -1,5 +1,5 @@
 /* Program.study front-end. Pages: index (course list), course (lesson list), lesson (study + exercise). */
-/* global PSMarkdown, PSRunner, PSExplain, PSProgress */
+/* global PSMarkdown, PSRunner, PSExplain, PSProgress, PSEditing */
 (function () {
   'use strict';
 
@@ -354,13 +354,24 @@
       }
       if (e.key === 'Tab' && !tabIndents) return; // default: move focus
       if (e.key !== 'Tab' && e.key !== 'Shift') tabIndents = true;
-      if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        var s = editor.selectionStart;
-        editor.setRangeText('  ', s, editor.selectionEnd, 'end');
-      } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      // Never interfere with IME composition (Japanese input confirms with Enter).
+      if (e.isComposing || e.keyCode === 229) return;
+      var plain = !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
+      var edit = null;
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         execute(true);
+        return;
+      }
+      if (e.key === 'Tab' && plain) edit = PSEditing.indent(editor.value, editor.selectionStart, editor.selectionEnd);
+      else if (e.key === 'Enter' && plain) edit = PSEditing.newline(editor.value, editor.selectionStart, editor.selectionEnd);
+      else if (!e.altKey && !e.ctrlKey && !e.metaKey) edit = PSEditing.closeBracket(editor.value, editor.selectionStart, editor.selectionEnd, e.key);
+      if (edit) {
+        e.preventDefault();
+        editor.setRangeText(edit.text, edit.start, edit.end, 'end');
+        editor.setSelectionRange(edit.caret, edit.caret);
+        // setRangeText does not fire "input": notify so the gutter updates and the draft is saved.
+        editor.dispatchEvent(new Event('input'));
       }
     });
 

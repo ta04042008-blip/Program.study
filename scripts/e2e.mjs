@@ -205,6 +205,38 @@ try {
     check(false, 'at least one lesson has multiple exercises');
   }
 
+  console.log('Editor input assistance');
+  {
+    await page.goto(lessonUrl);
+    await page.waitForSelector('#lesson-body p');
+    await page.fill('#editor', '');
+    await page.focus('#editor');
+    await page.keyboard.type('function f() {');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('if (true) {');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('return 1;');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('}');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('}');
+    const typed = await page.locator('#editor').inputValue();
+    check(typed === 'function f() {\n  if (true) {\n    return 1;\n  }\n}', 'Enter keeps indentation and } dedents: ' + JSON.stringify(typed));
+    check((await page.locator('#gutter').textContent()).split('\n').length === 5, 'gutter updates after auto-indented Enter');
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(600);
+    const draft = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('ps.progress.v1') || '{}')).map((x) => x.code).join('|'));
+    check(draft.includes('}\n}  '), 'draft is saved after Tab insertion');
+    // IME: a composing Enter must not be intercepted.
+    const intercepted = await page.evaluate(() => {
+      const t = document.getElementById('editor');
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true });
+      t.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    check(!intercepted, 'Enter during IME composition is left to the browser');
+  }
+
   console.log('Editor gutter');
   await page.goto(lessonUrl);
   await page.waitForSelector('#lesson-body p');
