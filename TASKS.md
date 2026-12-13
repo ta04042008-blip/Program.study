@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P2 T-043 説明と演習の整合チェック — validate で、テストが呼び出す関数・クラス名が exercise.md に書かれているか、exercise.md のコード名が初期コードに定義されているかを検査（警告）
 - [ ] P2 T-044 JavaScript 中級：条件演算子と ?. / ?? — 06-conditional-operators（introduces ternary・optional-chaining）。値がないときの扱いを短く書く
 - [ ] P3 T-045 JavaScript 中級：総合演習 — 07-practice（分割代入・スプレッド・クラス・配列メソッド・async を組み合わせた小さなアプリ、演習 3 つ）
 - [ ] P3 T-046 DOM 操作入門コースの設計 — サンドボックス iframe（sandbox 属性・CSP）でのプレビュー方式を docs/ に設計メモとしてまとめ、採点方法（DOM の状態をテスト）を決める。実装は設計後に別タスク
@@ -20,6 +19,7 @@
 
 ## 完了
 
+- [x] P2 T-043 説明と演習の整合チェック — validate で「テストが使う名前が問題文にない」「問題文の関数名が模範解答にない」を警告。既存教材は警告 0 件
 - [x] P3 T-042 JavaScript 中級：配列メソッドの応用 — 05-array-methods（find/some/every、比較関数つき sort、Object.entries。演習 3 つ）。文法 ID array-sort・object-entries・ternary（未習検出用）を追加
 - [x] P3 T-041 JavaScript 中級：非同期処理 — 採点ハーネスを async テスト・テストごとの時間制限・タイマーに対応（Node は仮想時計で同期的・決定的に検査）。レッスン 04-async（演習 2 つ）を追加。Promise の表示と await 関連のエラー解説も追加
 - [x] P3 T-040 ホーム画面に追加（Web App Manifest） — manifest.webmanifest、SVG/PNG アイコン（192・512・maskable）、theme-color を全ページに。ユニットテストと E2E で検査

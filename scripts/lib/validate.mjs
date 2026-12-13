@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { runCode } from './node-runner.mjs';
 import { loadContent, exerciseFiles, exerciseMetas } from './content.mjs';
-import { FEATURE_IDS, detectFeatures, codeBlocks, featureLabel } from './syntax-features.mjs';
+import { FEATURE_IDS, detectFeatures, codeBlocks, featureLabel, stripCode } from './syntax-features.mjs';
 
 const require = createRequire(import.meta.url);
 const markdown = require('../../src/js/markdown.js');
@@ -38,6 +38,34 @@ function lessonExercises(lesson) {
     starter: i === 0 ? lesson.starter : null,
     solution: i === 0 ? lesson.solution : null
   }));
+}
+
+const hasWord = (text, name) => new RegExp('(^|[^\\w$])' + name.replace(/\$/g, '\\$') + '(?![\\w$])').test(text);
+
+/**
+ * Consistency between the instructions and the code (warnings only):
+ * - every top-level function / class / variable of the solution that the tests use must be named in
+ *   the instructions (names the tests declare themselves are ignored), so learners know what to write;
+ * - every `name(` written in inline code in the instructions must appear in the solution's code,
+ *   which catches functions renamed in one place but not the other.
+ */
+export function checkConsistency(instructions, solution, tests) {
+  const out = [];
+  const text = String(instructions || '');
+  const sol = stripCode(String(solution || ''));
+  const testCode = stripCode((tests || []).map((t) => t.code).join('\n'));
+  const defined = new Set();
+  for (const m of sol.matchAll(/^(?:async\s+)?function\s+([\w$]+)|^class\s+([\w$]+)|^(?:const|let)\s+([\w$]+)\s*=/gm)) defined.add(m[1] || m[2] || m[3]);
+  const declaredInTests = new Set([...testCode.matchAll(/\b(?:const|let|var|function|class)\s+([\w$]+)/g)].map((m) => m[1]));
+  for (const name of defined) {
+    if (declaredInTests.has(name) || !hasWord(testCode, name)) continue;
+    if (!hasWord(text, name)) out.push(`テストで使う「${name}」が問題文に書かれていません。作るものの名前を問題文に明記してください`);
+  }
+  const mentioned = new Set([...text.matchAll(/`(?:new\s+)?([A-Za-z_$][\w$]*)\(/g)].map((m) => m[1]));
+  for (const name of mentioned) {
+    if (!hasWord(sol, name)) out.push(`問題文の「${name}(…)」が模範解答に出てきません。名前の食い違いがないか確認してください`);
+  }
+  return out;
 }
 
 function validateExercise(ex, files, prefix, errors, warnings) {
@@ -90,6 +118,7 @@ function validateExercise(ex, files, prefix, errors, warnings) {
     }
   });
   if (ex.solution.trim() === String(ex.starter).trim()) errors.push(`${prefix}${files.starter} と ${files.solution} が同一です`);
+  checkConsistency(ex.instructions, ex.solution, tests).forEach((w) => warnings.push(prefix + w));
 }
 
 export function validateQuiz(quiz, errors) {

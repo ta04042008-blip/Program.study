@@ -154,3 +154,20 @@ test('difficulty steps: warns on steep jumps, honors allowDifficultyStep', async
   assert.deepEqual(checkDifficultySteps([lesson('d/1', [12])], undefined, 10), {});
   assert.equal(Object.keys(checkDifficultySteps([lesson('d/1', [30])], undefined, 10)).length, 1);
 });
+
+test('consistency: instructions name what the tests use, and match the solution', async () => {
+  const { checkConsistency } = await import('../scripts/lib/validate.mjs');
+  const sol = 'function findMax(nums) {\n  return nums[0];\n}\nconst nums = [1];\nconsole.log(findMax(nums));';
+  const tests = [{ code: 'assert.equal(findMax([3]), 3);' }, { code: 'const nums = [2]; assert.equal(findMax(nums), 2);' }];
+  assert.deepEqual(checkConsistency('関数 `findMax(nums)` を作りましょう。', sol, tests), []);
+  // The tests call findMax but the instructions never say so.
+  const w1 = checkConsistency('最大値を返す関数を作りましょう。', sol, tests);
+  assert.equal(w1.length, 1);
+  assert.match(w1[0], /「findMax」が問題文に書かれていません/);
+  // The instructions use another name than the solution.
+  const w2 = checkConsistency('関数 `getMax(nums)` を作りましょう（findMax）。', sol, tests);
+  assert.equal(w2.length, 1);
+  assert.match(w2[0], /「getMax\(…\)」が模範解答に出てきません/);
+  // Class methods, parameters and built-ins the solution uses are fine.
+  assert.deepEqual(checkConsistency('`new Box(w)` の `area()` と `split(" ")`', 'class Box {\n  area() { return "a b".split(" ").length; }\n}', [{ code: 'new Box(1).area();' }]), []);
+});
