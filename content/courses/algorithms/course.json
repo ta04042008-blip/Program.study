@@ -12,6 +12,7 @@
     "01-linear-search",
     "02-min-max",
     "03-bubble-sort",
-    "04-recursion"
+    "04-recursion",
+    "05-binary-search"
   ]
 }

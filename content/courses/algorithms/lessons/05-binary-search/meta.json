@@ -1,0 +1,53 @@
+{
+  "id": "05-binary-search",
+  "title": "二分探索：範囲を半分ずつ絞って探す",
+  "status": "published",
+  "objectives": ["二分探索の手順（真ん中と比べて範囲を半分にする）を説明できる", "low・high・mid を使って二分探索を実装できる", "二分探索が線形探索より速い理由と、ソート済みの配列でしか使えないことを理解する"],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "二分探索を使える配列は？",
+      "choices": ["どんな配列でも使える", "小さい順（または大きい順）に並んだ配列", "要素の数が偶数の配列"],
+      "answer": 1,
+      "explanation": "真ん中の値と比べて「答えは右半分（左半分）にある」と判断できるのは、値が順番に並んでいるからです。並んでいない配列では正しく探せません。"
+    },
+    {
+      "question": "要素が 1000 個のソート済み配列から二分探索で探すとき、調べる回数はおよそ最大何回？",
+      "choices": ["約 10 回", "約 500 回", "約 1000 回"],
+      "answer": 0,
+      "explanation": "1 回ごとに範囲が半分になるので、1000 → 500 → 250 → … と約 10 回で範囲が 1 つになります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "二分探索",
+      "hints": [
+        "while (low <= high) の中で const mid = Math.floor((low + high) / 2); を求めます。",
+        "sorted[mid] === target なら return mid;。sorted[mid] < target なら low = mid + 1;、それ以外は high = mid - 1; とします。ループを抜けたら return -1; です。"
+      ],
+      "tests": [
+        { "name": "binarySearch([2, 5, 8, 12, 16, 23, 38], 23) は 5", "code": "assert.equal(binarySearch([2, 5, 8, 12, 16, 23, 38], 23), 5);" },
+        { "name": "先頭と末尾の値も見つける", "code": "assert.equal(binarySearch([2, 5, 8, 12, 16, 23, 38], 2), 0); assert.equal(binarySearch([2, 5, 8, 12, 16, 23, 38], 38), 6);" },
+        { "name": "見つからなければ -1", "code": "assert.equal(binarySearch([2, 5, 8, 12, 16, 23, 38], 7), -1); assert.equal(binarySearch([2, 5, 8], 100), -1);" },
+        { "name": "空の配列なら -1", "code": "assert.equal(binarySearch([], 3), -1);" },
+        { "name": "要素の数が偶数でも正しく探す", "code": "assert.equal(binarySearch([1, 3, 5, 7], 7), 3); assert.equal(binarySearch([1, 3, 5, 7], 1), 0);" },
+        { "name": "二分探索になっている（調べる回数が少ない）", "code": "const arr = []; for (let i = 0; i < 1000; i++) { arr.push(i * 2); } let reads = 0; const watched = new Proxy(arr, { get(t, k) { if (typeof k === 'string' && /^[0-9]+$/.test(k)) { reads++; } return t[k]; } }); assert.equal(binarySearch(watched, 1998), 999); assert.ok(reads <= 40, '配列の要素を ' + reads + ' 回読んでいます。真ん中と比べて範囲を半分ずつ絞りましょう');" }
+      ]
+    },
+    {
+      "title": "調べた回数を数える",
+      "hints": [
+        "演習 1 の while の先頭で steps++; を実行し、見つかったら return steps; します。",
+        "見つからずにループを抜けたら、最後の return steps; でそれまでの回数が返ります。"
+      ],
+      "tests": [
+        { "name": "1〜7 の配列で 4 を探すと 1 回", "code": "assert.equal(countSteps([1, 2, 3, 4, 5, 6, 7], 4), 1);" },
+        { "name": "1〜7 の配列で 1 を探すと 3 回、6 を探すと 2 回", "code": "assert.equal(countSteps([1, 2, 3, 4, 5, 6, 7], 1), 3); assert.equal(countSteps([1, 2, 3, 4, 5, 6, 7], 6), 2);" },
+        { "name": "1〜100 の配列で 50 は 1 回、100 は 7 回", "code": "const nums = []; for (let i = 1; i <= 100; i++) { nums.push(i); } assert.equal(countSteps(nums, 50), 1); assert.equal(countSteps(nums, 100), 7);" },
+        { "name": "見つからないときは範囲が空になるまでの回数（1〜7 で 9 なら 3 回）", "code": "assert.equal(countSteps([1, 2, 3, 4, 5, 6, 7], 9), 3);" },
+        { "name": "1024 個の配列ではどの値でも 11 回以内", "code": "const big = []; for (let i = 1; i <= 1024; i++) { big.push(i); } let worst = 0; for (let t = 0; t <= 1025; t++) { worst = Math.max(worst, countSteps(big, t)); } assert.equal(worst, 11);" },
+        { "name": "空の配列なら 0 回", "code": "assert.equal(countSteps([], 5), 0);" }
+      ]
+    }
+  ]
+}
