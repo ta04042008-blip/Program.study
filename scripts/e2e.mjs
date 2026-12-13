@@ -422,6 +422,9 @@ try {
       code: '',
       tests: [
         { name: 'no parent access', code: 'let blocked = false; try { parent.document.title; } catch (e) { blocked = true; } assert.ok(blocked);' },
+        { name: 'no top page access', code: 'let blocked = false; try { top.document.title; } catch (e) { blocked = true; } assert.ok(blocked); assert.ok(window !== top);' },
+        { name: 'opaque origin', code: 'assert.equal(window.origin, "null");' },
+        { name: 'no requests to other hosts (CSP)', code: 'let directive = ""; document.addEventListener("securitypolicyviolation", (e) => { directive = e.effectiveDirective; }); let blocked = false; try { await fetch("https://example.com/"); } catch (e) { blocked = true; } await new Promise((r) => setTimeout(r, 50)); assert.ok(blocked); assert.equal(directive, "connect-src");' },
         { name: 'no storage', code: 'let blocked = false; try { localStorage.getItem("ps.progress.v1"); } catch (e) { blocked = true; } assert.ok(blocked);' },
         { name: 'no cookies', code: 'let blocked = false; try { document.cookie; } catch (e) { blocked = true; } assert.ok(blocked);' }
       ]
@@ -478,7 +481,7 @@ try {
       await page.goto(lessonUrl);
       await page.waitForSelector('#editor');
       check(await page.locator('#preview-wrap').isHidden(), 'regular (non-DOM) lessons do not show the preview');
-      const preview = dp.frameLocator('#preview iframe');
+      const preview = dp.frameLocator('#preview iframe').frameLocator('iframe');
       await preview.locator('#msg').waitFor({ timeout: 5000 }).catch(() => {});
       check((await preview.locator('#msg').textContent().catch(() => '')) === 'はじめ', "the preview shows the lesson's page before running");
       const sol = fs.readFileSync(path.join(fixtures, 'dom-sample', 'lessons', '01-good', 'solution.js'), 'utf8');
@@ -503,18 +506,13 @@ try {
         await offCtx.setOffline(true);
         await off.goto(domBase + 'lesson.html?c=dom-sample&l=01-good').catch(() => {});
         await off.waitForSelector('#editor', { timeout: 5000 }).catch(() => {});
-        // The sandbox frame has an opaque origin, which the Service Worker does not serve:
-        // DOM exercises need a connection, and say so instead of reporting an infinite loop.
-        check(((await off.locator('#preview .sandbox-notice').textContent({ timeout: 5000 }).catch(() => '')) || '').includes('インターネット接続が必要'), 'offline: the DOM preview explains that a connection is needed');
+        // The host page (sandbox.html) is same-origin and cached; the isolated inner frame is built from srcdoc.
+        const offPreview = off.frameLocator('#preview iframe').frameLocator('iframe');
+        check((await offPreview.locator('#msg').textContent({ timeout: 5000 }).catch(() => '')) === 'はじめ', 'offline: the DOM preview loads from the cache');
         await off.fill('#editor', sol, { timeout: 2000 }).catch(() => {});
         await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
         await off.waitForSelector('#output .result-pass, #output .result-fail, #output .result-error', { timeout: 8000 }).catch(() => {});
-        const offOut = (await off.locator('#output').textContent().catch(() => '')) || '';
-        check(offOut.includes('インターネット接続が必要') && !offOut.includes('無限ループ'), 'offline: grading a DOM exercise explains that a connection is needed');
-        await offCtx.setOffline(false);
-        await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
-        await off.waitForSelector('#output .result-pass', { timeout: 8000 }).catch(() => {});
-        check(await off.locator('#output .result-pass').count() >= 1, 'back online: the DOM exercise is graded again');
+        check(await off.locator('#output .result-pass').count() >= 1, 'offline: DOM exercises are graded in the sandbox');
       } finally {
         await offCtx.setOffline(false);
         await offCtx.close();
@@ -573,7 +571,7 @@ try {
         await dp.fill('#editor', events.exercises[0].solution);
         await dp.click('#run-btn');
         await dp.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
-        const pv = dp.frameLocator('#preview iframe');
+        const pv = dp.frameLocator('#preview iframe').frameLocator('iframe');
         await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
         await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
         check((await pv.locator('#count').textContent().catch(() => '')) === '2', 'dom-basics/02-events: the counter works in the preview');

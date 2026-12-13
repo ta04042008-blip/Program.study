@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-055 まで完了）
-- 次の一手：`npm run next` → T-057（DOM 演習の完全なオフライン対応の調査）または T-056（モジュール）。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
+- 現在のタスク：なし（T-057 まで完了）
+- 次の一手：`npm run next` → T-056（JavaScript 中級：モジュールの考え方。まず設計）。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
   - Markdown は `#`/`##` → h2、`###` → h3（h1 はページタイトル専用）。
@@ -35,7 +35,7 @@
   - 条件演算子・?. / ?? は js-intermediate/06 で導入済み（js-basics・algorithms では未習扱い）。
   - Markdown は表（| a | b | の行＋ | --- | の区切り行）に対応。セルは inline() で描画（生 HTML はエスケープ）。
   - DOM サンドボックス：sandbox.html は sandbox="allow-scripts" の iframe 専用（opaque origin）。sandbox.js は 1 フレーム 1 回だけ実行し、親（dom-runner.js）は実行ごとにフレームを作り直す。メッセージは event.source で相手を確認する（origin は "null"）。
-  - サンドボックスのフレームは Service Worker の管理外になる可能性があり、オフラインでは sandbox.html を読み込めない（T-052 で確認）。dom-runner.js はオフライン時に「接続が必要」と表示する。読み込みの上限 10 秒、実行の上限 3 秒（ready を受け取ってから数える）。完全なオフライン対応は T-057 で調査。
+  - サンドボックスのフレームは Service Worker の管理外になる可能性があり、sandbox.html は同一オリジンの中継ページ（T-057）。js/sandbox-host.js が css/sandbox.css と harness・loopguard・sandbox.js を fetch して srcdoc に埋め込み、sandbox="allow-scripts allow-forms" の内側フレームを作る。メッセージは レッスン画面 ⇔ 中継 ⇔ 内側 で中継。内側は中継ページの CSP を引き継ぐ（unsafe-eval / unsafe-inline はこのため。connect-src は 'self' のみ）。Playwright では frameLocator('#preview iframe').frameLocator('iframe') で内側に入る。オフラインでも動作（E2E で検査）。
   - DOM 演習のテストは同じページで順に実行されるため、前のテストの操作が残る。値は「押す前との差」で比べ、空のコードで合格しないよう「追加されたこと」も確かめる（validate:dom が検出する）。
   - DOM ページは独自の style を持てない（サンドボックスの CSP）。演習で使う class の見た目は src/css/sandbox.css に足す（.badge / .done / .cheap / .error / .invalid）。
   - サンドボックスは sandbox="allow-scripts allow-forms"。allow-forms がないと submit イベント自体が発火しない。送信は sandbox.html の CSP form-action 'none' で止める（tests/manifest.test.mjs で固定）。DOM 演習のテストでフォームを送るときは form.requestSubmit()、preventDefault の確認は dispatchEvent(new Event("submit", { cancelable: true })) の戻り値。
@@ -44,7 +44,7 @@
 
 ## 判断ログ（軽微な仕様の補完）
 
-- 2026-12-13：DOM 演習のオフライン対応は、親ページの CSP に unsafe-eval を足す必要が出るため見送り、「接続が必要」と表示するにとどめた（安全側）。
+- 2026-12-13：DOM 演習のオフライン対応は、親ページの CSP を緩めず、同一オリジンの中継ページ＋srcdoc の隔離フレームで実現した（T-052 では一旦「接続が必要」と表示する対応にした）。
 - 2026-12-13：DOM 操作入門のレッスンは status を published にした（自己レビュー済み・validate:dom 合格）。実際の公開は H-004 の承認後に deploy へ --dom-verified を付けたとき。
 - 2026-12-13：DOM レッスンは build に --dom-verified を付けたときだけ公開する（実ブラウザ検査を通っていない教材を公開しないため）。現行の deploy では公開されない。
 - 2026-12-13：ループガードは本体ではなくループの条件式に入れる（1 文だけの本体を包む必要がなく、本体内の try...catch で握りつぶされないため）。for...of / for...in は { の直後のみ。
@@ -69,7 +69,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-050 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行、DOM 演習の検査、プレビュー表示）、T-051（DOM 操作入門の最初の 3 レッスン）・T-052（DOM 演習のオフライン時の表示）・T-053（DOM コースの実画面 E2E）・T-054（フォームと入力チェック）・T-055（やることリストの総合演習）完了、T-047〜T-057・H-004 を起票 |
+| 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-050 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行、DOM 演習の検査、プレビュー表示）、T-051（DOM 操作入門の最初の 3 レッスン）・T-052（DOM 演習のオフライン時の表示）・T-053（DOM コースの実画面 E2E）・T-054（フォームと入力チェック）・T-055（やることリストの総合演習）・T-057（DOM 演習のオフライン対応）完了、T-047〜T-057・H-004 を起票 |
 | 2026-12-13 06:20 UTC | Claude Code（定期実行） | T-027〜T-044 完了（アルゴリズム入門コース新設・再帰・二分探索・挿入ソート、JavaScript 中級コース新設、スクリーンリーダー対応、難易度の段差チェック、ホーム画面に追加、非同期処理（採点ハーネス対応＋レッスン）、配列メソッドの応用、オフライン対応、学習の記録）、T-034〜T-040 を起票 |
 | 2026-12-13 00:20 UTC | Claude Code（定期実行） | T-019〜T-026 完了、T-027〜T-033 を起票 |
 | 2026-12-12 18:20 UTC | Claude Code（定期実行） | T-014〜T-018 完了、T-019〜T-026 を起票 |

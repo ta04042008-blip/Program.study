@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-057 DOM 演習の完全なオフライン対応の調査 — サンドボックス iframe（opaque origin）は Service Worker が扱えない。blob: / srcdoc は親ページの CSP（eval 不可）を引き継ぐため、そのままでは使えない。親の CSP を緩めずに済む方法があるか調べ、なければ現状（接続が必要と表示）を維持
 - [ ] P3 T-056 JavaScript 中級：モジュールの考え方 — import / export を Worker・vm でどう扱うか（実行せずに説明のみ／疑似モジュール）を設計してから教材化
 
 
@@ -19,6 +18,7 @@
 
 ## 完了
 
+- [x] P3 T-057 DOM 演習の完全なオフライン対応 — sandbox.html を同一オリジンの「中継ページ」（SW がキャッシュから返せる）に変え、その中に srcdoc で sandbox="allow-scripts allow-forms" の内側フレームを作って学習者のコードを実行。親ページの CSP は変更なし。内側フレームが中継ページの CSP を引き継ぐこと（connect-src 違反）、opaque origin、親・最上位へのアクセス不可を E2E で検査。送信の止め忘れでフレームが読み込み直される不具合も修正（trusted な submit のみ既定動作を止め、runner は 1 フレーム 1 回だけ実行）
 - [x] P3 T-055 DOM 操作入門 05：要素の削除と総合演習 — 05-todo-app（remove()・行ごとのイベント・classList.toggle・表示更新の関数。演習 2 つ）。文法 ID dom-remove（classList.remove とは区別）
 - [x] P3 T-054 DOM 操作入門 04：フォームと入力チェック — 04-forms（submit・preventDefault・入力チェック、演習 2 つ）。サンドボックスに allow-forms を付け、CSP の form-action 'none' で実際の送信は禁止（allow-forms なしでは submit イベント自体が発火しないことを実験で確認）。E2E・単体テストで設定を固定
 - [x] P3 T-053 E2E：DOM コースの実画面検査 — build --dom-verified で一時サイトを作り、DOM コースの全演習（初期コードは不合格・模範解答は合格）とプレビューの操作（カウンター）を実画面で検査

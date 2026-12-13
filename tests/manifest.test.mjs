@@ -46,7 +46,10 @@ test('the DOM sandbox keeps its isolation settings', () => {
   const csp = (html.match(/Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
   assert.match(csp, /default-src 'none'/);
   assert.match(csp, /form-action 'none'/);
-  const runner = fs.readFileSync(path.join(SRC, 'js', 'dom-runner.js'), 'utf8');
-  const attr = (runner.match(/setAttribute\('sandbox', '([^']+)'\)/) || [])[1];
-  assert.deepEqual(attr.split(' ').sort(), ['allow-forms', 'allow-scripts']);
+  assert.doesNotMatch(csp, /connect-src[^;]*(\*|https?:)/, 'the inner frame must not reach other hosts');
+  // The learner's code runs in the inner frame built by sandbox-host.js: scripts and forms only (no allow-same-origin).
+  const host = fs.readFileSync(path.join(SRC, 'js', 'sandbox-host.js'), 'utf8');
+  const attrs = [...host.matchAll(/setAttribute\('sandbox', '([^']+)'\)/g)].map((m) => m[1]);
+  assert.equal(attrs.length, 1);
+  assert.deepEqual(attrs[0].split(' ').sort(), ['allow-forms', 'allow-scripts']);
 });

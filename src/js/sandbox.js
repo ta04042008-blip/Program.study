@@ -42,6 +42,13 @@
     window.__report = env.report;
     window.__guard = PSLoopGuard.createGuard({ maxMs: 1000 });
     window.addEventListener('error', function (e) { env.report.asyncError(e.error || e.message); });
+    // Registered before the learner's code; it runs after their form handlers (window is reached last).
+    // A real form submission would reload this frame and lose the run. Cancel the ones the learner's
+    // code did not cancel; synthetic events (dispatchEvent) are left alone so tests can still check
+    // whether the learner called preventDefault().
+    window.addEventListener('submit', function (e) {
+      if (e.isTrusted && !e.defaultPrevented) e.preventDefault();
+    });
     try {
       (0, eval)(guarded.code);
     } catch (e) {
