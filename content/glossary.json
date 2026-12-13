@@ -593,6 +593,15 @@
       "lessons": [
         "dom-basics/04-forms"
       ]
+    },
+    {
+      "id": "module",
+      "term": "モジュール",
+      "reading": "もじゅーる",
+      "description": "役割ごとに分けたプログラムのファイル。`export` を付けたものだけをほかのファイルに見せ、使う側は `import` で読み込む。",
+      "lessons": [
+        "js-intermediate/08-modules"
+      ]
     }
   ]
 }

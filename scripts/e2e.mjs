@@ -733,7 +733,7 @@ try {
     await off.goto(base + `lesson.html?c=${lastCourse.id}&l=${lastLesson.id}`).catch(() => {});
     await off.waitForSelector('#lesson-body h2', { timeout: 5000 }).catch(() => {});
     check(((await off.locator('h1').textContent({ timeout: 2000 }).catch(() => '')) || '').includes(lastLesson.title), 'offline: an unvisited lesson opens from the cache');
-    await off.fill('#editor', src.exercises[0].solution, { timeout: 2000 }).catch(() => {});
+    await fillSolution(off, src.exercises[0]).catch(() => {});
     await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
     await off.waitForSelector('#output .result-pass, #output .result-fail, #output .result-error', { timeout: 10000 }).catch(() => {});
     check(await off.locator('#output .result-pass').count() >= 1, 'offline: grading works (worker script from the cache)');

@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-060 JavaScript 中級：08-modules — import / export / export default（演習 2 つ）
 
 
 ## 要確認（人間）
@@ -18,6 +17,7 @@
 
 ## 完了
 
+- [x] P3 T-060 JavaScript 中級：08-modules — export / import { } / export default（演習 2 つ：math.js と main.js、読み取り専用の prices.js を含む 3 ファイル）。用語「モジュール」。E2E のオフライン検査を複数ファイルの演習に対応
 - [x] P3 T-059 複数ファイルの演習 — meta の "files"（最後が入口、{ name, readonly } で読み取り専用）と starter.<名前>.js / solution.<名前>.js。validate は PSModules でまとめて実行検査、文法・難易度の検査は全ファイルを連結した本文で行う。build は各ファイルの初期コードを公開（模範解答は含めない）。画面はファイルのタブ（矢印キー対応・読み取り専用・ラベルにファイル名）、下書きは code に JSON で保存。テスト用教材 tests/fixtures/module-content と E2E を追加
 - [x] P3 T-058 疑似モジュール変換 — src/js/modules.js（PSModules.bundle）。import / export を字句解析で 1 つのスクリプトに変換（入口のファイルはトップレベルに残し、テストから名前が見える）。5 パターンで本物の ES モジュール（node）と出力が一致することをテスト。未対応の書き方・存在しない export・循環参照などは日本語のエラー
 - [x] P3 T-056 モジュールの設計 — docs/design-modules.md。本物の ES モジュールは Worker と vm で揃えにくいため、字句解析による「疑似モジュール」変換で複数ファイルの演習を実現する方針。T-058〜T-060 に分割

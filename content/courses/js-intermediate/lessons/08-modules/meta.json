@@ -1,0 +1,51 @@
+{
+  "id": "08-modules",
+  "title": "モジュール：ファイルを分けて import / export",
+  "status": "published",
+  "objectives": ["プログラムをファイル（モジュール）に分ける理由を説明できる", "export / import { } で、関数や値をほかのファイルから使える", "export default と、それを読み込む import の書き方を使える"],
+  "introduces": ["module-export", "module-import"],
+  "quiz": [
+    {
+      "question": "math.js で export を付けずに書いた関数 helper を、main.js で import { helper } from \"./math.js\" と読み込むと？",
+      "choices": ["使える", "使えない（export されていないので読み込めない）", "undefined として読み込まれる"],
+      "answer": 1,
+      "explanation": "ほかのファイルから使えるのは export したものだけです。export しないものは、そのファイルの中だけの部品として隠しておけます。"
+    },
+    {
+      "question": "greet.js が export default function greet(...) のとき、正しい読み込み方は？",
+      "choices": ["import { greet } from \"./greet.js\";", "import greet from \"./greet.js\";", "import default from \"./greet.js\";"],
+      "answer": 1,
+      "explanation": "export default されたものは { } なしで読み込みます。名前は読み込む側で自由に付けられます（import hello from ... でも同じ関数が入ります）。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "関数を export して使う",
+      "files": ["math.js", "main.js"],
+      "hints": [
+        "math.js：function sum の前に export を付けます。",
+        "export function average(numbers) { return sum(numbers) / numbers.length; } のように書けます。",
+        "main.js の 1 行目に import { sum, average } from \"./math.js\"; と書き、total = sum(scores)、avg = average(scores) にします。"
+      ],
+      "tests": [
+        { "name": "math.js が sum を export している", "code": "const m = __modules['math.js']; assert.equal(typeof m.sum, 'function', 'sum が export されていません'); assert.equal(m.sum([1, 2, 3]), 6);" },
+        { "name": "math.js の average が平均を返す", "code": "const m = __modules['math.js']; assert.equal(typeof m.average, 'function', 'average が export されていません'); assert.equal(m.average([1, 2, 3]), 2); assert.equal(m.average([10, 20]), 15);" },
+        { "name": "main.js の total と avg", "code": "assert.equal(total, 235); assert.equal(avg, 235 / 3);" }
+      ]
+    },
+    {
+      "title": "export default で分ける",
+      "files": [{ "name": "prices.js", "readonly": true }, "cart.js", "main.js"],
+      "hints": [
+        "cart.js：export default function total(items) { ... } と書きます。",
+        "let sum = 0; を用意し、for (const item of items) の中で sum += prices[item]; と足していきます。",
+        "main.js：import total from \"./cart.js\"; と書き、bill = total([\"りんご\", \"パン\", \"りんご\"]) にします。"
+      ],
+      "tests": [
+        { "name": "cart.js が合計金額を返す関数を export default している", "code": "const f = __modules['cart.js'].default; assert.equal(typeof f, 'function', 'export default された関数がありません'); assert.equal(f(['牛乳']), 180); assert.equal(f(['パン', '牛乳']), 380);" },
+        { "name": "品物がないときの合計は 0", "code": "const f = __modules['cart.js'].default; assert.equal(typeof f, 'function', 'export default された関数がありません'); assert.equal(f([]), 0);" },
+        { "name": "main.js の bill", "code": "assert.equal(bill, 440);" }
+      ]
+    }
+  ]
+}
