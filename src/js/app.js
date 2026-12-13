@@ -179,7 +179,7 @@
           el('span', { className: 'num', text: String(idx + 1) }),
           el('span', { className: 'title', text: lesson.title }),
           el('span', { className: 'stats', text: statText.join('・') }),
-          el('span', { className: 'status', text: completed ? '✓ 完了' : '' })
+          el('span', { className: 'status' }, completed ? [el('span', { 'aria-hidden': 'true', text: '✓ ' }), document.createTextNode('完了')] : [])
         ])
       ]));
     });
@@ -297,6 +297,28 @@
     nextLink.hidden = false;
   }
 
+  // One concise, visually hidden live region for screen readers (the visible #output is not live,
+  // so long console logs and test lists are not read out on every run).
+  function announce(text) {
+    var region = $('#sr-status');
+    if (!region) return;
+    region.textContent = '';
+    setTimeout(function () { region.textContent = text; }, 50);
+  }
+
+  function resultSummary(res, withTests) {
+    if (withTests) {
+      var results = res.results || [];
+      var passed = results.filter(function (r) { return r.passed; }).length;
+      var head = '採点結果：' + results.length + ' 件中 ' + passed + ' 件合格。';
+      if (res.passed) return head + 'すべてのテストに合格しました。';
+      return head + (res.error ? 'エラー：' + res.error : 'まだ合格していないテストがあります。');
+    }
+    if (res.error) return '実行結果：エラー：' + res.error;
+    var lines = (res.logs || []).length;
+    return lines ? '実行結果：コンソール出力 ' + lines + ' 行。' : '実行結果：出力はありません。';
+  }
+
   function setupExercise(course, lesson) {
     var exercises = lesson.exercises || [];
     var editor = $('#editor');
@@ -348,7 +370,10 @@
       Array.prototype.forEach.call(tabs.children, function (b, i) {
         var done = isExerciseCompleted(p, course.id, lesson.id, i);
         var title = exercises[i].title ? '：' + exercises[i].title : '';
-        b.textContent = (done ? '✓ ' : '') + '演習 ' + (i + 1) + title;
+        b.textContent = '';
+        if (done) b.appendChild(el('span', { 'aria-hidden': 'true', text: '✓ ' }));
+        b.appendChild(document.createTextNode('演習 ' + (i + 1) + title));
+        if (done) b.appendChild(el('span', { className: 'visually-hidden', text: '（完了）' }));
         b.setAttribute('aria-selected', i === current ? 'true' : 'false');
         b.tabIndex = i === current ? 0 : -1;
         b.classList.toggle('done', done);
@@ -423,6 +448,7 @@
       var hints = ex().hints || [];
       if (hintIndex >= hints.length) return;
       $('#hints').appendChild(el('li', { text: hints[hintIndex] }));
+      announce('ヒント ' + (hintIndex + 1) + '：' + hints[hintIndex]);
       hintIndex++;
       var p = loadProgress();
       if ((p[key()] && p[key()].hints || 0) < hintIndex) {
@@ -451,6 +477,7 @@
       buttons.forEach(function (b) { b.disabled = true; });
       output.innerHTML = '';
       output.appendChild(el('p', { className: 'muted', text: '実行中…' }));
+      announce(withTests ? '採点中…' : '実行中…');
       var code = editor.value;
       if (withTests) {
         // Learning record: count grading runs until the exercise is first passed.
@@ -465,6 +492,7 @@
         buttons.forEach(function (b) { b.disabled = false; });
         if (index !== current) return; // the learner switched exercises while this was running
         renderResult(res, withTests);
+        announce(resultSummary(res, withTests));
         if (withTests && res.passed) {
           var p = loadProgress();
           p[key()] = Object.assign({}, p[key()], { code: code, completed: true, completedAt: new Date().toISOString() });
@@ -509,7 +537,7 @@
       return el('p', { className: 'explain', text: '💡 ' + text });
     }
     if (res.error) {
-      output.appendChild(el('p', { className: 'result-error', role: 'alert', text: res.error }));
+      output.appendChild(el('p', { className: 'result-error', text: res.error }));
       var ex = explanation(res.error);
       if (ex) output.appendChild(ex);
     }
@@ -517,7 +545,8 @@
       var list = el('ul', { className: 'test-results' });
       (res.results || []).forEach(function (r) {
         list.appendChild(el('li', { className: r.passed ? 'pass' : 'fail' }, [
-          el('span', { className: 'mark', text: r.passed ? '✓' : '✗' }),
+          el('span', { className: 'mark', 'aria-hidden': 'true', text: r.passed ? '✓' : '✗' }),
+          el('span', { className: 'visually-hidden', text: r.passed ? '合格：' : '不合格：' }),
           el('span', { text: r.name }),
           r.passed ? null : el('div', { className: 'detail', text: r.message }),
           r.passed || res.error ? null : explanation(r.message)
@@ -527,7 +556,6 @@
       output.appendChild(list);
       output.appendChild(el('p', {
         className: res.passed ? 'result-pass' : 'result-fail',
-        role: 'status',
         text: res.passed ? '🎉 すべてのテストに合格しました！' : 'まだ合格していないテストがあります。ヒントも参考にしてみましょう。'
       }));
     } else if (!res.error && (!res.logs || !res.logs.length)) {

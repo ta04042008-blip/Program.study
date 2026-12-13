@@ -30,7 +30,7 @@
         </section>
       </div>
       <section class="exercise" aria-labelledby="exercise-heading">
-        <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden>✓ 完了</span></h2>
+        <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden><span aria-hidden="true">✓</span> 完了</span></h2>
         <div id="exercise-tabs" class="tabs" role="tablist" aria-label="演習の切り替え" hidden></div>
         <div id="exercise-panel" role="tabpanel">
         <div id="exercise-instructions" class="prose"></div>
@@ -41,13 +41,14 @@
         </div>
         <p id="editor-help" class="editor-help muted">Tab でインデント／Ctrl+Enter で採点／Esc を押してから Tab でエディタの外へ移動</p>
         <div class="toolbar">
-          <button id="run-btn" type="button">▶ 実行</button>
-          <button id="check-btn" type="button" class="primary">✓ 採点する <small>(Ctrl+Enter)</small></button>
-          <button id="hint-btn" type="button" class="ghost">💡 ヒント</button>
-          <button id="reset-btn" type="button" class="ghost">↺ リセット</button>
+          <button id="run-btn" type="button"><span aria-hidden="true">▶</span> 実行</button>
+          <button id="check-btn" type="button" class="primary" aria-keyshortcuts="Control+Enter"><span aria-hidden="true">✓</span> 採点する <small aria-hidden="true">(Ctrl+Enter)</small></button>
+          <button id="hint-btn" type="button" class="ghost"><span aria-hidden="true">💡</span> ヒント</button>
+          <button id="reset-btn" type="button" class="ghost"><span aria-hidden="true">↺</span> リセット</button>
         </div>
         <ol id="hints" class="hints"></ol>
-        <div id="output" class="output" aria-live="polite"></div>
+        <div id="output" class="output"></div>
+        <p id="sr-status" class="visually-hidden" role="status"></p>
         </div>
       </section>
     </div>

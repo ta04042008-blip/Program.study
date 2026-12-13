@@ -372,6 +372,35 @@ try {
     }
   }
 
+  console.log('Screen reader support');
+  {
+    const src0 = sources.get(`${first.id}/${first.lessons[0].id}`);
+    await page.goto(lessonUrl);
+    await page.waitForSelector('#lesson-body p');
+    check(await page.locator('#output').getAttribute('aria-live') === null, 'visible output is not a live region (long logs are not read out)');
+    check(await page.locator('#sr-status[role=status]').count() === 1, 'a single status region announces results');
+    for (const name of ['実行', '採点する', 'ヒント', 'リセット']) {
+      check(await page.getByRole('button', { name, exact: true }).count() === 1, `button name without emoji: ${name}`);
+    }
+    const srText = async (part) => {
+      await page.waitForFunction((p) => document.querySelector('#sr-status').textContent.includes(p), part, { timeout: 5000 }).catch(() => {});
+      return page.locator('#sr-status').textContent();
+    };
+    await page.fill('#editor', '// まだ書いていない');
+    await page.click('#check-btn');
+    const failMsg = await srText('採点結果');
+    check(/採点結果：\d+ 件中 0 件合格。/.test(failMsg), 'grading result is announced as a short summary (got "' + failMsg + '")');
+    check(await page.locator('#output [role=status], #output [role=alert]').count() === 0, 'no nested live regions inside the output');
+    check((await page.locator('#output .test-results li.fail .visually-hidden').first().textContent()) === '不合格：', 'failed tests have a text equivalent for ✗');
+    await page.click('#hint-btn');
+    check((await srText('ヒント 1')).startsWith('ヒント 1：'), 'revealed hint is announced');
+    await page.fill('#editor', src0.exercises[0].solution);
+    await page.click('#check-btn');
+    check((await srText('すべて')).includes('すべてのテストに合格しました'), 'passing is announced');
+    await page.click('#run-btn');
+    check((await srText('実行結果')).startsWith('実行結果：コンソール出力'), 'run result is announced');
+  }
+
   console.log('Mobile layout');
   const mobile = await browser.newPage({ viewport: { width: 375, height: 740 } });
   mobile.on('pageerror', (e) => consoleErrors.push(e.message));
