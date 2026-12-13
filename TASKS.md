@@ -6,6 +6,10 @@
 
 ## 進行中・未着手
 
+- [ ] P2 T-043 説明と演習の整合チェック — validate で、テストが呼び出す関数・クラス名が exercise.md に書かれているか、exercise.md のコード名が初期コードに定義されているかを検査（警告）
+- [ ] P2 T-044 JavaScript 中級：条件演算子と ?. / ?? — 06-conditional-operators（introduces ternary・optional-chaining）。値がないときの扱いを短く書く
+- [ ] P3 T-045 JavaScript 中級：総合演習 — 07-practice（分割代入・スプレッド・クラス・配列メソッド・async を組み合わせた小さなアプリ、演習 3 つ）
+- [ ] P3 T-046 DOM 操作入門コースの設計 — サンドボックス iframe（sandbox 属性・CSP）でのプレビュー方式を docs/ に設計メモとしてまとめ、採点方法（DOM の状態をテスト）を決める。実装は設計後に別タスク
 
 
 ## 要確認（人間）
