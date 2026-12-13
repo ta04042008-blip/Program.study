@@ -220,6 +220,24 @@
       "lessons": [
         "js-basics/10-scope"
       ]
+    },
+    {
+      "id": "while",
+      "term": "while 文",
+      "reading": "ほわいるぶん",
+      "description": "`while (条件) { }` の形で、条件が true の間だけ繰り返す文。回数が前もってわからない繰り返しに使う。",
+      "lessons": [
+        "js-basics/11-while"
+      ]
+    },
+    {
+      "id": "break",
+      "term": "break",
+      "reading": "ぶれいく",
+      "description": "繰り返しをその場で終了する命令。探しものが見つかったときなどに使う。似たものに、今回だけ飛ばして次の回へ進む `continue` がある。",
+      "lessons": [
+        "js-basics/11-while"
+      ]
     }
   ]
 }
