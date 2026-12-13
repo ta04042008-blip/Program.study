@@ -184,9 +184,9 @@ function inlineCode(md) {
  * Lessons may only use syntax introduced by themselves or an earlier lesson of the same course.
  * Checks reference solutions, starter code and ```js blocks of the body. Returns { label: [errors] }.
  */
-export function checkSyntaxOrder(lessons) {
+export function checkSyntaxOrder(lessons, inherited = new Map()) {
   const errors = {};
-  const introducedIn = new Map();
+  const introducedIn = new Map(inherited);
   const add = (label, msg) => { (errors[label] = errors[label] || []).push(msg); };
   for (const l of lessons) {
     const label = l.label;
@@ -219,6 +219,35 @@ export function checkSyntaxOrder(lessons) {
   return errors;
 }
 
+/**
+ * Syntax introduced by every prerequisite course (transitively), as a Map id -> "course/lesson".
+ * Reports unknown prerequisites and cycles into `errors`.
+ */
+export function prerequisiteFeatures(courses, course, errors) {
+  const byId = new Map(courses.map((c) => [c.course.id, c]));
+  const out = new Map();
+  const visiting = new Set();
+  function visit(c, path) {
+    const pre = c.course.prerequisites === undefined ? [] : c.course.prerequisites;
+    if (!Array.isArray(pre)) { errors.push('prerequisites はコース ID の配列にしてください'); return; }
+    for (const id of pre) {
+      const dep = byId.get(id);
+      if (!dep) { errors.push(`前提コース ${id} が存在しません`); continue; }
+      if (visiting.has(id) || id === course.course.id) { errors.push(`前提コースが循環しています: ${[...path, id].join(' → ')}`); continue; }
+      visiting.add(id);
+      visit(dep, [...path, id]);
+      for (const l of dep.lessons) {
+        for (const f of (l.meta && Array.isArray(l.meta.introduces) ? l.meta.introduces : [])) {
+          if (!out.has(f)) out.set(f, `${id}/${l.dir}`);
+        }
+      }
+      visiting.delete(id);
+    }
+  }
+  visit(course, [course.course.id]);
+  return out;
+}
+
 export function validateAll(content = loadContent()) {
   const results = [];
   const globalErrors = [...content.problems];
@@ -234,7 +263,10 @@ export function validateAll(content = loadContent()) {
     else if (new Set(course.lessons).size !== course.lessons.length) cerr.push('course.json の lessons に重複があります');
     for (const o of c.orphans) cerr.push(`course.json に記載されていないレッスンディレクトリがあります: ${o}`);
     cerr.forEach((e) => globalErrors.push(`${c.dir}: ${e}`));
-    const syntax = checkSyntaxOrder(c.lessons.map((l) => ({ ...l, label: `${c.dir}/${l.dir}` })));
+    const preErrors = [];
+    const pre = prerequisiteFeatures(content.courses, c, preErrors);
+    preErrors.forEach((e) => globalErrors.push(`${c.dir}: ${e}`));
+    const syntax = checkSyntaxOrder(c.lessons.map((l) => ({ ...l, label: `${c.dir}/${l.dir}` })), pre);
     for (const lesson of c.lessons) {
       const r = validateLesson(c.dir, lesson);
       r.errors.push(...(syntax[r.label] || []));

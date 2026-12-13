@@ -1,0 +1,51 @@
+{
+  "id": "02-min-max",
+  "title": "最大値と最小値：今までで一番を覚えておく",
+  "status": "published",
+  "objectives": ["「暫定の一番」を変数に覚えながら最大値を求められる", "最大値と最小値を一度の繰り返しで同時に求められる", "空の配列のような特別な場合を考えて処理できる"],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "最大値を求めるとき、「暫定の最大値」の初期値として最も安全なのは？",
+      "choices": ["0", "配列の最初の要素", "100"],
+      "answer": 1,
+      "explanation": "初期値を 0 にすると、すべての要素が負の数のときに正しく求められません。配列の最初の要素から始めれば、どんな値の配列でも正しく動きます。"
+    },
+    {
+      "question": "要素が n 個の配列の最大値を求めるのに、比べる回数は？",
+      "choices": ["1 回", "n - 1 回", "n × n 回"],
+      "answer": 1,
+      "explanation": "最初の要素を暫定の最大値にして、残りの n - 1 個と1回ずつ比べれば求められます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "最大値",
+      "hints": [
+        "let max = nums[0]; として、最初の要素を「暫定の最大値」にします。",
+        "for (let i = 1; i < nums.length; i++) で残りを調べ、nums[i] > max なら max = nums[i]; と更新します。空の配列なら先に throw します。"
+      ],
+      "tests": [
+        { "name": "findMax([3, 9, 4]) は 9", "code": "assert.equal(findMax([3, 9, 4]), 9);" },
+        { "name": "負の数だけでも正しく求める", "code": "assert.equal(findMax([-8, -2, -5]), -2);" },
+        { "name": "要素が 1 つならその値", "code": "assert.equal(findMax([42]), 42);" },
+        { "name": "最大値が最後にあっても求める", "code": "assert.equal(findMax([1, 2, 3, 100]), 100);" },
+        { "name": "空の配列ならエラー", "code": "let msg = null; try { findMax([]); } catch (e) { msg = e.message; } assert.ok(msg !== null, 'エラーが発生していません'); assert.includes(msg, '空の配列');" },
+        { "name": "Math.max を使っていない", "code": "const original = Math.max; Math.max = () => { throw new Error('Math.max は使わずに書きましょう'); }; try { assert.equal(findMax([5, 1, 7]), 7); } finally { Math.max = original; }" }
+      ]
+    },
+    {
+      "title": "最大値と最小値を同時に",
+      "hints": [
+        "let min = nums[0]; let max = nums[0]; の 2 つを用意し、1 回の for...of の中で両方を更新します。",
+        "最後に return { min: min, max: max }; のようにオブジェクトで返します。空の配列なら return null; します。"
+      ],
+      "tests": [
+        { "name": "minMax([3, 9, 4, -1]) は { min: -1, max: 9 }", "code": "assert.deepEqual(minMax([3, 9, 4, -1]), { min: -1, max: 9 });" },
+        { "name": "要素が 1 つなら min と max は同じ", "code": "assert.deepEqual(minMax([5]), { min: 5, max: 5 });" },
+        { "name": "同じ値ばかりでも正しく求める", "code": "assert.deepEqual(minMax([2, 2, 2]), { min: 2, max: 2 });" },
+        { "name": "空の配列なら null", "code": "assert.equal(minMax([]), null);" }
+      ]
+    }
+  ]
+}

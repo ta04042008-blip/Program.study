@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { detectFeatures, stripCode, codeBlocks, FEATURE_IDS } from '../scripts/lib/syntax-features.mjs';
-import { checkSyntaxOrder } from '../scripts/lib/validate.mjs';
+import { checkSyntaxOrder, prerequisiteFeatures } from '../scripts/lib/validate.mjs';
 
 test('strings and comments are ignored', () => {
   assert.deepEqual(detectFeatures('const s = "for (let i; ...) => while"; // if (x) { return }'), ['const']);
@@ -60,4 +60,28 @@ test('checkSyntaxOrder: a lesson must show what it introduces, once', () => {
   assert.ok(errs['c/1'].some((e) => e.includes('body.md のコード例に出てきません')));
   assert.ok(errs['c/2'].some((e) => e.includes('すでに導入')));
   assert.ok(errs['c/2'].some((e) => e.includes('未知の文法')));
+});
+
+function course(id, prerequisites, introduces) {
+  return { course: { id, prerequisites }, lessons: [{ dir: 'l1', meta: { introduces } }] };
+}
+
+test('prerequisite courses provide their syntax', () => {
+  const courses = [course('a', undefined, ['let']), course('b', ['a'], ['while']), course('c', ['b'], [])];
+  const errs = [];
+  const pre = prerequisiteFeatures(courses, courses[2], errs);
+  assert.deepEqual(errs, []);
+  assert.deepEqual([...pre.keys()].sort(), ['let', 'while']);
+  const r = checkSyntaxOrder([lesson('c/1', [], 'x', 'let a = 1; while (a) { a--; }')], pre);
+  assert.ok(!r['c/1'] || !r['c/1'].some((e) => e.includes('まだ習っていない文法「let」')));
+});
+
+test('unknown and circular prerequisites are reported', () => {
+  const courses = [course('a', ['b'], []), course('b', ['a'], []), course('c', ['zzz'], [])];
+  const e1 = [];
+  prerequisiteFeatures(courses, courses[0], e1);
+  assert.ok(e1.some((e) => e.includes('循環')));
+  const e2 = [];
+  prerequisiteFeatures(courses, courses[2], e2);
+  assert.ok(e2.some((e) => e.includes('zzz')));
 });

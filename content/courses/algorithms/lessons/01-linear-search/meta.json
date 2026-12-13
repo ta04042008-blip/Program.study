@@ -1,0 +1,51 @@
+{
+  "id": "01-linear-search",
+  "title": "線形探索：先頭から順番に探す",
+  "status": "published",
+  "objectives": ["アルゴリズムとは何かを説明できる", "線形探索を自分で実装できる", "データが増えると探索の手間がどう増えるかを考えられる"],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "1000 個の要素がある配列を線形探索するとき、見つからない場合は何回比べる必要がありますか？",
+      "choices": ["1 回", "10 回", "500 回", "1000 回"],
+      "answer": 3,
+      "explanation": "見つからないことを確かめるには、すべての要素と比べる必要があります。要素数 n に比例して手間が増えます。"
+    },
+    {
+      "question": "線形探索で、探している値が配列の **先頭** にあった場合、比べる回数は？",
+      "choices": ["1 回", "配列の要素数と同じ回数", "0 回"],
+      "answer": 0,
+      "explanation": "見つかった時点で探索を終えるので、先頭にあれば 1 回の比較で済みます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "線形探索",
+      "hints": [
+        "for (let i = 0; i < items.length; i++) で番号を使って順番に調べます。",
+        "items[i] === target になったら、その場で return i; します。最後まで見つからなければ、for の後で return -1; します。"
+      ],
+      "tests": [
+        { "name": "見つかったら番号を返す", "code": "assert.equal(linearSearch([4, 8, 15, 16], 15), 2);" },
+        { "name": "先頭なら 0", "code": "assert.equal(linearSearch(['a', 'b'], 'a'), 0);" },
+        { "name": "同じ値が複数あれば最初の番号", "code": "assert.equal(linearSearch([7, 3, 7], 7), 0);" },
+        { "name": "見つからなければ -1", "code": "assert.equal(linearSearch([1, 2, 3], 9), -1);" },
+        { "name": "空の配列なら -1", "code": "assert.equal(linearSearch([], 1), -1);" },
+        { "name": "配列の indexOf を使っていない", "code": "const arr = [1, 2, 3]; arr.indexOf = () => { throw new Error('indexOf は使わずに書きましょう'); }; arr.findIndex = arr.indexOf; assert.equal(linearSearch(arr, 3), 2);" }
+      ]
+    },
+    {
+      "title": "比べた回数を数える",
+      "hints": [
+        "比べた回数を数える変数 let count = 0; を用意し、items[i] と target を比べるたびに count++ します。",
+        "見つかったら return count; します。見つからなかった場合は、全部と比べたので items.length と同じ回数になります。"
+      ],
+      "tests": [
+        { "name": "3 番目で見つかれば 3 回", "code": "assert.equal(countComparisons([5, 9, 2, 7], 2), 3);" },
+        { "name": "先頭で見つかれば 1 回", "code": "assert.equal(countComparisons([5, 9], 5), 1);" },
+        { "name": "見つからなければ要素数と同じ回数", "code": "assert.equal(countComparisons([1, 2, 3, 4, 5], 0), 5);" },
+        { "name": "空の配列なら 0 回", "code": "assert.equal(countComparisons([], 1), 0);" }
+      ]
+    }
+  ]
+}

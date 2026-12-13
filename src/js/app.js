@@ -79,7 +79,8 @@
         el('p', { text: course.description }),
         el('div', { className: 'meta' }, [
           el('span', { className: 'badge', text: course.level }),
-          el('span', { text: total + ' レッスン' })
+          el('span', { text: total + ' レッスン' }),
+          (course.prerequisites || []).length ? el('span', { text: '前提：' + course.prerequisites.map(function (p) { return p.title; }).join('、') }) : null
         ]),
         progressBar(done, total)
       ]);
@@ -147,6 +148,19 @@
     var progress = loadProgress();
     $('#course-title').textContent = course.title;
     $('#course-description').textContent = course.description;
+    var prereq = $('#course-prereq');
+    var pre = course.prerequisites || [];
+    prereq.innerHTML = '';
+    prereq.hidden = pre.length === 0;
+    if (pre.length) {
+      prereq.appendChild(document.createTextNode('前提コース：'));
+      pre.forEach(function (p, i) {
+        if (i) prereq.appendChild(document.createTextNode('、'));
+        var done = (findCourse(catalog, p.id) && isCourseCompleted(progress, findCourse(catalog, p.id)));
+        prereq.appendChild(el('a', { href: 'course.html?c=' + encodeURIComponent(p.id), text: p.title }));
+        if (done) prereq.appendChild(document.createTextNode(' ✓'));
+      });
+    }
     var done = course.lessons.filter(function (l) { return isCompleted(progress, course.id, l); }).length;
     var holder = $('#course-progress');
     holder.innerHTML = '';

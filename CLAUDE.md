@@ -74,7 +74,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/search.js       サイト内検索（ビルド時に生成する data/search.json を検索。かな・全半角・大小文字を同一視）
   js/app.js          画面ロジック（進捗は localStorage に保存）
 content/glossary.json                           用語集（lessons で関連レッスンを "<course>/<lesson>" 形式で参照）
-content/courses/<course>/course.json            コース定義（lessons の順番が表示順）
+content/courses/<course>/course.json            コース定義（lessons の順番が表示順。prerequisites で前提コース ID を指定）
 content/courses/<course>/lessons/<id>/          レッスン 1 件
   meta.json  body.md  exercise.md  starter.js  solution.js
   （演習が複数あるとき：meta.json の "exercises" 配列の 2 件目以降は exercise-2.md / starter-2.js / solution-2.js …）

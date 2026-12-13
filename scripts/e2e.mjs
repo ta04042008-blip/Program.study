@@ -57,6 +57,11 @@ try {
     await page.waitForSelector('#lesson-list li');
     check(await page.locator('#lesson-list li').count() === course.lessons.length, 'all lessons listed');
     check(!(await page.locator('#course-complete').isVisible()), 'completion section hidden before finishing');
+    if (course.prerequisites && course.prerequisites.length) {
+      const text = await page.locator('#course-prereq').textContent();
+      check(course.prerequisites.every((p) => text.includes(p.title)), 'prerequisite courses are shown');
+      check(text.includes('✓'), 'completed prerequisite is marked');
+    }
 
     for (const lesson of course.lessons) {
       const src = sources.get(`${course.id}/${lesson.id}`);

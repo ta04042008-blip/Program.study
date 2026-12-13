@@ -129,6 +129,8 @@ code, pre, textarea { font-family: var(--mono); }
 .complete-summary { columns: 2 16em; margin: 0 0 12px; }
 .course-complete h3 { margin: 12px 0 4px; font-size: 1.05rem; }
 .next-course { font-weight: 700; }
+.prereq { color: var(--muted); font-size: 0.92rem; margin-top: -4px; }
+.meta { flex-wrap: wrap; }
 .crumbs { margin: 0; font-size: 0.9rem; color: var(--muted); }
 
 .lesson-list { list-style: none; padding: 0; margin: 16px 0; }

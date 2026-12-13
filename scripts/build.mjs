@@ -59,6 +59,10 @@ for (const c of content.courses) {
     description: c.course.description,
     level: c.course.level,
     language: c.course.language,
+    prerequisites: (c.course.prerequisites || []).map((id) => {
+      const dep = content.courses.find((x) => x.course.id === id);
+      return { id, title: dep ? dep.course.title : id };
+    }),
     lessons: lessons.map((l) => ({ id: l.meta.id, title: l.meta.title, exercises: l.exercises.length }))
   });
 }

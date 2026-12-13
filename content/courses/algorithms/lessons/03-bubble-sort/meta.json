@@ -1,0 +1,36 @@
+{
+  "id": "03-bubble-sort",
+  "title": "バブルソート：となり同士を入れ替えて並べる",
+  "status": "published",
+  "objectives": ["2 つの変数の値を入れ替えられる", "バブルソートの手順を説明し、実装できる", "元の配列を変えずに並べ替えた新しい配列を返せる"],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "バブルソート（小さい順）で、1 周目が終わった時点で必ず正しい位置にあるのは？",
+      "choices": ["いちばん小さい値（先頭）", "いちばん大きい値（末尾）", "まだどれも決まっていない"],
+      "answer": 1,
+      "explanation": "となり同士を比べて大きい方を後ろへ送るので、1 周目でいちばん大きい値が末尾まで運ばれます。泡（バブル）が浮かぶように動くのが名前の由来です。"
+    },
+    {
+      "question": "`let a = 1; let b = 2;` の値を入れ替えるコードとして正しいのは？",
+      "choices": ["a = b; b = a;", "const tmp = a; a = b; b = tmp;", "a = b = a;"],
+      "answer": 1,
+      "explanation": "`a = b;` を先に実行すると元の a の値が消えてしまうので、一時的な変数 `tmp` に退避してから入れ替えます。"
+    }
+  ],
+  "exercise": {
+    "hints": [
+      "まず const result = []; for (const n of nums) { result.push(n); } でコピーを作り、以降は result だけを並べ替えます。",
+      "外側の for (let i = 0; i < result.length - 1; i++) の中で、内側の for (let j = 0; j < result.length - 1 - i; j++) を回し、result[j] > result[j + 1] なら tmp を使って入れ替えます。"
+    ],
+    "tests": [
+      { "name": "小さい順に並べる", "code": "assert.deepEqual(bubbleSort([5, 2, 9, 1, 7]), [1, 2, 5, 7, 9]);" },
+      { "name": "同じ値や負の数があっても並べる", "code": "assert.deepEqual(bubbleSort([3, -1, 3, 0, -1]), [-1, -1, 0, 3, 3]);" },
+      { "name": "すでに並んでいればそのまま", "code": "assert.deepEqual(bubbleSort([1, 2, 3]), [1, 2, 3]);" },
+      { "name": "逆順でも並べる", "code": "assert.deepEqual(bubbleSort([4, 3, 2, 1]), [1, 2, 3, 4]);" },
+      { "name": "空の配列なら []", "code": "assert.deepEqual(bubbleSort([]), []);" },
+      { "name": "元の配列を変更しない", "code": "const input = [3, 1, 2]; const out = bubbleSort(input); assert.deepEqual(input, [3, 1, 2], '元の配列が変更されています'); assert.ok(out !== input, '新しい配列を返してください');" },
+      { "name": "配列の sort を使っていない", "code": "const original = Array.prototype.sort; Array.prototype.sort = function () { throw new Error('sort は使わずに書きましょう'); }; try { assert.deepEqual(bubbleSort([2, 1]), [1, 2]); } finally { Array.prototype.sort = original; }" }
+    ]
+  }
+}

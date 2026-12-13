@@ -1,0 +1,10 @@
+{
+  "id": "algorithms",
+  "title": "アルゴリズム入門",
+  "description": "探索・最大値・並べ替えなど、プログラミングの定番の「考え方の手順」を、自分の手で実装しながら学びます。JavaScript入門を修了した人向け。",
+  "level": "初級〜中級",
+  "language": "javascript",
+  "order": 2,
+  "prerequisites": ["js-basics"],
+  "lessons": ["01-linear-search", "02-min-max", "03-bubble-sort"]
+}
