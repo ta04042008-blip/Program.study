@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-057・T-056（設計）まで完了）
-- 次の一手：`npm run next` → T-058（疑似モジュール変換 src/js/modules.js。設計は docs/design-modules.md）。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
+- 現在のタスク：なし（T-058 まで完了）
+- 次の一手：`npm run next` → T-059（複数ファイルの演習：教材形式・validate・build・画面のファイルタブ）。PSModules.bundle(files, entry) の結果（code）を、これまでの「学習者のコード」として harness.buildProgram に渡せばよい。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
   - Markdown は `#`/`##` → h2、`###` → h3（h1 はページタイトル専用）。
@@ -23,6 +23,7 @@
   - course.json の `prerequisites`（コース ID の配列）を書くと、前提コースで導入済みの文法は「習った」扱いになり、コース一覧・コースページに前提として表示される。
   - アルゴリズム入門の演習では組み込みメソッド（indexOf/findIndex、Math.max/min、sort）をテスト内で上書きして、自力実装を確認している。
   - オフライン対応：`src/sw.js` はテンプレート。build.mjs が `__BUILD_VERSION__`（内容ハッシュ）と `['__PRECACHE_LIST__']`（dist の全ファイル）を置換する。ファイルを追加すると自動で事前キャッシュ対象になる。戦略はネットワーク優先・失敗時キャッシュ（ページはクエリ無視で照合）。
+  - 疑似モジュール（src/js/modules.js）：入口ファイル以外は IIFE（"use strict"、export は Object.freeze したオブジェクト）、入口ファイルはトップレベルに残す。ライブバインディングは再現しない。エラー行番号は連結後の位置になる点に注意（T-059 で対応を検討）。
   - 学習の記録：進捗エントリの `attempts`（初回合格までの採点回数。合格後は数えない）と `hints`（表示したヒント数の最大）。統合時は大きい方を採用。集計は PSProgress.lessonStats。course.html も progress.js を読み込む。
   - 「再帰で書かれているか」の検査：テスト内で関数名に包み関数を再代入して呼び出し回数を数える（function 宣言は再代入可能。finally で元に戻す）。
   - 「効率のよい方法か」の検査：テスト内で配列を Proxy で包み、要素の読み取り回数に上限を設ける（05-binary-search）。
