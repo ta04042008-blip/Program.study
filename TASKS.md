@@ -6,7 +6,9 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-056 JavaScript 中級：モジュールの考え方 — import / export を Worker・vm でどう扱うか（実行せずに説明のみ／疑似モジュール）を設計してから教材化
+- [ ] P3 T-058 疑似モジュール変換 src/js/modules.js — import / export を 1 つのスクリプトへ変換（docs/design-modules.md）。本物の ES モジュールと結果が一致することをテスト
+- [ ] P3 T-059 複数ファイルの演習 — 教材形式（files）・validate・build・画面のファイルタブ・進捗の保存
+- [ ] P3 T-060 JavaScript 中級：08-modules — import / export / export default（演習 2 つ）
 
 
 ## 要確認（人間）
@@ -18,6 +20,7 @@
 
 ## 完了
 
+- [x] P3 T-056 モジュールの設計 — docs/design-modules.md。本物の ES モジュールは Worker と vm で揃えにくいため、字句解析による「疑似モジュール」変換で複数ファイルの演習を実現する方針。T-058〜T-060 に分割
 - [x] P3 T-057 DOM 演習の完全なオフライン対応 — sandbox.html を同一オリジンの「中継ページ」（SW がキャッシュから返せる）に変え、その中に srcdoc で sandbox="allow-scripts allow-forms" の内側フレームを作って学習者のコードを実行。親ページの CSP は変更なし。内側フレームが中継ページの CSP を引き継ぐこと（connect-src 違反）、opaque origin、親・最上位へのアクセス不可を E2E で検査。送信の止め忘れでフレームが読み込み直される不具合も修正（trusted な submit のみ既定動作を止め、runner は 1 フレーム 1 回だけ実行）
 - [x] P3 T-055 DOM 操作入門 05：要素の削除と総合演習 — 05-todo-app（remove()・行ごとのイベント・classList.toggle・表示更新の関数。演習 2 つ）。文法 ID dom-remove（classList.remove とは区別）
 - [x] P3 T-054 DOM 操作入門 04：フォームと入力チェック — 04-forms（submit・preventDefault・入力チェック、演習 2 つ）。サンドボックスに allow-forms を付け、CSP の form-action 'none' で実際の送信は禁止（allow-forms なしでは submit イベント自体が発火しないことを実験で確認）。E2E・単体テストで設定を固定
