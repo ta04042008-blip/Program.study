@@ -1,7 +1,8 @@
 /*
  * Progress export/import helpers (pure functions, shared by the browser and unit tests).
  * Export format: { app: "program.study", version: 1, exportedAt, progress: { "<course>/<lesson>[#n]": entry } }
- * entry: { completed?: boolean, completedAt?: string, code?: string }
+ * entry: { completed?: boolean, completedAt?: string, code?: string, attempts?: number, hints?: number }
+ *   attempts = grading runs until the first pass, hints = most hints revealed
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -17,6 +18,11 @@
   var KEY_RE = /^[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*(#[2-9]|#[1-9][0-9]+)?$/;
   var MAX_CODE = 100000;
   var MAX_ENTRIES = 5000;
+  var MAX_COUNT = 1000000;
+
+  function isCount(n) {
+    return typeof n === 'number' && n % 1 === 0 && n >= 0 && n <= MAX_COUNT;
+  }
 
   function sanitizeEntry(e) {
     if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
@@ -24,6 +30,8 @@
     if (e.completed === true) out.completed = true;
     if (typeof e.completedAt === 'string' && e.completedAt.length <= 40 && !isNaN(Date.parse(e.completedAt))) out.completedAt = e.completedAt;
     if (typeof e.code === 'string' && e.code.length <= MAX_CODE) out.code = e.code;
+    if (isCount(e.attempts) && e.attempts > 0) out.attempts = e.attempts;
+    if (isCount(e.hints) && e.hints > 0) out.hints = e.hints;
     return Object.keys(out).length ? out : null;
   }
 
@@ -68,7 +76,8 @@
 
   /**
    * Merge imported progress into the current one. Completion is never lost (OR),
-   * the imported code wins when present, and the earliest completion date is kept.
+   * the imported code wins when present, the earliest completion date is kept,
+   * and learning records (attempts / hints) keep the larger value.
    */
   function merge(current, incoming) {
     var out = {};
@@ -83,10 +92,26 @@
       var dates = [a.completedAt, b.completedAt].filter(Boolean).sort();
       if (dates.length) m.completedAt = dates[0];
       if (typeof b.code === 'string') m.code = b.code;
+      ['attempts', 'hints'].forEach(function (f) {
+        var v = Math.max(a[f] || 0, b[f] || 0);
+        if (v > 0) m[f] = v;
+      });
       out[k] = m;
     }
     return out;
   }
 
-  return { sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  /** Sum the learning records of a lesson's exercises. Returns { attempts, hints }. */
+  function lessonStats(progress, courseId, lessonId, exerciseCount) {
+    var out = { attempts: 0, hints: 0 };
+    for (var i = 0; i < Math.max(1, exerciseCount || 1); i++) {
+      var e = progress[courseId + '/' + lessonId + (i === 0 ? '' : '#' + (i + 1))];
+      if (!e) continue;
+      out.attempts += e.attempts || 0;
+      out.hints += e.hints || 0;
+    }
+    return out;
+  }
+
+  return { lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });

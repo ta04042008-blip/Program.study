@@ -170,10 +170,15 @@
     renderCourseComplete(catalog, course, progress, done === course.lessons.length && done > 0);
     course.lessons.forEach(function (lesson, idx) {
       var completed = isCompleted(progress, course.id, lesson);
+      var stats = PSProgress.lessonStats(progress, course.id, lesson.id, lesson.exercises);
+      var statText = [];
+      if (stats.attempts) statText.push('採点 ' + stats.attempts + ' 回');
+      if (stats.hints) statText.push('ヒント ' + stats.hints + ' 回');
       list.appendChild(el('li', { className: completed ? 'completed' : '' }, [
         el('a', { href: 'lesson.html?c=' + encodeURIComponent(course.id) + '&l=' + encodeURIComponent(lesson.id) }, [
           el('span', { className: 'num', text: String(idx + 1) }),
           el('span', { className: 'title', text: lesson.title }),
+          el('span', { className: 'stats', text: statText.join('・') }),
           el('span', { className: 'status', text: completed ? '✓ 完了' : '' })
         ])
       ]));
@@ -419,6 +424,11 @@
       if (hintIndex >= hints.length) return;
       $('#hints').appendChild(el('li', { text: hints[hintIndex] }));
       hintIndex++;
+      var p = loadProgress();
+      if ((p[key()] && p[key()].hints || 0) < hintIndex) {
+        p[key()] = Object.assign({}, p[key()], { hints: hintIndex });
+        saveProgress(p);
+      }
       if (hintIndex >= hints.length) hintBtn.disabled = true;
     });
 
@@ -442,6 +452,15 @@
       output.innerHTML = '';
       output.appendChild(el('p', { className: 'muted', text: '実行中…' }));
       var code = editor.value;
+      if (withTests) {
+        // Learning record: count grading runs until the exercise is first passed.
+        var rec = loadProgress();
+        var entry = rec[key()] || {};
+        if (!entry.completed) {
+          rec[key()] = Object.assign({}, entry, { attempts: (entry.attempts || 0) + 1 });
+          saveProgress(rec);
+        }
+      }
       PSRunner.run(code, withTests ? ex().tests : []).then(function (res) {
         buttons.forEach(function (b) { b.disabled = false; });
         if (index !== current) return; // the learner switched exercises while this was running

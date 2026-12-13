@@ -221,6 +221,29 @@ try {
     check(false, 'at least one lesson has a quiz');
   }
 
+  console.log('Learning records');
+  {
+    const c0 = catalog.courses[0];
+    const l0 = c0.lessons.find((l) => sources.get(`${c0.id}/${l.id}`).exercises[0].meta.hints.length > 0);
+    const ex0 = sources.get(`${c0.id}/${l0.id}`).exercises[0];
+    await page.evaluate(() => localStorage.removeItem('ps.progress.v1'));
+    await page.goto(base + `lesson.html?c=${c0.id}&l=${l0.id}`);
+    await page.waitForSelector('#editor');
+    await page.click('#hint-btn');
+    await page.click('#check-btn');
+    await page.waitForSelector('#output .result-fail, #output .result-pass, #output .result-error');
+    await page.fill('#editor', ex0.solution);
+    await page.click('#check-btn');
+    await page.waitForSelector('#output .result-pass');
+    await page.click('#check-btn'); // after passing, further runs are not counted
+    await page.waitForSelector('#output .result-pass');
+    await page.goto(base + 'course.html?c=' + c0.id);
+    await page.waitForSelector('#lesson-list li');
+    const stats = await page.locator('#lesson-list li').nth(c0.lessons.indexOf(l0)).locator('.stats').textContent();
+    check(stats === '採点 2 回・ヒント 1 回', 'course page shows grading runs until pass and hints used (got "' + stats + '")');
+    check((await page.locator('#lesson-list .stats:not(:empty)').count()) === 1, 'lessons without records show no stats');
+  }
+
   console.log('Multi-exercise progress');
   const multiLesson = [...sources.entries()].find(([, l]) => l.exercises.length > 1);
   if (multiLesson) {

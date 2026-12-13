@@ -46,3 +46,24 @@ test('merge never loses completion and keeps the earliest date', () => {
   });
   assert.equal(current['c/a'].code, 'old', 'inputs are not mutated');
 });
+
+test('learning records (attempts / hints) are sanitized and merged by max', () => {
+  const { progress } = P.sanitize({
+    'c/a': { attempts: 3, hints: 2 },
+    'c/b': { attempts: -1, hints: 1.5 },
+    'c/c': { attempts: '4', hints: 0 },
+    'c/d': { attempts: 1e9 }
+  });
+  assert.deepEqual(progress, { 'c/a': { attempts: 3, hints: 2 } });
+  assert.deepEqual(P.merge({ 'c/a': { attempts: 3, hints: 2 } }, { 'c/a': { attempts: 5, hints: 1 }, 'c/b': { hints: 1 } }), {
+    'c/a': { attempts: 5, hints: 2 },
+    'c/b': { hints: 1 }
+  });
+});
+
+test('lessonStats sums every exercise of a lesson', () => {
+  const progress = { 'c/l': { attempts: 2, hints: 1 }, 'c/l#2': { attempts: 4 }, 'c/l#3': { hints: 2 }, 'c/other': { attempts: 9 } };
+  assert.deepEqual(P.lessonStats(progress, 'c', 'l', 3), { attempts: 6, hints: 3 });
+  assert.deepEqual(P.lessonStats(progress, 'c', 'l', 1), { attempts: 2, hints: 1 });
+  assert.deepEqual(P.lessonStats({}, 'c', 'l', 2), { attempts: 0, hints: 0 });
+});

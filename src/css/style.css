@@ -145,6 +145,8 @@ code, pre, textarea { font-family: var(--mono); }
   border-radius: 50%; background: var(--code-bg); font-weight: 700; flex-shrink: 0;
 }
 .lesson-list .title { flex: 1; }
+.lesson-list .stats { color: var(--muted); font-size: 0.82rem; text-align: right; }
+.lesson-list .stats:empty { display: none; }
 .lesson-list .status { color: var(--pass); font-weight: 700; font-size: 0.9rem; }
 .lesson-list li.completed .num { background: var(--pass); color: var(--on-pass); }
 
@@ -236,3 +238,9 @@ button small { font-weight: 400; opacity: 0.8; }
   padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); text-decoration: none; color: var(--text);
 }
 .lesson-nav a.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); margin-left: auto; font-weight: 700; }
+
+/* Narrow screens: learning records go on their own line under the lesson title. */
+@media (max-width: 600px) {
+  .lesson-list li a { flex-wrap: wrap; row-gap: 2px; }
+  .lesson-list .stats { order: 3; flex-basis: 100%; text-align: left; padding-left: calc(2em + 14px); }
+}
