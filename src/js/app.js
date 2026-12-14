@@ -87,6 +87,23 @@
       list.appendChild(card);
     });
     if (!catalog.courses.length) list.appendChild(el('p', { text: '公開中のコースはまだありません。' }));
+    renderReview(catalog, progress);
+  }
+
+  function renderReview(catalog, progress) {
+    var items = PSProgress.reviewCandidates(progress, catalog, 3);
+    var list = $('#review-list');
+    list.innerHTML = '';
+    $('#review').hidden = !items.length;
+    items.forEach(function (item) {
+      var stats = [];
+      if (item.attempts) stats.push('採点 ' + item.attempts + ' 回');
+      if (item.hints) stats.push('ヒント ' + item.hints + ' 回');
+      list.appendChild(el('li', {}, [
+        el('a', { href: 'lesson.html?c=' + encodeURIComponent(item.courseId) + '&l=' + encodeURIComponent(item.lessonId), text: item.lessonTitle }),
+        el('span', { className: 'muted', text: '（' + item.courseTitle + '）' + stats.join('・') })
+      ]));
+    });
   }
 
   function setupDataTools(catalog) {

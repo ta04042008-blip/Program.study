@@ -67,3 +67,25 @@ test('lessonStats sums every exercise of a lesson', () => {
   assert.deepEqual(P.lessonStats(progress, 'c', 'l', 1), { attempts: 2, hints: 1 });
   assert.deepEqual(P.lessonStats({}, 'c', 'l', 2), { attempts: 0, hints: 0 });
 });
+
+test('reviewCandidates picks completed lessons that needed many runs or hints', () => {
+  const catalog = { courses: [
+    { id: 'a', title: 'A', lessons: [{ id: 'l1', title: 'L1', exercises: 1 }, { id: 'l2', title: 'L2', exercises: 2 }, { id: 'l3', title: 'L3', exercises: 1 }] },
+    { id: 'b', title: 'B', lessons: [{ id: 'm1', title: 'M1', exercises: 1 }, { id: 'm2', title: 'M2', exercises: 1 }, { id: 'm3', title: 'M3' }] }
+  ] };
+  const progress = {
+    'a/l1': { completed: true, attempts: 1 },                // first try: score 0
+    'a/l2': { completed: true, attempts: 2 }, 'a/l2#2': { completed: true, attempts: 3, hints: 1 }, // 5 - 2 + 2 = 5
+    'a/l3': { attempts: 9, hints: 3 },                       // not completed
+    'b/m1': { completed: true, attempts: 3 },                // 2
+    'b/m2': { completed: true, attempts: 1, hints: 1 },      // 2 (tie with m1, later in catalog)
+    'b/m3': { completed: true, attempts: 8 }                 // 7
+  };
+  const r = P.reviewCandidates(progress, catalog, 3);
+  assert.deepEqual(r.map((c) => c.lessonId), ['m3', 'l2', 'm1']);
+  assert.deepEqual(r[1], { courseId: 'a', courseTitle: 'A', lessonId: 'l2', lessonTitle: 'L2', attempts: 5, hints: 1, score: 5 });
+  assert.equal(P.reviewCandidates(progress, catalog, 10).length, 4);
+  assert.deepEqual(P.reviewCandidates({ 'a/l2': { completed: true, attempts: 9 } }, catalog), [], 'every exercise must be completed');
+  assert.deepEqual(P.reviewCandidates({}, catalog), []);
+  assert.deepEqual(P.reviewCandidates({ 'a/l1': { completed: true, attempts: 2 } }, catalog), [], 'one extra run is not enough');
+});

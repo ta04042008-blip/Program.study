@@ -113,5 +113,30 @@
     return out;
   }
 
-  return { lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  // Lessons worth reviewing: completed lessons that took several grading runs or hints.
+  // score = extra grading runs (attempts beyond the exercise count) + 2 per hint; lessons scoring below 2 are left out.
+  // Highest score first; ties keep catalog order. catalog: { courses: [{ id, title, lessons: [{ id, title, exercises }] }] }
+  var REVIEW_MIN_SCORE = 2;
+  function reviewCandidates(progress, catalog, limit) {
+    var out = [];
+    var order = 0;
+    (catalog.courses || []).forEach(function (course) {
+      (course.lessons || []).forEach(function (lesson) {
+        var n = Math.max(1, lesson.exercises || 1);
+        for (var i = 0; i < n; i++) {
+          var e = progress[course.id + '/' + lesson.id + (i === 0 ? '' : '#' + (i + 1))];
+          if (!e || !e.completed) return;
+        }
+        var stats = lessonStats(progress, course.id, lesson.id, n);
+        var score = Math.max(0, stats.attempts - n) + 2 * stats.hints;
+        if (score < REVIEW_MIN_SCORE) return;
+        out.push({ courseId: course.id, courseTitle: course.title, lessonId: lesson.id, lessonTitle: lesson.title,
+          attempts: stats.attempts, hints: stats.hints, score: score, order: order++ });
+      });
+    });
+    out.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+    return out.slice(0, limit === undefined ? 3 : limit).map(function (c) { delete c.order; return c; });
+  }
+
+  return { reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });

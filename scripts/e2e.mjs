@@ -61,6 +61,7 @@ try {
   await page.goto(base + 'index.html');
   await page.waitForSelector('#course-list .card');
   check(await page.locator('#course-list .card').count() === catalog.courses.length, 'all courses listed');
+  check(!(await page.locator('#review').isVisible()), 'no review suggestions before any progress');
 
   for (const course of catalog.courses) {
     console.log(`Course ${course.id}`);
@@ -139,6 +140,27 @@ try {
     check(await page.locator('#lesson-list').isVisible() && await page.locator('.site-header').isVisible(), 'print: unfinished course prints as usual');
     await page.emulateMedia({ media: 'screen' });
     }
+  }
+
+  console.log('Review suggestions');
+  {
+    const course = catalog.courses[0];
+    const lesson = course.lessons[0];
+    await page.evaluate((key) => {
+      const p = JSON.parse(localStorage.getItem('ps.progress.v1'));
+      p[key] = Object.assign({}, p[key], { attempts: 4, hints: 1 });
+      localStorage.setItem('ps.progress.v1', JSON.stringify(p));
+    }, course.id + '/' + lesson.id);
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check(await page.locator('#review').isVisible(), 'lessons that needed many runs are suggested for review');
+    const link = page.locator('#review-list a').first();
+    check((await link.textContent()) === lesson.title, 'the most-struggled lesson comes first');
+    check((await page.locator('#review-list li').first().textContent()).includes('採点 4 回・ヒント 1 回'), 'review shows the runs and hints');
+    check(await page.locator('#review-list li').count() <= 3, 'at most three suggestions');
+    await link.click();
+    await page.waitForSelector('#lesson-title');
+    check(page.url().includes('l=' + lesson.id), 'review link opens the lesson');
   }
 
   console.log('Progress export / import');
