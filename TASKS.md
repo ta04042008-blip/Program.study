@@ -22,7 +22,7 @@
 
 ## 完了
 
-- [x] P3 T-062 色のコントラスト検査 — tests/contrast.test.mjs。style.css の色（ライト・ダーク両方）の文字と背景の 20 組と、ファイルタブ・DOM 演習のページ（sandbox.css）の固定色が WCAG AA（4.5:1）を満たすことを検査。現状すべて合格
+- [x] P3 T-062 色のコントラスト検査 — 既存の tests/contrast.test.mjs（T-023）で配色トークンは検査済みだったため、未検査だったファイルタブ（style.css の固定色）と DOM 演習のページ（sandbox.css）の色を追加。すべて AA（4.5:1）を満たす
 - [x] P2 T-061 複数ファイルの演習のエラー行番号 — 調査の結果、現在のエラー表示はもともと行番号を含まない（メッセージのみ）ため、まとめたスクリプトの行番号がずれて見える問題は起きない。行番号の表示そのものは T-066 として起票
 - [x] P3 T-060 JavaScript 中級：08-modules — export / import { } / export default（演習 2 つ：math.js と main.js、読み取り専用の prices.js を含む 3 ファイル）。用語「モジュール」。E2E のオフライン検査を複数ファイルの演習に対応
 - [x] P3 T-059 複数ファイルの演習 — meta の "files"（最後が入口、{ name, readonly } で読み取り専用）と starter.<名前>.js / solution.<名前>.js。validate は PSModules でまとめて実行検査、文法・難易度の検査は全ファイルを連結した本文で行う。build は各ファイルの初期コードを公開（模範解答は含めない）。画面はファイルのタブ（矢印キー対応・読み取り専用・ラベルにファイル名）、下書きは code に JSON で保存。テスト用教材 tests/fixtures/module-content と E2E を追加

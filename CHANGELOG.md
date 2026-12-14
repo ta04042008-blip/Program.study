@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Added
-- 色のコントラスト（WCAG AA）のユニットテスト（ライト・ダーク両方）
+- 色のコントラスト検査に、ファイルタブと DOM 演習のページの色を追加
 - レッスン「モジュール：ファイルを分けて import / export」（js-intermediate/08-modules、演習 2 つ・複数ファイル）
 - 複数ファイルの演習（ファイルのタブ、読み取り専用ファイル、import / export の誤りの日本語表示）
 - 複数ファイルの演習のための疑似モジュール変換（src/js/modules.js。import / export を 1 つのスクリプトにまとめる）
