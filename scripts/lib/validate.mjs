@@ -1,4 +1,5 @@
 // Semantic validation of course content. Pure function: returns a report, never exits.
+import { checkBodyOutputs } from './body-outputs.mjs';
 import { createRequire } from 'node:module';
 import { runCode } from './node-runner.mjs';
 import { loadContent, exerciseFiles, exerciseMetas } from './content.mjs';
@@ -216,6 +217,11 @@ export function validateLesson(courseId, lesson, runtime = 'js') {
     errors.push(`body.md が短すぎます（${MIN_BODY_CHARS}文字以上）`);
   }
   validateQuiz(meta.quiz, errors);
+  if (runtime !== 'dom' && isNonEmptyString(lesson.body)) {
+    for (const p of checkBodyOutputs(lesson.body)) {
+      warnings.push(`body.md のコード例 ${p.block} の ${p.line} 行目：出力コメント「${p.expected}」が実際の表示「${p.actual}」と違います`);
+    }
+  }
   if (meta.exercise !== undefined && meta.exercises !== undefined) errors.push('exercise と exercises は同時に指定できません');
   const exercises = lessonExercises(lesson);
   if (exercises.length === 0) {

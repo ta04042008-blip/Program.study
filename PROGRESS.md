@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-076 まで完了）
-- 次の一手：`npm run next` → T-077（本文の出力コメントの自動検査）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 現在のタスク：なし（T-077 まで完了）
+- 次の一手：`npm run next` → T-078（アルゴリズム入門 10：幅優先探索）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -19,7 +19,7 @@
   - 進捗キー：演習 1 は従来どおり `course/lesson`、演習 2 以降は `course/lesson#N`。レッスン完了 = 全演習完了（catalog の lessons[].exercises で件数を持つ）。
   - 教材は「それまでのレッスンで習った文法だけ」で解けるようにする（例：13-practice では some/find/スプレッド構文を使わず filter(...).length で代用）。
   - エディタのキー処理（app.js の keydown）：Esc→Tab で外へ移動（tabIndents）、IME 変換中（isComposing / keyCode 229）は何もしない、setRangeText の後は input イベントを手動で発火する。
-  - 本文のコード例の出力コメントは必ず node で実行して確かめる（14-math で 1980 * 1.1 の誤差の例が誤っていたのを発見）。
+  - 本文のコード例の出力コメント（`console.log(x); // 5`）は validate が実際に実行して照合し、違えば警告する（T-077、scripts/lib/body-outputs.mjs）。文字列は引用符なしで書く。補足は末尾に全角かっこ（例：`// 0.30（文字列）`）。ループ内や実行されない行は照合しない。
   - course.json は JSON として編集する（整形済みのため sed での置換は効かない）。
   - course.json の `prerequisites`（コース ID の配列）を書くと、前提コースで導入済みの文法は「習った」扱いになり、コース一覧・コースページに前提として表示される。
   - アルゴリズム入門の演習では組み込みメソッド（indexOf/findIndex、Math.max/min、sort）をテスト内で上書きして、自力実装を確認している。
@@ -47,6 +47,7 @@
 
 ## 判断ログ（軽微な仕様の補完）
 
+- 2026-12-14：本文の出力コメントの検査（T-077）は警告にした（エラーにすると説明用のコメントで公開が止まるため）。照合するのは console.log と同じ行の // コメントで、1 回だけ実行された行のみ。14-math の `"0.30"` はサイトの表示（引用符なし）と食い違っていたので `0.30（文字列）` に直した。
 - 2026-12-14：目次（T-076）の見出し id は Markdown レンダラではなく画面側で sec-1, sec-2… と連番で付けた（本文由来の文字列を id に使わないので安全・重複なし）。表示は本文の見出しが 3 つ以上のレッスンだけ。
 - 2026-12-14：復習のおすすめ（T-072）の基準は「採点回数 − 演習数 ＋ ヒント数×2 が 2 以上」。初回で合格したレッスンは出さない。
 - 2026-12-14：Map / Set の演習を作る際、コンソール表示が `{}` になること・deepEqual が中身を比べないことを発見し、同じタスク内で修正した。

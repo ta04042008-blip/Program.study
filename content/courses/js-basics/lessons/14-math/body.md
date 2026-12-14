@@ -40,8 +40,8 @@ console.log(zeroToNine, oneToTen);
 ```js
 const sum = 0.1 + 0.2;
 console.log(sum);              // 0.30000000000000004（小数の計算誤差）
-console.log(sum.toFixed(2));   // "0.30"
-console.log((2 / 3).toFixed(2)); // "0.67"
+console.log(sum.toFixed(2));   // 0.30（文字列）
+console.log((2 / 3).toFixed(2)); // 0.67（文字列）
 ```
 
 > `toFixed` の結果は文字列です。表示するときに使い、計算には元の数値か `Math.round` を使いましょう。
