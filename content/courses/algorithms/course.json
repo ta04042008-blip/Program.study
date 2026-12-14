@@ -14,6 +14,7 @@
     "03-bubble-sort",
     "04-recursion",
     "05-binary-search",
-    "06-insertion-sort"
+    "06-insertion-sort",
+    "07-stack-queue"
   ]
 }

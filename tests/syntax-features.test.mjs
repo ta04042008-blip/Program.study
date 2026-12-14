@@ -130,3 +130,9 @@ test('import and export statements are detected', () => {
   }
   assert.ok(!detectFeatures('const s = "import { a } from x"; // export default').some((id) => id.startsWith('module-')));
 });
+
+test('pop and shift are detected', () => {
+  assert.ok(detectFeatures('const top = stack.pop();').includes('array-pop-shift'));
+  assert.ok(detectFeatures('const first = queue.shift();').includes('array-pop-shift'));
+  assert.ok(!detectFeatures('const s = "a.pop()";').includes('array-pop-shift'));
+});

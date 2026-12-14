@@ -15,6 +15,7 @@ export const FEATURES = [
   { id: 'for', label: 'for 文', re: /\bfor\s*\(\s*(let|var|;)/ },
   { id: 'increment', label: '++ / += などの複合代入', re: /\+\+|--|[+\-*/%]=(?!=)/ },
   { id: 'array-push', label: 'push', re: /\.push\s*\(/ },
+  { id: 'array-pop-shift', label: 'pop / shift（配列から取り出す）', re: /\.(pop|shift)\s*\(/ },
   { id: 'length', label: 'length', re: /\.length\b/ },
   { id: 'for-of', label: 'for...of', re: /\bfor\s*\(\s*(const|let)\s+\w+\s+of\b/ },
   { id: 'string-methods', label: '文字列メソッド（trim / split / slice / includes / toUpperCase / toLowerCase）', re: /\.(trim|split|slice|includes|toUpperCase|toLowerCase)\s*\(/ },

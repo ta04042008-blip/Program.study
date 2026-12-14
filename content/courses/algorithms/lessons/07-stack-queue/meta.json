@@ -1,0 +1,85 @@
+{
+  "id": "07-stack-queue",
+  "title": "スタックとキュー：取り出す順番が決まった入れ物",
+  "status": "published",
+  "objectives": [
+    "スタック（最後に入れたものから取り出す）とキュー（最初に入れたものから取り出す）のちがいを説明できる",
+    "配列の push / pop / shift でスタックとキューを作れる",
+    "スタックを使って、かっこの対応を調べられる"
+  ],
+  "introduces": [
+    "array-pop-shift"
+  ],
+  "quiz": [
+    {
+      "question": "空の配列に push で 1, 2, 3 の順に入れてから pop を 1 回すると、取り出されるのは？",
+      "choices": [
+        "1",
+        "3",
+        "2"
+      ],
+      "answer": 1,
+      "explanation": "pop は配列の最後（最後に入れたもの）を取り出します。スタックは「最後に入れたものから」取り出す入れ物です。"
+    },
+    {
+      "question": "お店の行列（先に並んだ人から案内する）を配列で表すとき、案内する人を取り出すのに使うのは？",
+      "choices": [
+        "pop",
+        "shift",
+        "push"
+      ],
+      "answer": 1,
+      "explanation": "shift は配列の最初（最初に入れたもの）を取り出します。先に来たものから順に処理するのがキューです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "かっこの対応",
+      "hints": [
+        "for (const ch of text) で 1 文字ずつ調べ、開きかっこなら stack.push(ch); します。",
+        "閉じかっこのときは、stack.length === 0（開いていない）か、stack.pop() !== pairs[ch]（対応が違う）なら return false; です。",
+        "ループのあと、まだ閉じていないかっこが残っていないか（stack.length === 0）を返します。"
+      ],
+      "tests": [
+        {
+          "name": "正しく対応している",
+          "code": "assert.equal(isBalanced('(a[b]{c})'), true); assert.equal(isBalanced('{[()()]}'), true); assert.equal(isBalanced('f(x[0])'), true);"
+        },
+        {
+          "name": "閉じる順番が違うと false",
+          "code": "assert.equal(isBalanced('([)]'), false); assert.equal(isBalanced('{(})'), false);"
+        },
+        {
+          "name": "閉じていない・開いていないと false",
+          "code": "assert.equal(isBalanced('(('), false); assert.equal(isBalanced('())'), false); assert.equal(isBalanced(')('), false); assert.equal(isBalanced('[a'), false);"
+        },
+        {
+          "name": "かっこがなければ true",
+          "code": "assert.equal(isBalanced(''), true); assert.equal(isBalanced('abc'), true);"
+        }
+      ]
+    },
+    {
+      "title": "お店の受付",
+      "hints": [
+        "for (const command of commands) で命令を順に調べ、const parts = command.split(\" \"); で分けます。",
+        "parts[0] が \"来店\" なら queue.push(parts[1]); です。",
+        "parts[0] が \"案内\" で queue.length > 0 なら、seated.push(queue.shift()); で先頭の人を案内します。"
+      ],
+      "tests": [
+        {
+          "name": "並んだ順に案内する",
+          "code": "assert.deepEqual(seatGuests(['来店 たろう', '来店 はなこ', '案内', '来店 じろう', '案内']), ['たろう', 'はなこ']); assert.deepEqual(seatGuests(['来店 A', '来店 B', '来店 C', '案内', '案内', '案内']), ['A', 'B', 'C']);"
+        },
+        {
+          "name": "列が空のときの案内は何もしない",
+          "code": "assert.deepEqual(seatGuests(['案内', '来店 たろう', '案内', '案内']), ['たろう']);"
+        },
+        {
+          "name": "案内されていない人は含めない",
+          "code": "assert.deepEqual(seatGuests(['来店 たろう', '来店 はなこ']), []); assert.deepEqual(seatGuests([]), []);"
+        }
+      ]
+    }
+  ]
+}

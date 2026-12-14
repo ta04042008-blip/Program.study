@@ -7,7 +7,6 @@
 ## 進行中・未着手
 
 - [ ] P3 T-066 エラーの行番号表示 — 実行時エラー・構文エラーに「3 行目」（複数ファイルなら「main.js の 3 行目」）を添える。Worker と DOM サンドボックスでスタックトレースから行を取り出せるか（ブラウザ差）を調べ、取れない場合は表示しない
-- [ ] P3 T-065 アルゴリズム入門 07：スタックとキュー — 配列の push/pop/shift で実装し、かっこの対応チェックに応用
 
 
 ## 要確認（人間）
@@ -20,6 +19,7 @@
 
 ## 完了
 
+- [x] P3 T-065 アルゴリズム入門 07：スタックとキュー — 07-stack-queue（push / pop / shift、かっこの対応チェックとお店の受付の演習 2 つ）。文法 ID array-pop-shift
 - [x] P3 T-064 DOM 操作入門 06：表示の切り替え — 06-toggle（hidden・setAttribute / getAttribute・dataset、アコーディオンとタブの演習 2 つ、aria-expanded / aria-selected も切り替え）。文法 ID dom-attr。あわせて validate に「ハーネスにない assert メソッド（assert.notEqual など）を使ったテスト」の検出を追加（Node で実行しない DOM 演習でも事前に見つかる）
 - [x] P3 T-063 配信サイズの上限 — scripts/lib/budget.mjs（合計 1.5 MB、JS 50 KB・CSS 25 KB・レッスン JSON 50 KB・検索 300 KB、ページ＋読み込む JS/CSS 150 KB）。build は超えたら警告、tests/budget.test.mjs が DOM コースを含む一時ビルドで上限内であることを検査。現状：合計 0.48 MB、最大のページは lesson.html の 87 KB
 - [x] P3 T-062 色のコントラスト検査 — 既存の tests/contrast.test.mjs（T-023）で配色トークンは検査済みだったため、未検査だったファイルタブ（style.css の固定色）と DOM 演習のページ（sandbox.css）の色を追加。すべて AA（4.5:1）を満たす
