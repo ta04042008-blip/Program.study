@@ -1,15 +1,15 @@
 # PROGRESS — 進捗と引き継ぎ
 
-## 現在の状態（2026-12-13）
+## 現在の状態（2026-12-14）
 
-- フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 6・JavaScript 中級 7 レッスン（3 コース）（全レッスンにクイズ、複数演習あり）、用語集 59 語を公開可能な状態で収録。
-- `npm run check`：validate 28/28 合格、ユニットテスト全件合格、ビルド成功。
-- `npm run e2e`：全チェック合格（全教材を UI 上で模範解答により合格、無限ループ停止、構文エラー表示、DOM 非接触、375px で横はみ出しなし、オフライン動作、非同期の採点、スクリーンリーダー向け読み上げ、コンソールエラーなし）。
+- フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 9・JavaScript 中級 11・DOM 操作入門 7 レッスン（4 コース。DOM 操作入門は H-004 の承認まで非公開）、用語集 73 語。
+- `npm run check`：validate 42/42 合格、ユニットテスト 193 件合格、ビルド成功。`npm run validate:dom`：DOM 7 レッスン合格。
+- `npm run e2e`：全チェック合格（全教材を UI 上で模範解答により合格、DOM コース、複数ファイルの演習、エラーの場所、修了記録の印刷、目次、復習のおすすめ、オフライン、375px、アクセシビリティ、コンソールエラーなし）。
 
 ## 引き継ぎ（次のセッションはここから）
 
 - 現在のタスク：なし（T-076 まで完了）
-- 次の一手：`npm run next` → T-076（レッスン本文の目次）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 次の一手：`npm run next` → T-077（本文の出力コメントの自動検査）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -76,6 +76,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
+| 2026-12-14 12:20 UTC | Claude Code（定期実行） | T-067（ブラウザの構文エラーの行番号）・T-068（DOM 07 クイズアプリ）・T-069（アルゴリズム 08 選択ソート）・T-070（中級 09 エラー処理の応用）・T-071（修了記録の印刷）・T-072（復習のおすすめ）・T-073（アルゴリズム 09 マージソート）・T-074（中級 10 Map と Set。Map/Set の表示と比較の不具合も修正）・T-075（中級 11 クラスの継承）・T-076（レッスンの目次）完了、T-072〜T-080 を起票 |
 | 2026-12-14 00:20 / 06:20 UTC（遅れて実行、1 回分として処理） | Claude Code（定期実行） | T-061（調査のみ）・T-062（コントラスト検査の追加。既存ファイルの誤上書きを復元）・T-063（配信サイズの上限）・T-064（DOM 06 表示の切り替え、使えない assert の検出）・T-065（アルゴリズム 07 スタックとキュー）・T-066（エラーの場所の表示）完了、T-061〜T-071・H-005 を起票 |
 | 2026-12-13 18:20 UTC | Claude Code（定期実行） | T-058（疑似モジュール変換）・T-059（複数ファイルの演習）・T-060（JavaScript 中級 08 モジュール）完了 |
 | 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-050 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行、DOM 演習の検査、プレビュー表示）、T-051（DOM 操作入門の最初の 3 レッスン）・T-052（DOM 演習のオフライン時の表示）・T-053（DOM コースの実画面 E2E）・T-054（フォームと入力チェック）・T-055（やることリストの総合演習）・T-057（DOM 演習のオフライン対応）・T-056（モジュールの設計）完了、T-047〜T-060・H-004 を起票 |
