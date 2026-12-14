@@ -9,7 +9,7 @@
 ## 引き継ぎ（次のセッションはここから）
 
 - 現在のタスク：なし（T-060 まで完了）
-- 次の一手：未着手タスクなし → ROADMAP から次のタスクを起こす。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 次の一手：`npm run next` → T-067（ブラウザでの構文エラーの行番号の調査）。T-067〜T-071 を起票済み。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -72,6 +72,8 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
+| 2026-12-14 00:20 / 06:20 UTC（遅れて実行、1 回分として処理） | Claude Code（定期実行） | T-061（調査のみ）・T-062（コントラスト検査の追加。既存ファイルの誤上書きを復元）・T-063（配信サイズの上限）・T-064（DOM 06 表示の切り替え、使えない assert の検出）・T-065（アルゴリズム 07 スタックとキュー）・T-066（エラーの場所の表示）完了、T-061〜T-071・H-005 を起票 |
+| 2026-12-13 18:20 UTC | Claude Code（定期実行） | T-058（疑似モジュール変換）・T-059（複数ファイルの演習）・T-060（JavaScript 中級 08 モジュール）完了 |
 | 2026-12-13 12:20 UTC | Claude Code（定期実行） | T-045〜T-050 完了（JavaScript 中級の総合演習、Markdown の表、DOM コースの設計、ループガード、サンドボックス実行、DOM 演習の検査、プレビュー表示）、T-051（DOM 操作入門の最初の 3 レッスン）・T-052（DOM 演習のオフライン時の表示）・T-053（DOM コースの実画面 E2E）・T-054（フォームと入力チェック）・T-055（やることリストの総合演習）・T-057（DOM 演習のオフライン対応）・T-056（モジュールの設計）完了、T-047〜T-060・H-004 を起票 |
 | 2026-12-13 06:20 UTC | Claude Code（定期実行） | T-027〜T-044 完了（アルゴリズム入門コース新設・再帰・二分探索・挿入ソート、JavaScript 中級コース新設、スクリーンリーダー対応、難易度の段差チェック、ホーム画面に追加、非同期処理（採点ハーネス対応＋レッスン）、配列メソッドの応用、オフライン対応、学習の記録）、T-034〜T-040 を起票 |
 | 2026-12-13 00:20 UTC | Claude Code（定期実行） | T-019〜T-026 完了、T-027〜T-033 を起票 |
