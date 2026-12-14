@@ -1,0 +1,76 @@
+{
+  "id": "07-quiz-app",
+  "title": "総合演習：クイズアプリを作る",
+  "status": "published",
+  "allowDifficultyStep": true,
+  "objectives": [
+    "データ（オブジェクトの配列）から画面を作り、操作に合わせて作り直せる",
+    "状態（何問目か・得点）を変数で管理し、表示に反映できる",
+    "disabled で、もう押せないボタンを区別できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "問題を配列 quiz にまとめておく利点は？",
+      "choices": [
+        "画面の処理を変えずに問題を増やしたり変えたりできる",
+        "プログラムが必ず速くなる",
+        "HTML を書かなくてよくなる"
+      ],
+      "answer": 0,
+      "explanation": "データと画面を作る処理を分けておくと、データを増やすだけでアプリを大きくできます。"
+    },
+    {
+      "question": "for (let i = 0; i < 3; i++) の中で作ったボタンのクリックの関数で i を使うと？",
+      "choices": [
+        "いつも 3 になる",
+        "そのボタンを作ったときの番号（0・1・2）になる",
+        "エラーになる"
+      ],
+      "answer": 1,
+      "explanation": "for の let は 1 回ごとに別の変数になるため、それぞれの関数は自分の番号を覚えています。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "1 問目に答える",
+      "hints": [
+        "for (let i = 0; i < q.choices.length; i++) の中で button を作り、classList.add(\"choice\")・textContent = q.choices[i] を設定して choices.appendChild(button) します。",
+        "button.addEventListener(\"click\", () => { answer(i); }); で、押したボタンの番号を answer に渡します。",
+        "answer の最後で for (const button of document.querySelectorAll(\".choice\")) { button.disabled = true; } とし、next.hidden = false; にします。"
+      ],
+      "tests": [
+        {
+          "name": "1 問目と選択肢のボタンが表示される",
+          "code": "const choiceButtons = () => document.querySelectorAll('#choices .choice'); const pick = (label) => { for (const b of choiceButtons()) { if (b.textContent === label) { b.click(); return true; } } return false; }; const text = (s) => document.querySelector(s).textContent; assert.equal(text('#progress'), '1 / 3 問目'); assert.equal(text('#question'), '1 + 2 * 3 は？'); const labels = []; for (const b of choiceButtons()) labels.push(b.textContent); assert.deepEqual(labels, ['9', '7', '5']);"
+        },
+        {
+          "name": "正解を押すと「正解！」と表示され、ボタンが押せなくなる",
+          "code": "const choiceButtons = () => document.querySelectorAll('#choices .choice'); const pick = (label) => { for (const b of choiceButtons()) { if (b.textContent === label) { b.click(); return true; } } return false; }; const text = (s) => document.querySelector(s).textContent; assert.ok(pick('7'), '「7」のボタンがありません'); assert.equal(text('#feedback'), '正解！'); assert.equal(score, 1); for (const b of choiceButtons()) assert.ok(b.disabled, 'ボタンが押せるままです'); assert.equal(document.querySelector('#next').hidden, false, '#next が表示されていません');"
+        },
+        {
+          "name": "まちがえると正解を表示する",
+          "code": "const choiceButtons = () => document.querySelectorAll('#choices .choice'); const pick = (label) => { for (const b of choiceButtons()) { if (b.textContent === label) { b.click(); return true; } } return false; }; const text = (s) => document.querySelector(s).textContent; showQuestion(); assert.equal(document.querySelector('#next').hidden, true); const before = score; assert.ok(pick('9'), '「9」のボタンがありません'); assert.equal(text('#feedback'), 'ざんねん！ 正解は「7」'); assert.equal(score, before, 'まちがえたのに score が増えています'); assert.equal(document.querySelector('#next').hidden, false);"
+        }
+      ]
+    },
+    {
+      "title": "最後まで遊べるようにする",
+      "hints": [
+        "next.addEventListener(\"click\", () => { current++; ... }); の中で、current < quiz.length なら showQuestion(); を呼びます。",
+        "終わったら progress.textContent = \"おわり\"; とし、問題・選択肢・フィードバックを \"\" に、next.hidden = true; にします。",
+        "const result = document.querySelector(\"#result\"); を用意し、result.textContent = quiz.length + \" 問中 \" + score + \" 問正解！\"; と result.hidden = false; を書きます。"
+      ],
+      "tests": [
+        {
+          "name": "「次の問題へ」で 2 問目が表示される",
+          "code": "const choiceButtons = () => document.querySelectorAll('#choices .choice'); const pick = (label) => { for (const b of choiceButtons()) { if (b.textContent === label) { b.click(); return true; } } return false; }; const text = (s) => document.querySelector(s).textContent; assert.ok(pick('7')); document.querySelector('#next').click(); assert.equal(text('#progress'), '2 / 3 問目'); assert.equal(text('#question'), '配列の最後に要素を足すメソッドは？'); assert.equal(text('#feedback'), ''); for (const b of choiceButtons()) assert.ok(!b.disabled, '新しい問題のボタンが押せません');"
+        },
+        {
+          "name": "最後まで答えると結果を表示する",
+          "code": "const choiceButtons = () => document.querySelectorAll('#choices .choice'); const pick = (label) => { for (const b of choiceButtons()) { if (b.textContent === label) { b.click(); return true; } } return false; }; const text = (s) => document.querySelector(s).textContent; assert.equal(text('#progress'), '2 / 3 問目', '前のテストの続きから始めます'); assert.ok(pick('pop')); document.querySelector('#next').click(); assert.ok(pick('===')); document.querySelector('#next').click(); assert.equal(text('#progress'), 'おわり'); assert.equal(document.querySelector('#result').hidden, false, '#result が表示されていません'); assert.equal(text('#result'), '3 問中 2 問正解！'); assert.equal(document.querySelector('#next').hidden, true); assert.equal(choiceButtons().length, 0, '選択肢が残っています');"
+        }
+      ]
+    }
+  ]
+}

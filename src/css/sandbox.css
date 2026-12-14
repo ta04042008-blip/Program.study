@@ -19,3 +19,7 @@ form label { display: block; margin: 6px 0; }
 .tab-list { display: flex; gap: 4px; margin: 8px 0; }
 .tab-button[aria-selected="true"] { font-weight: bold; border-bottom: 3px solid #2557d6; }
 .panel { padding: 8px; border: 1px solid #dde1e8; }
+.quiz-question { font-weight: bold; font-size: 1.1em; }
+.quiz-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.choice { min-width: 4em; }
+.quiz-result { font-size: 1.2em; font-weight: bold; color: #065f46; }
