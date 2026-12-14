@@ -98,6 +98,31 @@
    * a test that does not settle within TEST_TIMEOUT_MS fails. When all tests are
    * done the program calls __report.finish().
    */
+  // buildProgram puts the learner's code on this line of the program (the lines before it are fixed).
+  var USER_CODE_LINE = 6;
+
+  function lineCount(code) { return String(code).split('\n').length; }
+
+  /**
+   * Line of the learner's code (1-based) where error e happened, from its stack, or null.
+   * Chrome / Node: "<anonymous>:LINE:COL" (eval, vm). Firefox: "> eval:LINE:COL" or e.lineNumber.
+   * Frames outside the learner's code (tests, the harness) are skipped.
+   */
+  function errorLine(e, userLines) {
+    if (!e || typeof e !== 'object' || !userLines) return null;
+    var candidates = [];
+    var re = /(?:<anonymous>|> eval|> Function):(\d+)/g;
+    var m;
+    var stack = typeof e.stack === 'string' ? e.stack : '';
+    while ((m = re.exec(stack)) !== null) candidates.push(Number(m[1]));
+    if (!candidates.length && typeof e.lineNumber === 'number') candidates.push(e.lineNumber);
+    for (var i = 0; i < candidates.length; i++) {
+      var line = candidates[i] - USER_CODE_LINE + 1;
+      if (line >= 1 && line <= userLines) return line;
+    }
+    return null;
+  }
+
   function buildProgram(userCode, tests) {
     var parts = [];
     parts.push('(function (console, assert, __report) {');
@@ -133,12 +158,14 @@
     parts.push('})(__console, __assert, __report);');
     return parts.join('\n');
   }
-  function createEnv(tests) {
+  /** options.code: the learner's code, to tell which lines of an error's stack are theirs. */
+  function createEnv(tests, options) {
+    var userLines = options && typeof options.code === 'string' ? lineCount(options.code) : 0;
     var logs = [];
     var results = (tests || []).map(function (t) {
       return { name: t.name, passed: false, message: '未実行' };
     });
-    var state = { phase: 'init', logs: logs, results: results, finished: false, timedOut: false };
+    var state = { phase: 'init', logs: logs, results: results, finished: false, timedOut: false, userLines: userLines };
     var consoleObj = {
       log: function () {
         var args = Array.prototype.slice.call(arguments);
@@ -171,6 +198,8 @@
       fail: function (i, e) {
         results[i].passed = false;
         results[i].message = e && e.message ? (e.name === 'AssertionError' ? e.message : e.name + ': ' + e.message) : String(e);
+        var line = e && e.name !== 'AssertionError' ? errorLine(e, userLines) : null;
+        if (line) results[i].line = line;
       }
     };
     return { console: consoleObj, assert: assert, report: report, state: state };
@@ -187,6 +216,8 @@
     if (error) {
       var where = state.phase === 'init' ? '構文エラー' : state.phase === 'user' ? '実行時エラー' : 'エラー';
       out.error = where + ': ' + (error.message || String(error));
+      var line = errorLine(error, state.userLines);
+      if (line) out.errorLine = line;
     }
     out.passed = !out.error && state.phase === 'done' && out.results.length > 0 &&
       out.results.every(function (r) { return r.passed; });
@@ -198,6 +229,8 @@
     deepEqual: deepEqual,
     assert: assert,
     buildProgram: buildProgram,
+    errorLine: errorLine,
+    USER_CODE_LINE: USER_CODE_LINE,
     TEST_TIMEOUT_MS: TEST_TIMEOUT_MS,
     createEnv: createEnv,
     summarize: summarize

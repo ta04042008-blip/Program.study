@@ -216,6 +216,7 @@ button small { font-weight: 400; opacity: 0.8; }
 .tab { border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; background: transparent; padding: 6px 12px; color: var(--muted); }
 .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
 .tab.done { color: var(--pass); }
+.error-location { margin: -4px 0 8px; color: var(--fail); font-weight: 600; }
 .file-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
 .file-tab { font-family: var(--mono); font-size: 0.85rem; border: 1px solid var(--border); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--bg, #f3f4f6); padding: 4px 10px; color: var(--muted); }
 .file-tab[aria-selected="true"] { background: #1e2433; color: #ffffff; border-color: #1e2433; }

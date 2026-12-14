@@ -90,3 +90,21 @@ test('mistakes are explained in Japanese', () => {
   assert.match(err([{ name: 'm.js', code: 'export const { a, b } = obj;' }, { name: 'main.js', code: '' }], 'm.js'), /分割代入/);
   assert.match(err([{ name: 'm.js', code: 'export { a } from "./x.js";' }], 'm.js'), /対応していません/);
 });
+
+test('line numbers of the bundle map back to each file and line', () => {
+  const files = [
+    { name: 'math.js', code: 'export function add(a, b) {\n  return a + b;\n}\nexport function bad() {\n  return missing;\n}\n' },
+    { name: 'main.js', code: 'import {\n  add,\n  bad\n} from "./math.js";\nconst x = add(1, 2);\nundefinedThing();\n' }
+  ];
+  const r = PSModules.bundle(files, 'main.js');
+  const bundleLines = r.code.split('\n');
+  for (const f of files) {
+    f.code.split('\n').forEach((text, i) => {
+      if (/import|export|^\s*(add|bad),?$|^\}/.test(text) || !text.trim()) return; // rewritten lines
+      const n = bundleLines.indexOf(text) + 1;
+      assert.ok(n > 0, `${f.name}:${i + 1} "${text}" not found in the bundle`);
+      assert.deepEqual(PSModules.locate(r.lines, n), { name: f.name, line: i + 1 }, `${f.name}:${i + 1}`);
+    });
+  }
+  assert.equal(PSModules.locate(r.lines, 1), null, 'glue code has no location');
+});

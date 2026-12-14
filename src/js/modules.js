@@ -153,9 +153,14 @@
     var imports = [];
     var exports = {};
     var depth = 0;
+    // Replaced statements keep their line breaks, so line N of the file stays line N (for error locations).
     function replace(from, to, text) {
-      for (var j = from; j <= to; j++) out[j] = '';
-      out[from] = text;
+      var breaks = '';
+      for (var j = from; j <= to; j++) {
+        breaks += (tokens[j].text.match(/\n/g) || []).join('');
+        out[j] = '';
+      }
+      out[from] = text + breaks;
     }
     function addExport(name, local) {
       if (Object.prototype.hasOwnProperty.call(exports, name)) throw new ModuleError(file + '：「' + name + '」が 2 回 export されています。');
@@ -286,20 +291,36 @@
       });
 
       var parts = ['const __modules = {};'];
+      var lines = []; // where each file starts in the bundle: [{ name, start (1-based), count }]
+      var line = 2; // the next line of the bundle
+      function lineCount(text) { return text.split('\n').length; }
       order.forEach(function (name) {
         if (name === entry) return;
         var p = parsed[name];
         var keys = Object.keys(p.exports);
         var obj = '{ ' + keys.map(function (k) { return JSON.stringify(k) + ': ' + p.exports[k]; }).join(', ') + ' }';
-        parts.push('__modules[' + JSON.stringify(name) + '] = Object.freeze((function () {\n"use strict";\n' + p.code + '\nreturn ' + obj + ';\n})());');
+        lines.push({ name: name, start: line + 2, count: lineCount(p.code) });
+        var chunk = '__modules[' + JSON.stringify(name) + '] = Object.freeze((function () {\n"use strict";\n' + p.code + '\nreturn ' + obj + ';\n})());';
+        parts.push(chunk);
+        line += lineCount(chunk);
       });
+      lines.push({ name: entry, start: line, count: lineCount(parsed[entry].code) });
       parts.push(parsed[entry].code);
-      return { ok: true, code: parts.join('\n'), order: order };
+      return { ok: true, code: parts.join('\n'), order: order, lines: lines };
     } catch (e) {
       if (e instanceof ModuleError) return { ok: false, error: e.message };
       throw e;
     }
   }
 
-  return { bundle: bundle, rewrite: rewrite };
+  /** File and line of line n of a bundle (from bundle(...).lines), or null for the glue code. */
+  function locate(lines, n) {
+    for (var i = 0; i < (lines || []).length; i++) {
+      var f = lines[i];
+      if (n >= f.start && n < f.start + f.count) return { name: f.name, line: n - f.start + 1 };
+    }
+    return null;
+  }
+
+  return { bundle: bundle, rewrite: rewrite, locate: locate };
 });

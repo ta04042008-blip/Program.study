@@ -17,7 +17,7 @@
     if (started) return; // one run per frame: the parent creates a fresh frame each time
     started = true;
     var tests = data.tests || [];
-    var env = PSHarness.createEnv(tests);
+    var env = PSHarness.createEnv(tests, { code: String(data.code || '') });
     var posted = false;
     function finish(error) {
       if (posted) return;

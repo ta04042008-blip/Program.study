@@ -30,7 +30,7 @@ function timeoutError(ms) {
 }
 
 export function runCode(userCode, tests = [], { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
-  const env = harness.createEnv(tests);
+  const env = harness.createEnv(tests, { code: String(userCode) });
   const timers = new Map();
   let clock = 0;
   let seq = 0;

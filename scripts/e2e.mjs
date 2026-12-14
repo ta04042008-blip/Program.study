@@ -465,6 +465,8 @@ try {
     r = await runDom({ code: 'let n = 0;\nwhile (true) { try { n++; } catch (e) {} }', tests: [{ name: 't', code: 'assert.ok(true);' }] });
     const responsive = await sb.evaluate(() => 1 + 1);
     check(/実行時間の上限/.test(r.error || '') && responsive === 2 && Date.now() - t0 < 4000, 'infinite loop in the sandbox is stopped and the page stays responsive (' + r.error + ')');
+    r = await runDom({ code: 'const a = 1;\nwhile (a < 0) {}\nnope();', tests: [] });
+    check(r.errorLine === 3, 'the DOM sandbox reports the line of an error (loop guard keeps lines): ' + r.errorLine);
     r = await runDom({ code: 'console.log(', tests: [{ name: 't', code: 'assert.ok(true);' }] });
     check(/構文エラー/.test(r.error || ''), 'syntax errors are reported from the sandbox');
     check(await sb.locator('iframe').count() === 0, 'grading frames are removed after each run');
@@ -638,6 +640,14 @@ try {
       await mp.click('#check-btn');
       await waitResult();
       check(((await mp.locator('#output').textContent()) || '').includes('math.js に triple という export はありません'), 'a wrong import is explained');
+      // A runtime error inside another file is located in that file.
+      await mp.fill('#editor', ex.sources[2].solution);
+      await mp.click(fileTabId('math.js'));
+      await mp.fill('#editor', 'export function double(n) {\n  return n.x.y;\n}');
+      await mp.click('#check-btn');
+      await waitResult();
+      const where = (await mp.locator('#output').textContent().catch(() => '')) || '';
+      check(where.includes('場所：math.js の 2 行目'), 'errors are located by file and line (' + where.slice(0, 120) + ')');
       await fillSolution(mp, ex);
       await mp.click(fileTabId('data.js'));
       await mp.click(fileTabId('math.js'));
@@ -659,6 +669,20 @@ try {
       srv.close();
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  }
+
+  console.log('Error locations');
+  {
+    await page.goto(lessonUrl);
+    await page.waitForSelector('#editor');
+    await page.fill('#editor', 'const a = 1;\nconst b = 2;\nnope();');
+    await page.click('#run-btn');
+    await page.waitForSelector('#output .result-error', { timeout: 5000 }).catch(() => {});
+    check(((await page.locator('#output .error-location').textContent().catch(() => '')) || '') === '場所：3 行目', 'runtime errors show the line (worker)');
+    await page.fill('#editor', 'function f(x) {\n  return x.y.z;\n}\nf({});');
+    await page.click('#run-btn');
+    await page.waitForSelector('#output .result-error', { timeout: 5000 }).catch(() => {});
+    check(((await page.locator('#output .error-location').textContent().catch(() => '')) || '') === '場所：2 行目', 'the line inside a function is shown');
   }
 
   console.log('Screen reader support');

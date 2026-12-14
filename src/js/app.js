@@ -404,7 +404,14 @@
       if (!files()) return { code: editor.value };
       draftValue();
       var r = PSModules.bundle(files().map(function (f) { return { name: f.name, code: contents[f.name] }; }), files()[files().length - 1].name);
-      return r.ok ? { code: r.code } : { error: r.error };
+      return r.ok ? { code: r.code, lines: r.lines } : { error: r.error };
+    }
+    /** "3 行目", or "main.js の 3 行目" for a multi-file exercise; null when unknown. */
+    function locationText(prog, line) {
+      if (!line) return null;
+      if (!prog.lines) return line + ' 行目';
+      var loc = PSModules.locate(prog.lines, line);
+      return loc ? loc.name + ' の ' + loc.line + ' 行目' : null;
     }
     function key() { return exerciseKey(course.id, lesson.id, current); }
 
@@ -586,6 +593,8 @@
         ? Promise.resolve({ logs: [], results: tests.map(function (t) { return { name: t.name, passed: false, message: '未実行' }; }), error: prog.error, passed: false })
         : runCode(prog.code, tests, !withTests);
       run.then(function (res) {
+        res.errorWhere = locationText(prog, res.errorLine);
+        (res.results || []).forEach(function (r) { r.where = locationText(prog, r.line); });
         buttons.forEach(function (b) { b.disabled = false; });
         if (index !== current) return; // the learner switched exercises while this was running
         renderResult(res, withTests);
@@ -635,6 +644,7 @@
     }
     if (res.error) {
       output.appendChild(el('p', { className: 'result-error', text: res.error }));
+      if (res.errorWhere) output.appendChild(el('p', { className: 'error-location', text: '場所：' + res.errorWhere }));
       var ex = explanation(res.error);
       if (ex) output.appendChild(ex);
     }
@@ -645,7 +655,7 @@
           el('span', { className: 'mark', 'aria-hidden': 'true', text: r.passed ? '✓' : '✗' }),
           el('span', { className: 'visually-hidden', text: r.passed ? '合格：' : '不合格：' }),
           el('span', { text: r.name }),
-          r.passed ? null : el('div', { className: 'detail', text: r.message }),
+          r.passed ? null : el('div', { className: 'detail', text: r.message + (r.where ? '（場所：' + r.where + '）' : '') }),
           r.passed || res.error ? null : explanation(r.message)
         ]));
       });

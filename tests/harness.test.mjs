@@ -154,3 +154,26 @@ test('after one test times out, the following hanging tests use a short limit', 
   const res = runCode('', [1, 2, 3].map((n) => ({ name: 't' + n, ...never })));
   assert.deepEqual(res.results.map((r) => r.passed), [false, false, false]);
 });
+
+test('errors carry the line of the learner code where they happened', async () => {
+  const { runCode } = await import('../scripts/lib/node-runner.mjs');
+  assert.equal(runCode('const a = 1;\nconst b = 2;\nnope();', []).errorLine, 3);
+  assert.equal(runCode('const a = 1;\nconst = 2;', []).errorLine, 2, 'syntax errors too');
+  const r = runCode('function f(x) {\n  return x.y.z;\n}', [{ name: 't', code: 'f({});' }]);
+  assert.equal(r.results[0].line, 2, 'runtime errors inside tests point at the learner code');
+  const a = runCode('const v = 1;', [{ name: 't', code: 'assert.equal(v, 2);' }]);
+  assert.equal(a.results[0].line, undefined, 'assertion failures have no learner line');
+  const t = runCode('const v = 1;', [{ name: 't', code: 'null.x;' }]);
+  assert.equal(t.results[0].line, undefined, 'errors in the test code itself have no learner line');
+});
+
+test('errorLine reads Chrome and Firefox stack formats', () => {
+  const L = harness.USER_CODE_LINE;
+  const chrome = { stack: 'TypeError: x\n    at f (eval at <anonymous> (runner-worker.js:58:5), <anonymous>:' + (L + 2) + ':9)' };
+  assert.equal(harness.errorLine(chrome, 5), 3);
+  const firefox = { stack: 'f@http://x/js/runner-worker.js line 58 > eval:' + (L + 4) + ':3' };
+  assert.equal(harness.errorLine(firefox, 5), 5);
+  assert.equal(harness.errorLine({ lineNumber: L }, 5), 1);
+  assert.equal(harness.errorLine({ stack: '<anonymous>:' + (L + 10) + ':1' }, 5), null, 'outside the learner code');
+  assert.equal(harness.errorLine(null, 5), null);
+});
