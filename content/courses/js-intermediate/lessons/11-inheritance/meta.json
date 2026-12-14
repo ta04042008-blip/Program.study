@@ -1,0 +1,102 @@
+{
+  "id": "11-inheritance",
+  "title": "クラスの継承：受け継いで、違うところだけ書く",
+  "status": "published",
+  "objectives": [
+    "extends で自分のクラスを受け継ぎ、メソッドを上書きできる",
+    "子クラスの constructor で super(...) を呼んでからプロパティを足せる",
+    "super.メソッド() で親クラスの処理を使って付け足せる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "子クラスの constructor で、this.color = color; を super(name); より前に書くと？",
+      "choices": [
+        "エラーになる",
+        "そのまま動く",
+        "color が無視される"
+      ],
+      "answer": 0,
+      "explanation": "子クラスの constructor では、super(...) を呼ぶまで this を使えません。"
+    },
+    {
+      "question": "親クラスと同じ名前のメソッドを子クラスに書くと？",
+      "choices": [
+        "エラーになる",
+        "子クラスのインスタンスでは子クラスのメソッドが使われる",
+        "親クラスのメソッドが常に優先される"
+      ],
+      "answer": 1,
+      "explanation": "これを上書き（オーバーライド）と呼びます。親のメソッドは super.メソッド名() で呼べます。"
+    },
+    {
+      "question": "class Dog extends Animal { } のとき、new Dog(\"ポチ\") instanceof Animal は？",
+      "choices": [
+        "true",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "Dog は Animal を受け継いでいるので、Dog のインスタンスは Animal のインスタンスでもあります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "図形のクラス",
+      "hints": [
+        "Rectangle の constructor で super(\"長方形\"); のあと this.width = width; this.height = height; と書き、area() { return this.width * this.height; } を足します。",
+        "Triangle も同じ形で、super(\"三角形\"); と area() { return this.base * this.height / 2; } です。"
+      ],
+      "tests": [
+        {
+          "name": "Rectangle の面積",
+          "code": "const r = new Rectangle(3, 4); assert.equal(r.area(), 12); assert.equal(r.name, \"長方形\"); assert.equal(new Rectangle(5, 5).area(), 25);"
+        },
+        {
+          "name": "Triangle の面積",
+          "code": "assert.isFunction(typeof Triangle === \"undefined\" ? undefined : Triangle, \"Triangle\"); const t = new Triangle(6, 4); assert.equal(t.area(), 12); assert.equal(t.name, \"三角形\"); assert.equal(new Triangle(3, 3).area(), 4.5);"
+        },
+        {
+          "name": "Shape を受け継いでいる",
+          "code": "assert.ok(new Rectangle(1, 1) instanceof Shape, \"Rectangle は extends Shape で作りましょう\"); assert.ok(new Triangle(1, 1) instanceof Shape, \"Triangle は extends Shape で作りましょう\");"
+        },
+        {
+          "name": "describe は Shape のものを使う",
+          "code": "assert.equal(new Rectangle(3, 4).describe(), \"長方形：面積 12\"); assert.equal(new Triangle(6, 4).describe(), \"三角形：面積 12\"); assert.ok(!Object.prototype.hasOwnProperty.call(Rectangle.prototype, \"describe\") && !Object.prototype.hasOwnProperty.call(Triangle.prototype, \"describe\"), \"describe は書き直さずに、Shape のものを使いましょう\");"
+        },
+        {
+          "name": "まとめて面積を合計できる",
+          "code": "const shapes = [new Rectangle(2, 3), new Triangle(4, 5), new Shape(\"点\")]; let total = 0; for (const s of shapes) { total += s.area(); } assert.equal(total, 16);"
+        }
+      ]
+    },
+    {
+      "title": "親の処理を使って付け足す",
+      "hints": [
+        "constructor(owner) { super(owner); this.points = 0; } と書きます。",
+        "deposit(amount) { super.deposit(amount); this.points += Math.floor(amount / 100); } と書きます。親の deposit がエラーを投げたら、そのあとの行は実行されません。"
+      ],
+      "tests": [
+        {
+          "name": "最初は残高 0・ポイント 0",
+          "code": "const a = new PointAccount(\"さくら\"); assert.equal(a.owner, \"さくら\"); assert.equal(a.balance, 0); assert.equal(a.points, 0);"
+        },
+        {
+          "name": "入金で残高とポイントが増える",
+          "code": "const a = new PointAccount(\"さくら\"); a.deposit(350); assert.equal(a.balance, 350); assert.equal(a.points, 3); a.deposit(99); assert.equal(a.balance, 449); assert.equal(a.points, 3); a.deposit(1000); assert.equal(a.points, 13);"
+        },
+        {
+          "name": "親クラスの deposit を使っている",
+          "code": "const original = Account.prototype.deposit; let calls = 0; Account.prototype.deposit = function (amount) { calls++; return original.call(this, amount); }; try { const a = new PointAccount(\"x\"); a.deposit(200); assert.equal(calls, 1, \"super.deposit(amount) で親クラスの deposit を呼びましょう\"); assert.equal(a.balance, 200); } finally { Account.prototype.deposit = original; }"
+        },
+        {
+          "name": "正しくない入金額ではエラーになり、ポイントは増えない",
+          "code": "const a = new PointAccount(\"x\"); assert.throws(() => a.deposit(-500)); assert.throws(() => a.deposit(0)); assert.equal(a.balance, 0); assert.equal(a.points, 0);"
+        },
+        {
+          "name": "Account を受け継いでいる",
+          "code": "assert.ok(new PointAccount(\"x\") instanceof Account, \"extends Account で作りましょう\");"
+        }
+      ]
+    }
+  ]
+}

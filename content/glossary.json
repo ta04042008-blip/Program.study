@@ -470,7 +470,8 @@
       "reading": "くらす",
       "description": "同じ形のオブジェクトを作るための設計図。class 名前 { ... } で定義し、new で実際のオブジェクト（インスタンス）を作る。",
       "lessons": [
-        "js-intermediate/03-classes"
+        "js-intermediate/03-classes",
+        "js-intermediate/11-inheritance"
       ]
     },
     {
@@ -615,7 +616,8 @@
       "reading": "けいしょう",
       "description": "`class B extends A` のように、元のクラスの性質を受け継いで新しいクラスを作ること。constructor の中では最初に `super(...)` で元のクラスの constructor を呼ぶ。",
       "lessons": [
-        "js-intermediate/09-error-classes"
+        "js-intermediate/09-error-classes",
+        "js-intermediate/11-inheritance"
       ]
     },
     {
@@ -671,6 +673,15 @@
       "description": "同じ値を 1 つしか持たない入れ物。`[...new Set(配列)]` で重複を取り除ける。`has` で含まれているかを速く調べられる。",
       "lessons": [
         "js-intermediate/10-map-set"
+      ]
+    },
+    {
+      "id": "override",
+      "term": "オーバーライド（上書き）",
+      "reading": "おーばーらいど",
+      "description": "子クラスで、親クラスと同じ名前のメソッドを書き直すこと。親のメソッドは `super.メソッド名()` で呼び出せる。",
+      "lessons": [
+        "js-intermediate/11-inheritance"
       ]
     }
   ]
