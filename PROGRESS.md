@@ -9,7 +9,7 @@
 ## 引き継ぎ（次のセッションはここから）
 
 - 現在のタスク：なし（T-060 まで完了）
-- 次の一手：`npm run next` → T-061（複数ファイルの演習のエラー行番号）。T-061〜T-065・H-005 を起票済み。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
+- 次の一手：`npm run next` → T-062（色のコントラスト検査）。T-061 は調査のみで完了（行番号はもともと表示していない）。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
   - Markdown は `#`/`##` → h2、`###` → h3（h1 はページタイトル専用）。
@@ -23,7 +23,7 @@
   - course.json の `prerequisites`（コース ID の配列）を書くと、前提コースで導入済みの文法は「習った」扱いになり、コース一覧・コースページに前提として表示される。
   - アルゴリズム入門の演習では組み込みメソッド（indexOf/findIndex、Math.max/min、sort）をテスト内で上書きして、自力実装を確認している。
   - オフライン対応：`src/sw.js` はテンプレート。build.mjs が `__BUILD_VERSION__`（内容ハッシュ）と `['__PRECACHE_LIST__']`（dist の全ファイル）を置換する。ファイルを追加すると自動で事前キャッシュ対象になる。戦略はネットワーク優先・失敗時キャッシュ（ページはクエリ無視で照合）。
-  - 疑似モジュール（src/js/modules.js）：入口ファイル以外は IIFE（"use strict"、export は Object.freeze したオブジェクト）、入口ファイルはトップレベルに残す。ライブバインディングは再現しない。エラー行番号は連結後の位置になる点に注意（未対応。エラー行番号は連結後の位置）。
+  - 疑似モジュール（src/js/modules.js）：入口ファイル以外は IIFE（"use strict"、export は Object.freeze したオブジェクト）、入口ファイルはトップレベルに残す。ライブバインディングは再現しない。エラー行番号は連結後の位置になる点に注意（エラー表示に行番号は出していないので現状は影響なし。T-066 で行番号を出すときは対応表が必要）。
   - 学習の記録：進捗エントリの `attempts`（初回合格までの採点回数。合格後は数えない）と `hints`（表示したヒント数の最大）。統合時は大きい方を採用。集計は PSProgress.lessonStats。course.html も progress.js を読み込む。
   - 「再帰で書かれているか」の検査：テスト内で関数名に包み関数を再代入して呼び出し回数を数える（function 宣言は再代入可能。finally で元に戻す）。
   - 「効率のよい方法か」の検査：テスト内で配列を Proxy で包み、要素の読み取り回数に上限を設ける（05-binary-search）。
@@ -45,6 +45,7 @@
 
 ## 判断ログ（軽微な仕様の補完）
 
+- 2026-12-14：T-061 は前提（エラーに行番号を表示している）が誤りだったため、調査のみで完了とし、行番号の表示を T-066 として起票した。
 - 2026-12-13：DOM 演習のオフライン対応は、親ページの CSP を緩めず、同一オリジンの中継ページ＋srcdoc の隔離フレームで実現した（T-052 では一旦「接続が必要」と表示する対応にした）。
 - 2026-12-13：DOM 操作入門のレッスンは status を published にした（自己レビュー済み・validate:dom 合格）。実際の公開は H-004 の承認後に deploy へ --dom-verified を付けたとき。
 - 2026-12-13：DOM レッスンは build に --dom-verified を付けたときだけ公開する（実ブラウザ検査を通っていない教材を公開しないため）。現行の deploy では公開されない。
