@@ -1,0 +1,93 @@
+{
+  "id": "08-selection-sort",
+  "title": "選択ソートと手間のくらべ方",
+  "status": "published",
+  "objectives": [
+    "選択ソートの手順（最小値を選んで先頭と入れかえる）を説明し、実装できる",
+    "比べた回数・入れかえた回数を数えて、並べ替えの手間をくらべられる",
+    "選択ソートは比べる回数が入力の並びによらないことを説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "選択ソートで、すでに小さい順に並んだ 10 個の配列を並べ替えると、比べる回数は？",
+      "choices": [
+        "9 回",
+        "45 回",
+        "0 回"
+      ],
+      "answer": 1,
+      "explanation": "選択ソートは最小値を探すために残りを全部見るので、並んでいても 10×9÷2 = 45 回比べます。並んでいるほど速いのは挿入ソートです。"
+    },
+    {
+      "question": "選択ソートで、n 個の配列の入れかえは最大で何回？",
+      "choices": [
+        "n-1 回",
+        "n(n-1)/2 回",
+        "n×n 回"
+      ],
+      "answer": 0,
+      "explanation": "1 回のくり返しで入れかえは多くても 1 回です。くり返しは n-1 回なので、入れかえも最大 n-1 回です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "選択ソート",
+      "hints": [
+        "let minIndex = i; から始め、for (let j = i + 1; j < nums.length; j++) で nums[j] < nums[minIndex] なら minIndex = j; とします。",
+        "内側のループのあと、minIndex !== i なら const temp = nums[i]; nums[i] = nums[minIndex]; nums[minIndex] = temp; で入れかえます。"
+      ],
+      "tests": [
+        {
+          "name": "小さい順に並べる",
+          "code": "assert.deepEqual(selectionSort([5, 2, 9, 1, 7]), [1, 2, 5, 7, 9]);"
+        },
+        {
+          "name": "同じ値や負の数があっても並べる",
+          "code": "assert.deepEqual(selectionSort([3, -1, 3, 0, -1]), [-1, -1, 0, 3, 3]);"
+        },
+        {
+          "name": "空の配列・要素 1 つの配列",
+          "code": "assert.deepEqual(selectionSort([]), []); assert.deepEqual(selectionSort([8]), [8]);"
+        },
+        {
+          "name": "渡された配列そのものを並べ替えて返す",
+          "code": "const input = [3, 1, 2]; const out = selectionSort(input); assert.ok(out === input, '新しい配列ではなく、渡された配列そのものを返してください'); assert.deepEqual(input, [1, 2, 3]);"
+        },
+        {
+          "name": "配列の sort を使っていない",
+          "code": "const original = Array.prototype.sort; Array.prototype.sort = function () { throw new Error('sort は使わずに書きましょう'); }; try { assert.deepEqual(selectionSort([4, 1, 3, 2]), [1, 2, 3, 4]); } finally { Array.prototype.sort = original; }"
+        }
+      ]
+    },
+    {
+      "title": "手間を数える",
+      "hints": [
+        "内側のループの中で、if で比べる直前に comparisons++; と書きます。",
+        "入れかえるとき（minIndex !== i のとき）だけ swaps++; します。"
+      ],
+      "tests": [
+        {
+          "name": "並んだ 5 個：比べる 10 回・入れかえ 0 回",
+          "code": "assert.deepEqual(countSelection([1, 2, 3, 4, 5]), { comparisons: 10, swaps: 0 });"
+        },
+        {
+          "name": "逆順の 5 個：比べる 10 回・入れかえ 2 回",
+          "code": "assert.deepEqual(countSelection([5, 4, 3, 2, 1]), { comparisons: 10, swaps: 2 });"
+        },
+        {
+          "name": "[3, 1, 2]：比べる 3 回・入れかえ 2 回",
+          "code": "assert.deepEqual(countSelection([3, 1, 2]), { comparisons: 3, swaps: 2 });"
+        },
+        {
+          "name": "100 個なら、並びによらず比べる回数は 4950 回",
+          "code": "const a = []; const r = []; for (let i = 1; i <= 100; i++) { a.push(i); r.unshift(i); } assert.equal(countSelection(a).comparisons, 4950); assert.equal(countSelection(r).comparisons, 4950); assert.ok(countSelection(r).swaps <= 99);"
+        },
+        {
+          "name": "要素が 0 個・1 個なら 0 回、元の配列は変更しない",
+          "code": "assert.deepEqual(countSelection([]), { comparisons: 0, swaps: 0 }); assert.deepEqual(countSelection([7]), { comparisons: 0, swaps: 0 }); const input = [3, 1, 2]; countSelection(input); assert.deepEqual(input, [3, 1, 2], '元の配列が変更されています');"
+        }
+      ]
+    }
+  ]
+}
