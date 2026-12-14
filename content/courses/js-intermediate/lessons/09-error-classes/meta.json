@@ -1,0 +1,111 @@
+{
+  "id": "09-error-classes",
+  "title": "エラー処理の応用：エラーの種類と後片付け",
+  "status": "published",
+  "objectives": [
+    "extends と super で Error を受け継いだ独自のエラークラスを作れる",
+    "instanceof でエラーの種類を見分け、想定外のエラーは投げ直せる",
+    "finally で必ず実行したい後片付けを書ける"
+  ],
+  "introduces": [
+    "class-extends",
+    "instanceof",
+    "try-finally"
+  ],
+  "quiz": [
+    {
+      "question": "class A extends Error { constructor(m) { super(m); } } のとき、new A(\"x\") instanceof Error の値は？",
+      "choices": [
+        "true",
+        "false",
+        "エラーになる"
+      ],
+      "answer": 0,
+      "explanation": "A は Error を受け継いでいるので、A から作った値は Error のインスタンスでもあります。"
+    },
+    {
+      "question": "try の中で return したとき、finally の中の処理は？",
+      "choices": [
+        "実行されない",
+        "return の前に必ず実行される",
+        "エラーのときだけ実行される"
+      ],
+      "answer": 1,
+      "explanation": "finally は、成功・エラー・return のどの場合でも、try...catch を抜ける前に必ず実行されます。"
+    },
+    {
+      "question": "catch の中で、想定していない種類のエラーを受け取ったときの対応として適切なのは？",
+      "choices": [
+        "何もせずに無視する",
+        "throw e; で投げ直す",
+        "必ず 0 を返す"
+      ],
+      "answer": 1,
+      "explanation": "想定外のエラーを無視すると、本当の不具合に気づけなくなります。投げ直して、呼び出し元や開発者に伝えましょう。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "独自のエラークラス",
+      "hints": [
+        "constructor の最初で super(message); を呼び、そのあと this.name = \"ValidationError\"; this.field = field; と書きます。",
+        "text.trim() === \"\" なら空です。Number.isInteger(age) が false なら整数ではありません。範囲は age < 0 || age > 150 で調べます。"
+      ],
+      "tests": [
+        {
+          "name": "ValidationError は Error を受け継ぐ",
+          "code": "const e = new ValidationError(\"まちがい\", \"name\"); assert.ok(e instanceof ValidationError); assert.ok(e instanceof Error, \"extends Error で Error を受け継ぎましょう\");"
+        },
+        {
+          "name": "message・name・field を持つ",
+          "code": "const e = new ValidationError(\"まちがい\", \"name\"); assert.equal(e.message, \"まちがい\"); assert.equal(e.name, \"ValidationError\"); assert.equal(e.field, \"name\");"
+        },
+        {
+          "name": "正しい年齢は数値で返す",
+          "code": "assert.equal(parseAge(\"20\"), 20); assert.equal(parseAge(\"0\"), 0); assert.equal(parseAge(\"150\"), 150);"
+        },
+        {
+          "name": "空なら ValidationError",
+          "code": "for (const text of [\"\", \"  \"]) { let caught = null; try { parseAge(text); } catch (e) { caught = e; } assert.ok(caught instanceof ValidationError, JSON.stringify(text) + \" で ValidationError が投げられていません\"); assert.equal(caught.message, \"年齢を入力してください\"); assert.equal(caught.field, \"age\"); }"
+        },
+        {
+          "name": "整数でなければ ValidationError",
+          "code": "for (const text of [\"abc\", \"3.5\", \"1e\"]) { let caught = null; try { parseAge(text); } catch (e) { caught = e; } assert.ok(caught instanceof ValidationError, JSON.stringify(text) + \" で ValidationError が投げられていません\"); assert.equal(caught.message, \"年齢は整数で入力してください\"); assert.equal(caught.field, \"age\"); }"
+        },
+        {
+          "name": "範囲外なら ValidationError",
+          "code": "for (const text of [\"-1\", \"151\"]) { let caught = null; try { parseAge(text); } catch (e) { caught = e; } assert.ok(caught instanceof ValidationError, text + \" で ValidationError が投げられていません\"); assert.equal(caught.message, \"年齢は 0 〜 150 で入力してください\"); }"
+        }
+      ]
+    },
+    {
+      "title": "種類で分けて後片付け",
+      "hints": [
+        "try { return task(); } catch (e) { ... } finally { log.push(\"終了\"); } の形にします。",
+        "catch の中で if (e instanceof ValidationError) なら文字列を返し、そうでなければ throw e; で投げ直します。"
+      ],
+      "tests": [
+        {
+          "name": "成功したら戻り値を返し、終了を記録する",
+          "code": "const log = []; assert.equal(runTask(() => 42, log), 42); assert.deepEqual(log, [\"終了\"]);"
+        },
+        {
+          "name": "ValidationError ならメッセージを返す",
+          "code": "const log = []; assert.equal(runTask(() => { throw new ValidationError(\"名前が空です\"); }, log), \"入力を確認してください：名前が空です\"); assert.deepEqual(log, [\"終了\"]);"
+        },
+        {
+          "name": "ほかのエラーは投げ直す",
+          "code": "const log = []; let caught = null; try { runTask(() => { throw new TypeError(\"想定外\"); }, log); } catch (e) { caught = e; } assert.ok(caught instanceof TypeError, \"ValidationError 以外のエラーは throw e; で投げ直しましょう\"); assert.equal(caught.message, \"想定外\");"
+        },
+        {
+          "name": "投げ直すときも終了を記録する",
+          "code": "const log = []; assert.throws(() => runTask(() => { throw new RangeError(\"x\"); }, log)); assert.deepEqual(log, [\"終了\"], \"finally で必ず log.push(\\\"終了\\\") しましょう\");"
+        },
+        {
+          "name": "呼び出すたびに 1 回ずつ記録する",
+          "code": "const log = []; runTask(() => 1, log); runTask(() => { throw new ValidationError(\"x\"); }, log); assert.deepEqual(log, [\"終了\", \"終了\"]);"
+        }
+      ]
+    }
+  ]
+}

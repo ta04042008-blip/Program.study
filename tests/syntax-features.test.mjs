@@ -136,3 +136,11 @@ test('pop and shift are detected', () => {
   assert.ok(detectFeatures('const first = queue.shift();').includes('array-pop-shift'));
   assert.ok(!detectFeatures('const s = "a.pop()";').includes('array-pop-shift'));
 });
+
+test('extends, finally and instanceof are detected', () => {
+  const f = detectFeatures('class A extends Error { constructor(m) { super(m); } }');
+  assert.ok(f.includes('class-extends') && f.includes('class'));
+  assert.ok(detectFeatures('try { a(); } finally { b(); }').includes('try-finally'));
+  assert.ok(detectFeatures('if (e instanceof TypeError) { x(); }').includes('instanceof'));
+  assert.ok(!detectFeatures('const s = "class A extends B finally { instanceof }";').some((id) => ['class-extends', 'try-finally', 'instanceof'].includes(id)));
+});

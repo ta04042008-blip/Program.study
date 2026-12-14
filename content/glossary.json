@@ -267,7 +267,8 @@
       "reading": "とらいきゃっち",
       "description": "`try { }` の中で発生したエラーを `catch (e) { }` で受け止め、処理を続けるための書き方。`e.message` でエラーメッセージを読める。",
       "lessons": [
-        "js-basics/12-errors"
+        "js-basics/12-errors",
+        "js-intermediate/09-error-classes"
       ]
     },
     {
@@ -362,7 +363,8 @@
         "algorithms/01-linear-search",
         "algorithms/03-bubble-sort",
         "algorithms/05-binary-search",
-        "algorithms/06-insertion-sort"
+        "algorithms/06-insertion-sort",
+        "algorithms/08-selection-sort"
       ]
     },
     {
@@ -383,7 +385,8 @@
         "algorithms/03-bubble-sort",
         "algorithms/05-binary-search",
         "algorithms/06-insertion-sort",
-        "js-intermediate/05-array-methods"
+        "js-intermediate/05-array-methods",
+        "algorithms/08-selection-sort"
       ]
     },
     {
@@ -601,6 +604,33 @@
       "description": "役割ごとに分けたプログラムのファイル。`export` を付けたものだけをほかのファイルに見せ、使う側は `import` で読み込む。",
       "lessons": [
         "js-intermediate/08-modules"
+      ]
+    },
+    {
+      "id": "inheritance",
+      "term": "継承",
+      "reading": "けいしょう",
+      "description": "`class B extends A` のように、元のクラスの性質を受け継いで新しいクラスを作ること。constructor の中では最初に `super(...)` で元のクラスの constructor を呼ぶ。",
+      "lessons": [
+        "js-intermediate/09-error-classes"
+      ]
+    },
+    {
+      "id": "finally",
+      "term": "finally",
+      "reading": "ふぁいなりー",
+      "description": "`try...catch` のあとに付けるブロック。エラーが起きても起きなくても、return したときも、必ず最後に実行される。後片付けに使う。",
+      "lessons": [
+        "js-intermediate/09-error-classes"
+      ]
+    },
+    {
+      "id": "selection-sort",
+      "term": "選択ソート",
+      "reading": "せんたくそーと",
+      "description": "残りの中から最小値を探して先頭と入れかえる、をくり返すソートのアルゴリズム。比べる回数は並びによらず一定だが、入れかえは少ない。",
+      "lessons": [
+        "algorithms/08-selection-sort"
       ]
     }
   ]

@@ -16,6 +16,7 @@
     "05-array-methods",
     "06-conditional-operators",
     "07-practice",
-    "08-modules"
+    "08-modules",
+    "09-error-classes"
   ]
 }
