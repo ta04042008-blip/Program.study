@@ -364,7 +364,8 @@
         "algorithms/03-bubble-sort",
         "algorithms/05-binary-search",
         "algorithms/06-insertion-sort",
-        "algorithms/08-selection-sort"
+        "algorithms/08-selection-sort",
+        "algorithms/09-merge-sort"
       ]
     },
     {
@@ -386,7 +387,8 @@
         "algorithms/05-binary-search",
         "algorithms/06-insertion-sort",
         "js-intermediate/05-array-methods",
-        "algorithms/08-selection-sort"
+        "algorithms/08-selection-sort",
+        "algorithms/09-merge-sort"
       ]
     },
     {
@@ -404,7 +406,8 @@
       "reading": "さいき",
       "description": "関数の中からその関数自身を呼び出すこと。大きな問題を、ひと回り小さい同じ形の問題に分けて解くときに使う。",
       "lessons": [
-        "algorithms/04-recursion"
+        "algorithms/04-recursion",
+        "algorithms/09-merge-sort"
       ]
     },
     {
@@ -631,6 +634,25 @@
       "description": "残りの中から最小値を探して先頭と入れかえる、をくり返すソートのアルゴリズム。比べる回数は並びによらず一定だが、入れかえは少ない。",
       "lessons": [
         "algorithms/08-selection-sort"
+      ]
+    },
+    {
+      "id": "merge-sort",
+      "term": "マージソート",
+      "reading": "まーじそーと",
+      "description": "配列を半分に分けてそれぞれを並べ替え、並んだ 2 つを合わせる（マージ）ことをくり返すソートのアルゴリズム。比べる回数は多くても約 n × log₂ n 回で、データが多くても速い。",
+      "lessons": [
+        "algorithms/09-merge-sort"
+      ]
+    },
+    {
+      "id": "divide-and-conquer",
+      "term": "分割統治",
+      "reading": "ぶんかつとうち",
+      "description": "大きな問題を小さな同じ形の問題に分けて解き、その答えを組み合わせて全体の答えを作る考え方。マージソートや二分探索で使われる。",
+      "lessons": [
+        "algorithms/09-merge-sort",
+        "algorithms/05-binary-search"
       ]
     }
   ]

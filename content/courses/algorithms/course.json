@@ -16,6 +16,7 @@
     "05-binary-search",
     "06-insertion-sort",
     "07-stack-queue",
-    "08-selection-sort"
+    "08-selection-sort",
+    "09-merge-sort"
   ]
 }
