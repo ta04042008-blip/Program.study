@@ -1,0 +1,81 @@
+{
+  "id": "06-toggle",
+  "title": "表示の切り替え：アコーディオンとタブ",
+  "status": "published",
+  "objectives": [
+    "hidden で要素を見せたり隠したりできる",
+    "setAttribute / getAttribute で属性を読み書きし、aria-expanded などで状態を伝えられる",
+    "data 属性（dataset）で要素ごとの情報を持たせ、同じ処理をまとめて登録できる"
+  ],
+  "introduces": [
+    "dom-attr"
+  ],
+  "quiz": [
+    {
+      "question": "<button data-target=\"a1\"> のボタン button で、button.dataset.target の値は？",
+      "choices": [
+        "\"a1\"",
+        "\"data-target\"",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "data- のあとの名前（target）が dataset のプロパティ名になり、値は属性に書いた文字列 \"a1\" です。"
+    },
+    {
+      "question": "el.hidden = true; と el.remove(); のちがいは？",
+      "choices": [
+        "どちらも同じ",
+        "hidden は隠すだけで要素は残り、また表示できる。remove は要素をページから取り除く",
+        "hidden は要素を取り除き、remove は隠すだけ"
+      ],
+      "answer": 1,
+      "explanation": "hidden は見えなくするだけなので、false に戻せばまた表示されます。開いたり閉じたりする部品には hidden が向いています。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "アコーディオン",
+      "hints": [
+        "for (const question of questions) の中で question.addEventListener(\"click\", () => { ... }); を登録します。",
+        "const answer = document.getElementById(question.dataset.target); で、開く答えを取り出せます。",
+        "answer.hidden = !answer.hidden; で入れかえ、answer.hidden が true なら setAttribute(\"aria-expanded\", \"false\")、そうでなければ \"true\" にします。"
+      ],
+      "tests": [
+        {
+          "name": "質問を押すと答えが開き、もう一度押すと閉じる",
+          "code": "const q = (n) => document.querySelectorAll('.question')[n]; const a = (n) => document.getElementById('a' + (n + 1)); const before = a(0).hidden; q(0).click(); assert.equal(a(0).hidden, !before, '答えの表示が切り替わっていません'); q(0).click(); assert.equal(a(0).hidden, before, 'もう一度押しても元に戻りません');"
+        },
+        {
+          "name": "aria-expanded が答えの状態と合っている",
+          "code": "const q = (n) => document.querySelectorAll('.question')[n]; const a = (n) => document.getElementById('a' + (n + 1)); const aria = (n) => (a(n).hidden ? 'false' : 'true'); const before = a(1).hidden; q(1).click(); assert.ok(a(1).hidden !== before, '答えの表示が切り替わっていません'); assert.equal(q(1).getAttribute('aria-expanded'), aria(1)); q(1).click(); assert.equal(q(1).getAttribute('aria-expanded'), aria(1));"
+        },
+        {
+          "name": "ほかの答えは変わらない",
+          "code": "const q = (n) => document.querySelectorAll('.question')[n]; const a = (n) => document.getElementById('a' + (n + 1)); const before = [a(0).hidden, a(1).hidden]; q(2).click(); assert.equal(a(2).hidden, false, '3 つ目の答えが開いていません'); assert.deepEqual([a(0).hidden, a(1).hidden], before);"
+        }
+      ]
+    },
+    {
+      "title": "タブ",
+      "hints": [
+        "for (const button of buttons) の中で、クリックの処理を登録します。",
+        "すべてのパネルについて panel.hidden = panel.id !== button.dataset.panel; とすると、押したボタンのパネルだけが表示されます。",
+        "すべてのボタンを setAttribute(\"aria-selected\", \"false\") にしてから、押したボタンだけ \"true\" にします。"
+      ],
+      "tests": [
+        {
+          "name": "タブを押すと、そのパネルだけが表示される",
+          "code": "const tab = (label) => { for (const b of document.querySelectorAll('.tab-button')) { if (b.textContent === label) return b; } return null; }; const shown = () => { const out = []; for (const p of document.querySelectorAll('.panel')) { if (!p.hidden) out.push(p.id); } return out; }; const selected = () => { const out = []; for (const b of document.querySelectorAll('.tab-button')) { if (b.getAttribute('aria-selected') === 'true') out.push(b.textContent); } return out; }; tab('アクセス').click(); assert.deepEqual(shown(), ['panel-access']); tab('営業時間').click(); assert.deepEqual(shown(), ['panel-hours']);"
+        },
+        {
+          "name": "押したタブだけ aria-selected が \"true\"",
+          "code": "const tab = (label) => { for (const b of document.querySelectorAll('.tab-button')) { if (b.textContent === label) return b; } return null; }; const shown = () => { const out = []; for (const p of document.querySelectorAll('.panel')) { if (!p.hidden) out.push(p.id); } return out; }; const selected = () => { const out = []; for (const b of document.querySelectorAll('.tab-button')) { if (b.getAttribute('aria-selected') === 'true') out.push(b.textContent); } return out; }; tab('アクセス').click(); assert.deepEqual(selected(), ['アクセス']); tab('メニュー').click(); assert.deepEqual(selected(), ['メニュー']);"
+        },
+        {
+          "name": "同じタブを続けて押しても表示されたまま",
+          "code": "const tab = (label) => { for (const b of document.querySelectorAll('.tab-button')) { if (b.textContent === label) return b; } return null; }; const shown = () => { const out = []; for (const p of document.querySelectorAll('.panel')) { if (!p.hidden) out.push(p.id); } return out; }; const selected = () => { const out = []; for (const b of document.querySelectorAll('.tab-button')) { if (b.getAttribute('aria-selected') === 'true') out.push(b.textContent); } return out; }; tab('営業時間').click(); tab('営業時間').click(); assert.deepEqual(shown(), ['panel-hours']); assert.deepEqual(selected(), ['営業時間']);"
+        }
+      ]
+    }
+  ]
+}

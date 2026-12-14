@@ -14,6 +14,7 @@
     "02-events",
     "03-create",
     "04-forms",
-    "05-todo-app"
+    "05-todo-app",
+    "06-toggle"
   ]
 }

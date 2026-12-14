@@ -213,3 +213,14 @@ test('multi-file exercises: files are bundled with PSModules and checked like si
   assert.match(validateLesson('mod-sample', withSources(missing)).errors.join(), /solution\.math\.js がありません/);
   assert.match(validateLesson('mod-sample', lesson, 'dom').errors.join(), /DOM 演習では複数ファイル/);
 });
+
+test('tests may only use the assert methods the harness provides', async () => {
+  const { validateLesson } = await import('../scripts/lib/validate.mjs');
+  const { loadContent } = await import('../scripts/lib/content.mjs');
+  const lesson = loadContent(new URL('./fixtures/dom-content/courses', import.meta.url).pathname).courses[0].lessons[0];
+  const ex = lesson.exercises[0];
+  const tests = [...ex.meta.tests, { name: 'x', code: 'assert.notEqual(1, 2);' }];
+  const bad = { ...lesson, exercises: [{ ...ex, meta: { ...ex.meta, tests } }] };
+  assert.match(validateLesson('dom-sample', bad, 'dom').errors.join(), /assert\.notEqual は使えません/);
+  assert.deepEqual(validateLesson('dom-sample', lesson, 'dom').errors, []);
+});

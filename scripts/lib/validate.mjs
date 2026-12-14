@@ -6,6 +6,7 @@ import { FEATURE_IDS, detectFeatures, codeBlocks, featureLabel, stripCode } from
 
 const require = createRequire(import.meta.url);
 const PSModules = require('../../src/js/modules.js');
+const ASSERT_METHODS = new Set(Object.keys(require('../../src/js/harness.js').assert));
 
 /**
  * The program that actually runs for an exercise: the code itself, or, for a multi-file exercise,
@@ -122,6 +123,12 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
     if (!t || !isNonEmptyString(t.name) || !isNonEmptyString(t.code)) errors.push(`${prefix}tests[${i}] に name と code が必要です`);
     else if (names.has(t.name)) errors.push(`${prefix}テスト名が重複しています: ${t.name}`);
     else names.add(t.name);
+    if (t && typeof t.code === 'string') {
+      // Tests run with the harness's own assert (not Node's): catch methods it does not have, also for DOM lessons.
+      for (const m of t.code.matchAll(/\bassert\.(\w+)/g)) {
+        if (!ASSERT_METHODS.has(m[1])) errors.push(`${prefix}テスト「${t.name}」の assert.${m[1]} は使えません（使えるのは ${[...ASSERT_METHODS].join(' / ')}）`);
+      }
+    }
   });
   checkSources(ex, prefix, errors, execute);
   if (!ex.sources) {

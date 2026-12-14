@@ -14,3 +14,8 @@ form label { display: block; margin: 6px 0; }
 #todo-list li { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
 #todo-list .text { cursor: pointer; flex: 1; }
 #todo-list li.done .text { text-decoration: line-through; color: #6b7280; }
+.question { display: block; width: 100%; text-align: left; margin: 6px 0 0; }
+.answer { margin: 4px 0 8px 12px; }
+.tab-list { display: flex; gap: 4px; margin: 8px 0; }
+.tab-button[aria-selected="true"] { font-weight: bold; border-bottom: 3px solid #2557d6; }
+.panel { padding: 8px; border: 1px solid #dde1e8; }
