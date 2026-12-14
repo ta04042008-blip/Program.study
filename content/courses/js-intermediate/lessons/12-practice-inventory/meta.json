@@ -1,0 +1,132 @@
+{
+  "id": "12-practice-inventory",
+  "title": "総合演習 2：在庫管理の中身を作る",
+  "status": "published",
+  "objectives": [
+    "クラス・Map・独自のエラーを組み合わせて、小さなプログラムを設計・実装できる",
+    "エラーを親子関係にして、instanceof で扱いを分けられる",
+    "想定したエラーだけを受け止め、それ以外は投げ直せる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "class StockError extends InventoryError のとき、new StockError(...) instanceof InventoryError は？",
+      "choices": [
+        "true",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "StockError は InventoryError を受け継いでいるので true です。在庫管理のエラーをまとめて扱えます。"
+    },
+    {
+      "question": "注文をまとめて処理する途中で TypeError が起きた。どうするのがよい？",
+      "choices": [
+        "失敗した注文として記録して続ける",
+        "投げ直して、不具合として気づけるようにする",
+        "何もしない"
+      ],
+      "answer": 1,
+      "explanation": "TypeError はプログラムの誤りの可能性が高いので、受け止めずに投げ直します。"
+    },
+    {
+      "question": "数量のチェックを add の入り口で行う理由は？",
+      "choices": [
+        "おかしな値が在庫に入って、あとで原因が分からなくなるのを防ぐため",
+        "処理を速くするため",
+        "Map の決まりだから"
+      ],
+      "answer": 0,
+      "explanation": "正しくない値は受け取ったところで止めると、どこで問題が起きたかがすぐ分かります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "在庫のクラス",
+      "hints": [
+        "add では最初に if (!Number.isInteger(count) || count <= 0) で確かめて throw します。",
+        "増やすのは this.items.set(name, this.count(name) + count); 、count は return this.items.get(name) ?? 0; と書けます。"
+      ],
+      "tests": [
+        {
+          "name": "入荷すると在庫が増える",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 3); s.add(\"りんご\", 2); s.add(\"みかん\", 1); assert.equal(s.count(\"りんご\"), 5); assert.equal(s.count(\"みかん\"), 1);"
+        },
+        {
+          "name": "ない商品は 0",
+          "code": "const s = new Inventory(); assert.equal(s.count(\"ぶどう\"), 0);"
+        },
+        {
+          "name": "在庫は Map で持つ",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 2); assert.ok(s.items instanceof Map, \"this.items を new Map() にしましょう\"); assert.equal(s.items.get(\"りんご\"), 2);"
+        },
+        {
+          "name": "数量がおかしければ InventoryError、在庫は変わらない",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 1); for (const bad of [0, -3, 1.5, \"5\"]) { let caught = null; try { s.add(\"りんご\", bad); } catch (e) { caught = e; } assert.ok(caught instanceof InventoryError, JSON.stringify(bad) + \" で InventoryError が投げられていません\"); assert.equal(caught.message, \"数量は 1 以上の整数にしてください\"); } assert.equal(s.count(\"りんご\"), 1);"
+        },
+        {
+          "name": "インスタンスごとに別の在庫",
+          "code": "const a = new Inventory(); const b = new Inventory(); a.add(\"x\", 1); assert.equal(b.count(\"x\"), 0);"
+        }
+      ]
+    },
+    {
+      "title": "在庫不足のエラーと出荷",
+      "hints": [
+        "StockError の constructor では、最初に super(name + \"の在庫が足りません（必要 \" + needed + \"・在庫 \" + stock + \"）\"); を呼びます。",
+        "remove では const stock = this.count(name); で在庫数を調べ、count > stock なら throw new StockError(name, count, stock); 。count === stock なら this.items.delete(name); 、そうでなければ set で減らします。"
+      ],
+      "tests": [
+        {
+          "name": "StockError は InventoryError を受け継ぎ、情報を持つ",
+          "code": "const e = new StockError(\"みかん\", 5, 2); assert.ok(e instanceof InventoryError, \"extends InventoryError にしましょう\"); assert.ok(e instanceof Error); assert.equal(e.message, \"みかんの在庫が足りません（必要 5・在庫 2）\"); assert.equal(e.name, \"StockError\"); assert.equal(e.item, \"みかん\"); assert.equal(e.needed, 5); assert.equal(e.stock, 2);"
+        },
+        {
+          "name": "出荷すると在庫が減る",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 5); s.remove(\"りんご\", 2); assert.equal(s.count(\"りんご\"), 3);"
+        },
+        {
+          "name": "0 個になったら items から取り除く",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 2); s.remove(\"りんご\", 2); assert.equal(s.count(\"りんご\"), 0); assert.ok(!s.items.has(\"りんご\"), \"在庫が 0 になった商品は delete しましょう\");"
+        },
+        {
+          "name": "足りなければ StockError、在庫は変わらない",
+          "code": "const s = new Inventory(); s.add(\"みかん\", 2); let caught = null; try { s.remove(\"みかん\", 5); } catch (e) { caught = e; } assert.ok(caught instanceof StockError, \"StockError が投げられていません\"); assert.equal(caught.message, \"みかんの在庫が足りません（必要 5・在庫 2）\"); assert.equal(s.count(\"みかん\"), 2); let none = null; try { s.remove(\"ぶどう\", 1); } catch (e) { none = e; } assert.ok(none instanceof StockError); assert.equal(none.stock, 0);"
+        },
+        {
+          "name": "数量がおかしければ InventoryError",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 5); let caught = null; try { s.remove(\"りんご\", -1); } catch (e) { caught = e; } assert.ok(caught instanceof InventoryError && !(caught instanceof StockError), \"数量がおかしいときは StockError ではなく InventoryError です\"); assert.equal(s.count(\"りんご\"), 5);"
+        }
+      ]
+    },
+    {
+      "title": "注文をまとめて処理する",
+      "hints": [
+        "for の中で try { inventory.remove(order.name, order.count); done.push(order.name); } catch (e) { ... } と書きます。",
+        "catch の中で if (e instanceof StockError) なら failed.push(e.message); 、そうでなければ throw e; です。"
+      ],
+      "tests": [
+        {
+          "name": "成功と在庫不足を分けて記録する",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 3); s.add(\"みかん\", 1); const r = processOrders(s, [{ name: \"りんご\", count: 2 }, { name: \"みかん\", count: 2 }, { name: \"りんご\", count: 1 }]); assert.deepEqual(r, { done: [\"りんご\", \"りんご\"], failed: [\"みかんの在庫が足りません（必要 2・在庫 1）\"] }); assert.equal(s.count(\"りんご\"), 0); assert.equal(s.count(\"みかん\"), 1);"
+        },
+        {
+          "name": "前の注文で減った在庫で判断する",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 3); const r = processOrders(s, [{ name: \"りんご\", count: 2 }, { name: \"りんご\", count: 2 }]); assert.deepEqual(r.done, [\"りんご\"]); assert.deepEqual(r.failed, [\"りんごの在庫が足りません（必要 2・在庫 1）\"]);"
+        },
+        {
+          "name": "注文がなければ空",
+          "code": "assert.deepEqual(processOrders(new Inventory(), []), { done: [], failed: [] });"
+        },
+        {
+          "name": "在庫不足以外のエラーは投げ直す",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 3); let caught = null; try { processOrders(s, [{ name: \"りんご\", count: 0 }]); } catch (e) { caught = e; } assert.ok(caught instanceof InventoryError && !(caught instanceof StockError), \"StockError 以外のエラーは throw e; で投げ直しましょう\");"
+        },
+        {
+          "name": "エラーの前に処理した注文は反映されている",
+          "code": "const s = new Inventory(); s.add(\"りんご\", 3); assert.throws(() => processOrders(s, [{ name: \"りんご\", count: 1 }, { name: \"りんご\", count: 1.5 }])); assert.equal(s.count(\"りんご\"), 2);"
+        }
+      ]
+    }
+  ]
+}
