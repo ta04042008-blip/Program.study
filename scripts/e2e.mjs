@@ -142,6 +142,23 @@ try {
     }
   }
 
+  console.log('Lesson table of contents');
+  {
+    await page.goto(base + 'lesson.html?c=js-intermediate&l=10-map-set');
+    await page.waitForSelector('#lesson-body h2');
+    const headings = await page.locator('#lesson-body h2').allTextContents();
+    check(await page.locator('#lesson-toc').isVisible(), 'longer lessons show a table of contents');
+    const links = await page.locator('#toc-list a').allTextContents();
+    check(JSON.stringify(links) === JSON.stringify([...headings, '理解度チェック', '演習']), 'contents list every heading, the quiz and the exercise');
+    await page.locator('#toc-list a').nth(1).click();
+    check(page.url().endsWith('#sec-2') && await page.locator('#sec-2').isVisible(), 'a contents link jumps to its heading');
+    await page.locator('#toc-list a', { hasText: '演習' }).click();
+    check(page.url().endsWith('#exercise') && await page.evaluate(() => { const r = document.getElementById('exercise-heading').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'a contents link jumps to the exercise');
+    await page.goto(base + 'lesson.html?c=algorithms&l=08-selection-sort');
+    await page.waitForSelector('#lesson-body h2');
+    check(!(await page.locator('#lesson-toc').isVisible()), 'short lessons have no table of contents');
+  }
+
   console.log('Review suggestions');
   {
     const course = catalog.courses[0];

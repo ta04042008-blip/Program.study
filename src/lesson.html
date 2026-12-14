@@ -23,6 +23,10 @@
     <h1 id="lesson-title">読み込み中…</h1>
     <div class="lesson-grid">
       <div class="lesson-main">
+        <nav id="lesson-toc" class="toc" aria-labelledby="toc-heading" hidden>
+          <h2 id="toc-heading">このレッスンの内容</h2>
+          <ol id="toc-list"></ol>
+        </nav>
         <article id="lesson-body" class="prose"></article>
         <aside id="lesson-terms" class="lesson-terms" aria-labelledby="terms-heading" hidden>
           <h2 id="terms-heading">このレッスンの用語</h2>
@@ -33,7 +37,7 @@
           <div id="quiz-list"></div>
         </section>
       </div>
-      <section class="exercise" aria-labelledby="exercise-heading">
+      <section id="exercise" class="exercise" aria-labelledby="exercise-heading">
         <h2 id="exercise-heading">演習 <span id="completed-badge" class="badge done" hidden><span aria-hidden="true">✓</span> 完了</span></h2>
         <div id="exercise-tabs" class="tabs" role="tablist" aria-label="演習の切り替え" hidden></div>
         <div id="exercise-panel" role="tabpanel">

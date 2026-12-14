@@ -273,10 +273,32 @@
       $('#lesson-step').textContent = 'レッスン ' + (idx + 1) + ' / ' + course.lessons.length;
       $('#lesson-body').innerHTML = PSMarkdown.render(lesson.body);
       renderQuiz(lesson.quiz || []);
+      renderToc(!!(lesson.quiz && lesson.quiz.length));
       renderLessonTerms(course.id, meta.id);
       setupNav(course, idx);
       setupExercise(course, lesson);
     }).catch(function (e) { showError(e.message); });
+  }
+
+  // Table of contents for longer lessons: links to the body's h2 headings (given generated ids sec-1, sec-2, …),
+  // then the quiz and the exercise. Heading text is copied with textContent, never as HTML.
+  var TOC_MIN_HEADINGS = 3;
+  function renderToc(hasQuiz) {
+    var nav = $('#lesson-toc');
+    var list = $('#toc-list');
+    list.innerHTML = '';
+    var headings = document.querySelectorAll('#lesson-body h2');
+    nav.hidden = headings.length < TOC_MIN_HEADINGS;
+    if (nav.hidden) return;
+    function item(id, text) {
+      list.appendChild(el('li', {}, [el('a', { href: '#' + id, text: text })]));
+    }
+    for (var i = 0; i < headings.length; i++) {
+      headings[i].id = 'sec-' + (i + 1);
+      item(headings[i].id, headings[i].textContent);
+    }
+    if (hasQuiz) item('quiz', '理解度チェック');
+    item('exercise', '演習');
   }
 
   // Multiple-choice self check. Text goes through PSMarkdown.inline, which escapes HTML.
