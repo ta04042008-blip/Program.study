@@ -2,6 +2,7 @@
 // Builds the static site into dist/.
 // Only lessons with status "published" that pass validation are included.
 // If ANY lesson has a validation error the build fails, so unverified content is never deployed.
+import { checkBudgets, formatBudget } from './lib/budget.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -158,4 +159,6 @@ fs.writeFileSync(swPath, swSource
   .replace('__BUILD_VERSION__', swVersion)
   .replace("['__PRECACHE_LIST__']", JSON.stringify(['./', ...precache])));
 if (skippedDom.length) console.log(`Skipped ${skippedDom.length} DOM lesson(s) (run validate:dom and build with --dom-verified to publish): ${skippedDom.join(', ')}`);
+const overBudget = checkBudgets(DIST);
+for (const line of formatBudget(overBudget)) console.warn(`warning: 配信サイズの上限を超えています: ${line}`);
 console.log(`Built ${path.relative(ROOT, DIST) || "."}/: ${catalog.courses.length} course(s), ${lessonCount} lesson(s), ${glossary.terms.length} glossary term(s), ${searchIndex.length} search entries, ${precache.length + 1} offline files (sw ${swVersion}).`);
