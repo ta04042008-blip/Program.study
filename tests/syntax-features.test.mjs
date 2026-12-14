@@ -144,3 +144,9 @@ test('extends, finally and instanceof are detected', () => {
   assert.ok(detectFeatures('if (e instanceof TypeError) { x(); }').includes('instanceof'));
   assert.ok(!detectFeatures('const s = "class A extends B finally { instanceof }";').some((id) => ['class-extends', 'try-finally', 'instanceof'].includes(id)));
 });
+
+test('Map and Set are detected', () => {
+  assert.ok(detectFeatures('const m = new Map();').includes('map-set'));
+  assert.ok(detectFeatures('const s = new Set([1, 2]);').includes('map-set'));
+  assert.ok(!detectFeatures('const m = map.get("a"); const s = "new Map()";').includes('map-set'));
+});

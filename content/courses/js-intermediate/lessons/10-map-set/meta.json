@@ -1,0 +1,105 @@
+{
+  "id": "10-map-set",
+  "title": "Map と Set：数える・重複を取り除く",
+  "status": "published",
+  "objectives": [
+    "Map の set / get / has / size を使って、キーと値の組を扱える",
+    "Map で出現回数を数えられる",
+    "Set で重複を取り除き、has で含まれているかを調べられる"
+  ],
+  "introduces": [
+    "map-set"
+  ],
+  "quiz": [
+    {
+      "question": "const m = new Map(); m.set(\"a\", 1); m.set(\"a\", 5); のとき、m.size と m.get(\"a\") は？",
+      "choices": [
+        "1 と 5",
+        "2 と 1",
+        "2 と 5"
+      ],
+      "answer": 0,
+      "explanation": "同じキーで set すると上書きされるので、組は 1 つで値は 5 です。"
+    },
+    {
+      "question": "[...new Set([2, 1, 2, 1])] の結果は？",
+      "choices": [
+        "[1, 2]",
+        "[2, 1]",
+        "[2, 1, 2, 1]"
+      ],
+      "answer": 1,
+      "explanation": "Set は重複を取り除き、最初に出てきた順を保ちます。"
+    },
+    {
+      "question": "Map に入っていないキーを get したときの値は？",
+      "choices": [
+        "0",
+        "null",
+        "undefined"
+      ],
+      "answer": 2,
+      "explanation": "見つからないときは undefined です。数えるときは ?? 0 で 0 として扱います。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "単語を数える",
+      "hints": [
+        "for (const word of words) で 1 つずつ取り出します。",
+        "counts.set(word, (counts.get(word) ?? 0) + 1); で、まだないときは 0 として 1 を足します。"
+      ],
+      "tests": [
+        {
+          "name": "Map を返す",
+          "code": "assert.ok(countWords([\"a\"]) instanceof Map, \"new Map() で作った Map を返してください\");"
+        },
+        {
+          "name": "回数を数える",
+          "code": "const m = countWords([\"ねこ\", \"いぬ\", \"ねこ\", \"とり\", \"ねこ\"]); assert.equal(m.get(\"ねこ\"), 3); assert.equal(m.get(\"いぬ\"), 1); assert.equal(m.get(\"とり\"), 1); assert.equal(m.size, 3);"
+        },
+        {
+          "name": "最初に出てきた順に並ぶ",
+          "code": "const keys = []; for (const [k] of countWords([\"b\", \"a\", \"b\", \"c\"])) { keys.push(k); } assert.deepEqual(keys, [\"b\", \"a\", \"c\"]);"
+        },
+        {
+          "name": "constructor のような単語も数えられる",
+          "code": "const m = countWords([\"constructor\", \"toString\", \"constructor\"]); assert.equal(m.get(\"constructor\"), 2); assert.equal(m.get(\"toString\"), 1);"
+        },
+        {
+          "name": "空の配列なら空の Map",
+          "code": "const m = countWords([]); assert.ok(m instanceof Map); assert.equal(m.size, 0);"
+        }
+      ]
+    },
+    {
+      "title": "両方にある値",
+      "hints": [
+        "for (const value of a) で a を順に見て、inB.has(value) で b にあるか調べます。",
+        "すでに入れた値を覚えておく Set（例：added）を作り、!added.has(value) のときだけ push して added.add(value) します。"
+      ],
+      "tests": [
+        {
+          "name": "両方にある値を a の順に返す",
+          "code": "assert.deepEqual(common([1, 2, 3, 4], [4, 2, 9]), [2, 4]); assert.deepEqual(common([\"x\", \"y\"], [\"y\", \"x\"]), [\"x\", \"y\"]);"
+        },
+        {
+          "name": "重複は 1 回だけ",
+          "code": "assert.deepEqual(common([1, 2, 2, 3, 2], [2, 3, 3]), [2, 3]);"
+        },
+        {
+          "name": "共通がない・空の配列なら空",
+          "code": "assert.deepEqual(common([1, 2], [3]), []); assert.deepEqual(common([], [1]), []); assert.deepEqual(common([1], []), []);"
+        },
+        {
+          "name": "数値と文字列は区別する",
+          "code": "assert.deepEqual(common([1, \"1\", 2], [\"1\", 2]), [\"1\", 2]);"
+        },
+        {
+          "name": "元の配列は変更しない",
+          "code": "const a = [3, 1, 3]; const b = [3]; common(a, b); assert.deepEqual(a, [3, 1, 3]); assert.deepEqual(b, [3]);"
+        }
+      ]
+    }
+  ]
+}

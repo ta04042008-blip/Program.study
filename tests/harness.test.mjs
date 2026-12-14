@@ -192,3 +192,16 @@ test('syntaxErrorLine finds the line of a syntax error by parsing growing prefix
   assert.equal(harness.syntaxErrorLine('const = 1;', 'a different message'), null, 'only when the message matches');
   assert.equal(harness.syntaxErrorLine('x', 'Unexpected end of input'), null);
 });
+
+test('Map and Set are shown and compared by their contents', () => {
+  const r = runCode('console.log(new Map([["a", 1], ["b", [2]]])); console.log(new Set([1, "x"]), new Map(), new Set());', []);
+  assert.deepEqual(r.logs, ['Map(2) { "a" => 1, "b" => [2] }', 'Set(2) { 1, "x" }  Map(0) {} Set(0) {}'.replace('  ', ' ')]);
+  const t = runCode('', [
+    { name: 'map equal', code: 'assert.deepEqual(new Map([["a", [1]]]), new Map([["a", [1]]]));' },
+    { name: 'map differs', code: 'assert.throws(() => assert.deepEqual(new Map([["a", 1]]), new Map()));' },
+    { name: 'map value differs', code: 'assert.throws(() => assert.deepEqual(new Map([["a", 1]]), new Map([["a", 2]])));' },
+    { name: 'set differs', code: 'assert.throws(() => assert.deepEqual(new Set([1]), new Set([2])));' },
+    { name: 'map is not an object', code: 'assert.throws(() => assert.deepEqual(new Map(), {}));' }
+  ]);
+  assert.deepEqual(t.results.map((x) => x.name + ':' + x.passed), ['map equal:true', 'map differs:true', 'map value differs:true', 'set differs:true', 'map is not an object:true']);
+});

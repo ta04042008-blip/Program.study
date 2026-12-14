@@ -654,6 +654,24 @@
         "algorithms/09-merge-sort",
         "algorithms/05-binary-search"
       ]
+    },
+    {
+      "id": "map",
+      "term": "Map",
+      "reading": "まっぷ",
+      "description": "キーと値の組を集める入れ物。`set` で追加、`get` で取り出し、`has` であるか調べる。キーには文字列以外の値も使え、追加した順を保つ。",
+      "lessons": [
+        "js-intermediate/10-map-set"
+      ]
+    },
+    {
+      "id": "set",
+      "term": "Set",
+      "reading": "せっと",
+      "description": "同じ値を 1 つしか持たない入れ物。`[...new Set(配列)]` で重複を取り除ける。`has` で含まれているかを速く調べられる。",
+      "lessons": [
+        "js-intermediate/10-map-set"
+      ]
     }
   ]
 }

@@ -25,7 +25,15 @@
       return '[' + value.map(function (v) { return formatValue(v, depth + 1); }).join(', ') + ']';
     }
     if (value instanceof Error) return value.name + ': ' + value.message;
-    if (Object.prototype.toString.call(value) === '[object Promise]') return 'Promise';
+    var tag = Object.prototype.toString.call(value);
+    if (tag === '[object Promise]') return 'Promise';
+    if (tag === '[object Map]' || tag === '[object Set]') {
+      var parts = [];
+      value.forEach(function (v, k) {
+        parts.push(tag === '[object Map]' ? formatValue(k, depth + 1) + ' => ' + formatValue(v, depth + 1) : formatValue(v, depth + 1));
+      });
+      return (tag === '[object Map]' ? 'Map(' : 'Set(') + value.size + ') ' + (parts.length ? '{ ' + parts.join(', ') + ' }' : '{}');
+    }
     var keys = Object.keys(value);
     if (keys.length === 0) return '{}';
     return '{ ' + keys.map(function (k) { return k + ': ' + formatValue(value[k], depth + 1); }).join(', ') + ' }';
@@ -41,6 +49,18 @@
     if (Object.is(a, b)) return true;
     if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
     if (Array.isArray(a) !== Array.isArray(b)) return false;
+    var tag = Object.prototype.toString.call(a);
+    if (tag !== Object.prototype.toString.call(b)) return false;
+    if (tag === '[object Map]' || tag === '[object Set]') {
+      if (a.size !== b.size) return false;
+      var same = true;
+      // Keys are compared by identity (as Map/Set do); Map values are compared deeply.
+      a.forEach(function (v, k) {
+        if (!same) return;
+        if (!b.has(k) || (tag === '[object Map]' && !deepEqual(v, b.get(k)))) same = false;
+      });
+      if (!same) return false;
+    }
     var ka = Object.keys(a);
     var kb = Object.keys(b);
     if (ka.length !== kb.length) return false;

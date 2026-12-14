@@ -40,6 +40,7 @@ export const FEATURES = [
   { id: 'class-extends', label: 'extends / super（クラスの継承）', re: /\bclass\s+\w+\s+extends\b|\bsuper\s*[(.]/ },
   { id: 'try-finally', label: 'finally', re: /\bfinally\s*\{/ },
   { id: 'instanceof', label: 'instanceof', re: /\binstanceof\b/ },
+  { id: 'map-set', label: 'Map / Set', re: /\bnew\s+(Map|Set)\b/ },
   { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
   { id: 'optional-chaining', label: '?. / ??', re: /\?\.|\?\?/ },
   { id: 'ternary', label: '条件演算子（a ? b : c）', re: /(^|[^?])\?(?![.?])/ },
