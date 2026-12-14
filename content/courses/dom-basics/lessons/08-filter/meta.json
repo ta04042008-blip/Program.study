@@ -1,0 +1,84 @@
+{
+  "id": "08-filter",
+  "title": "入力に合わせた絞り込み：検索フィルタ",
+  "status": "published",
+  "objectives": [
+    "input イベントで、入力するたびに処理を動かせる",
+    "includes と hidden を組み合わせて一覧を絞り込める",
+    "絞り込んだ件数や 0 件の表示で、結果を利用者に伝えられる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "\"りんご\".includes(\"\") の値は？",
+      "choices": [
+        "true",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "空の文字列はどんな文字列にも含まれます。だから入力を消すと、すべての項目が表示に戻ります。"
+    },
+    {
+      "question": "入力欄の文字が変わるたびに処理を動かすイベントは？",
+      "choices": [
+        "click",
+        "input",
+        "submit"
+      ],
+      "answer": 1,
+      "explanation": "input イベントは、文字を 1 文字入力したり消したりするたびに起きます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "一覧を絞り込む",
+      "hints": [
+        "search.addEventListener(\"input\", () => { ... }); の中で、const word = search.value.trim().toLowerCase(); とします。",
+        "for (const item of items) で、item.hidden = !item.textContent.toLowerCase().includes(word); とします。"
+      ],
+      "tests": [
+        {
+          "name": "入力した文字を含む項目だけが表示される",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('みかん'); assert.deepEqual(names(), ['みかん', 'みかんゼリー']); type('ぶ'); assert.deepEqual(names(), ['ぶどう']);"
+        },
+        {
+          "name": "入力を消すとすべて表示に戻る",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('ぶどう'); assert.deepEqual(names(), ['ぶどう'], '入力した文字で絞り込まれていません'); type(''); assert.equal(names().length, 6, '入力が空のときは、すべての項目を表示しましょう');"
+        },
+        {
+          "name": "前後の空白は無視する",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('  りんご '); assert.deepEqual(names(), ['りんご']);"
+        },
+        {
+          "name": "英字の大文字と小文字を区別しない",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('apple'); assert.deepEqual(names(), ['Apple パイ']); type('GRAPE'); assert.deepEqual(names(), ['Grape ジュース']);"
+        }
+      ]
+    },
+    {
+      "title": "件数と 0 件の表示",
+      "hints": [
+        "処理の最後で let shown = 0; とし、for で !item.hidden の数を数えます。",
+        "document.querySelector(\"#count\").textContent = shown + \" 件\"; と、document.querySelector(\"#empty\").hidden = shown > 0; で更新します。"
+      ],
+      "tests": [
+        {
+          "name": "件数を表示する",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('みかん'); assert.equal(document.querySelector('#count').textContent, '2 件'); type(''); assert.equal(document.querySelector('#count').textContent, '6 件');"
+        },
+        {
+          "name": "0 件のときは「見つかりませんでした」を表示する",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('メロン'); assert.equal(names().length, 0); assert.equal(document.querySelector('#count').textContent, '0 件'); assert.equal(document.querySelector('#empty').hidden, false, '0 件のときは #empty を表示しましょう');"
+        },
+        {
+          "name": "見つかれば「見つかりませんでした」を隠す",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('メロン'); type('り'); assert.equal(document.querySelector('#empty').hidden, true, '1 件以上なら #empty を隠しましょう'); assert.equal(document.querySelector('#count').textContent, '1 件');"
+        },
+        {
+          "name": "絞り込みも続けて動く",
+          "code": "const type = (w) => { const s = document.querySelector('#search'); s.value = w; s.dispatchEvent(new Event('input')); }; const names = () => Array.from(document.querySelectorAll('#items li')).filter((li) => !li.hidden).map((li) => li.textContent); type('Apple'); assert.deepEqual(names(), ['Apple パイ']);"
+        }
+      ]
+    }
+  ]
+}
