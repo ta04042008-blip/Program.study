@@ -6,7 +6,6 @@
 
 ## 進行中・未着手
 
-- [ ] P3 T-067 ブラウザでの構文エラーの行番号 — Chrome の eval は構文エラーに行を付けない。new Function で前から行を足して解析し、最初に「途中まででは説明できないエラー」になる行を探す方法などを調べ、確実に分かるときだけ表示する
 - [ ] P3 T-068 DOM 操作入門 07：総合演習 2（クイズアプリ） — 配列の問題を順に表示し、選択肢のボタンで正誤判定・得点表示・最後に結果（これまでの DOM 操作の総まとめ）
 - [ ] P3 T-069 アルゴリズム入門 08：選択ソートと「手間」の比較 — 比較回数を数えて、バブル・挿入・選択ソートの違いを体感する
 - [ ] P3 T-070 JavaScript 中級：エラー処理の応用 — 独自のエラークラス（extends Error）と finally、エラーの種類で処理を分ける
@@ -23,6 +22,7 @@
 
 ## 完了
 
+- [x] P3 T-067 ブラウザでの構文エラーの行番号 — harness.syntaxErrorLine：学習者のコードを 1 行ずつ増やして Function で解析し、閉じかっこを足しても直らない最初の行を探す。その行のエラーが全体のエラーと同じ文言のときだけ採用（確実なときだけ表示）。閉じ忘れのように 1 行に決まらないものは表示しない。Chromium の E2E で「場所：2 行目」を確認
 - [x] P3 T-066 エラーの行番号表示 — 実行時エラーとテスト中のエラーに「場所：3 行目」（複数ファイルは「math.js の 2 行目」）を表示。harness.errorLine がスタック（Chrome・Node の <anonymous>:行、Firefox の > eval:行）から学習者のコードの行だけを取り出す。modules.js は書き換えた import / export の改行を保ち、行の対応表（lines）と locate を返す。Chrome の eval は構文エラーに行情報を付けないため、ブラウザでは構文エラーの行は表示しない（Node の validate では取れる）
 - [x] P3 T-065 アルゴリズム入門 07：スタックとキュー — 07-stack-queue（push / pop / shift、かっこの対応チェックとお店の受付の演習 2 つ）。文法 ID array-pop-shift
 - [x] P3 T-064 DOM 操作入門 06：表示の切り替え — 06-toggle（hidden・setAttribute / getAttribute・dataset、アコーディオンとタブの演習 2 つ、aria-expanded / aria-selected も切り替え）。文法 ID dom-attr。あわせて validate に「ハーネスにない assert メソッド（assert.notEqual など）を使ったテスト」の検出を追加（Node で実行しない DOM 演習でも事前に見つかる）

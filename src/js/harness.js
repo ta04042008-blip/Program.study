@@ -123,6 +123,43 @@
     return null;
   }
 
+  // Errors that a cut-off prefix of valid code can produce (V8 / SpiderMonkey wording).
+  var TRUNCATION = /Unexpected end of input|Unterminated template|end of script|missing \} after|unterminated/i;
+
+  /**
+   * Line of a syntax error in the learner's code when the engine does not say (Chrome's eval):
+   * parse growing prefixes (line 1, lines 1-2, ...) and take the first one that fails with
+   * the same message as the whole program, unless that message can come from cutting the code off.
+   * Returns null when unsure.
+   */
+  function syntaxErrorLine(code, message) {
+    if (typeof code !== 'string' || !message || TRUNCATION.test(message)) return null;
+    var lines = code.split('\n');
+    if (lines.length > 200) return null; // keep it cheap
+    function parses(src) {
+      try { Function(src); return true; } catch (e) { return false; }
+    }
+    // A prefix that only lacks closing brackets ("if (a) {") is not wrong yet.
+    var CLOSERS = ['}', ')', ']'];
+    function closable(prefix, depth) {
+      if (parses(prefix)) return true;
+      if (depth === 0) return false;
+      for (var i = 0; i < CLOSERS.length; i++) {
+        if (closable(prefix + '\n' + CLOSERS[i], depth - 1)) return true;
+      }
+      return false;
+    }
+    for (var k = 1; k <= lines.length; k++) {
+      var prefix = lines.slice(0, k).join('\n');
+      var error = null;
+      try { Function(prefix); } catch (e) { error = e; }
+      if (!error) continue;
+      if (!(error instanceof SyntaxError) || TRUNCATION.test(error.message) || closable(prefix, 3)) continue;
+      return error.message === message ? k : null;
+    }
+    return null;
+  }
+
   function buildProgram(userCode, tests) {
     var parts = [];
     parts.push('(function (console, assert, __report) {');
@@ -165,7 +202,7 @@
     var results = (tests || []).map(function (t) {
       return { name: t.name, passed: false, message: '未実行' };
     });
-    var state = { phase: 'init', logs: logs, results: results, finished: false, timedOut: false, userLines: userLines };
+    var state = { phase: 'init', logs: logs, results: results, finished: false, timedOut: false, userLines: userLines, code: options && options.code };
     var consoleObj = {
       log: function () {
         var args = Array.prototype.slice.call(arguments);
@@ -217,6 +254,7 @@
       var where = state.phase === 'init' ? '構文エラー' : state.phase === 'user' ? '実行時エラー' : 'エラー';
       out.error = where + ': ' + (error.message || String(error));
       var line = errorLine(error, state.userLines);
+      if (!line && state.phase === 'init' && error.name === 'SyntaxError') line = syntaxErrorLine(state.code, error.message);
       if (line) out.errorLine = line;
     }
     out.passed = !out.error && state.phase === 'done' && out.results.length > 0 &&
@@ -230,6 +268,7 @@
     assert: assert,
     buildProgram: buildProgram,
     errorLine: errorLine,
+    syntaxErrorLine: syntaxErrorLine,
     USER_CODE_LINE: USER_CODE_LINE,
     TEST_TIMEOUT_MS: TEST_TIMEOUT_MS,
     createEnv: createEnv,

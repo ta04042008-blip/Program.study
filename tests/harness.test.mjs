@@ -177,3 +177,18 @@ test('errorLine reads Chrome and Firefox stack formats', () => {
   assert.equal(harness.errorLine({ stack: '<anonymous>:' + (L + 10) + ':1' }, 5), null, 'outside the learner code');
   assert.equal(harness.errorLine(null, 5), null);
 });
+
+test('syntaxErrorLine finds the line of a syntax error by parsing growing prefixes', () => {
+  const at = (code) => {
+    let message = null;
+    try { Function(code); } catch (e) { message = e.message; }
+    return harness.syntaxErrorLine(code, message);
+  };
+  assert.equal(at('const a = 1;\nconst = 2;\nconst c = 3;'), 2);
+  assert.equal(at('function f() {\n  return 1;\n}\nlet x = ;'), 4, 'open braces of earlier lines are not mistaken for the error');
+  assert.equal(at('let a = 1;\nlet a = 2;'), 2);
+  assert.equal(at('const o = {\n  a: 1\n  b: 2\n};'), 3);
+  assert.equal(at('if (a) {\n  b();\n'), null, 'a missing closing brace has no single line: unsure, so nothing');
+  assert.equal(harness.syntaxErrorLine('const = 1;', 'a different message'), null, 'only when the message matches');
+  assert.equal(harness.syntaxErrorLine('x', 'Unexpected end of input'), null);
+});

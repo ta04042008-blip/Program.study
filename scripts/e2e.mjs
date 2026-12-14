@@ -683,6 +683,10 @@ try {
     await page.click('#run-btn');
     await page.waitForSelector('#output .result-error', { timeout: 5000 }).catch(() => {});
     check(((await page.locator('#output .error-location').textContent().catch(() => '')) || '') === '場所：2 行目', 'the line inside a function is shown');
+    await page.fill('#editor', 'const a = 1;\nconst = 2;\nconsole.log(a);');
+    await page.click('#run-btn');
+    await page.waitForSelector('#output .result-error', { timeout: 5000 }).catch(() => {});
+    check(((await page.locator('#output .error-location').textContent().catch(() => '')) || '') === '場所：2 行目', 'syntax errors show the line in the browser too');
   }
 
   console.log('Screen reader support');
