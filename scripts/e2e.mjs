@@ -120,6 +120,25 @@ try {
     check(await page.locator('#course-complete').isVisible(), 'course completion section shown');
     check(await page.locator('#complete-summary li').count() === course.lessons.length, 'completion summary lists every lesson');
     check(await page.locator('#complete-next p').count() > 0, 'completion section suggests what to do next');
+    check(/^修了日：\d{4}年\d{1,2}月\d{1,2}日$/.test(await page.locator('#complete-date').textContent()), 'completion date shown');
+    check((await page.locator('#complete-course').textContent()).includes(course.title), 'completion record names the course');
+    if (course === catalog.courses[0]) {
+    await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+    await page.click('#print-btn');
+    check(await page.evaluate(() => window.__printed) === 1, 'print button opens the print dialog');
+    await page.emulateMedia({ media: 'print' });
+    check(await page.locator('#course-complete').isVisible(), 'print: completion section printed');
+    check(await page.locator('#course-title').isVisible(), 'print: course title printed');
+    for (const sel of ['.site-header', '.site-footer', '#lesson-list', '#complete-next', '#print-btn']) {
+      check(!(await page.locator(sel).isVisible()), `print: ${sel} hidden`);
+    }
+    check(await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(255, 255, 255)', 'print: white background');
+    // The next course is not finished yet at this point of the loop.
+    await page.goto(base + 'course.html?c=' + catalog.courses[1].id);
+    await page.waitForSelector('#lesson-list li');
+    check(await page.locator('#lesson-list').isVisible() && await page.locator('.site-header').isVisible(), 'print: unfinished course prints as usual');
+    await page.emulateMedia({ media: 'screen' });
+    }
   }
 
   console.log('Progress export / import');

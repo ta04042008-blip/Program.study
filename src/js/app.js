@@ -189,10 +189,38 @@
     return course.lessons.length > 0 && course.lessons.every(function (l) { return isCompleted(progress, course.id, l); });
   }
 
+  // Latest completedAt among the course's exercises, or null (progress imported from old exports may lack it).
+  function lastCompletedAt(progress, courseId) {
+    var prefix = courseId + '/';
+    var last = null;
+    Object.keys(progress).forEach(function (key) {
+      var entry = progress[key];
+      if (key.indexOf(prefix) !== 0 || !entry || !entry.completed || typeof entry.completedAt !== 'string') return;
+      var d = new Date(entry.completedAt);
+      if (!isNaN(d.getTime()) && (!last || d > last)) last = d;
+    });
+    return last;
+  }
+  function formatDate(d) {
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
   function renderCourseComplete(catalog, course, progress, complete) {
     var section = $('#course-complete');
     section.hidden = !complete;
+    // Print styles (style.css @media print) turn the page into a completion record only when the course is done.
+    document.body.classList.toggle('course-done', complete);
     if (!complete) return;
+    $('#complete-course').textContent = 'コース：' + course.title + '（' + course.lessons.length + ' レッスン）';
+    var last = lastCompletedAt(progress, course.id);
+    var date = $('#complete-date');
+    date.hidden = !last;
+    date.textContent = last ? '修了日：' + formatDate(last) : '';
+    var printBtn = $('#print-btn');
+    if (!printBtn.getAttribute('data-ready')) {
+      printBtn.setAttribute('data-ready', '1');
+      printBtn.addEventListener('click', function () { window.print(); });
+    }
     var summary = $('#complete-summary');
     summary.innerHTML = '';
     course.lessons.forEach(function (l) { summary.appendChild(el('li', { text: l.title })); });

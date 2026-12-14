@@ -129,6 +129,27 @@ code, pre, textarea { font-family: var(--mono); }
 .complete-summary { columns: 2 16em; margin: 0 0 12px; }
 .course-complete h3 { margin: 12px 0 4px; font-size: 1.05rem; }
 .next-course { font-weight: 700; }
+.complete-course { font-weight: 700; margin-bottom: 4px; }
+.complete-date { margin-top: 0; color: var(--muted); }
+.complete-actions { margin: 12px 0 0; }
+
+/* Printing a finished course gives a one-page completion record: only the completion section, in black on white. */
+@media print {
+  body.course-done { background: #fff; color: #000; }
+  body.course-done .site-header,
+  body.course-done .site-footer,
+  body.course-done .crumbs,
+  body.course-done #course-progress,
+  body.course-done #course-prereq,
+  body.course-done #lesson-list,
+  body.course-done #complete-next,
+  body.course-done .complete-actions { display: none; }
+  body.course-done main { max-width: none; padding: 0; }
+  body.course-done .course-complete { border: 2px solid #000; background: #fff; color: #000; break-inside: avoid; }
+  body.course-done .course-complete h2,
+  body.course-done .complete-date { color: #000; }
+  body.course-done .complete-summary { columns: 2 16em; }
+}
 .prereq { color: var(--muted); font-size: 0.92rem; margin-top: -4px; }
 .meta { flex-wrap: wrap; }
 .crumbs { margin: 0; font-size: 0.9rem; color: var(--muted); }
