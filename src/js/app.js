@@ -80,6 +80,7 @@
         el('div', { className: 'meta' }, [
           el('span', { className: 'badge', text: course.level }),
           el('span', { text: total + ' レッスン' }),
+          courseMinutes(course) ? el('span', { text: '目安 ' + formatMinutes(courseMinutes(course)) }) : null,
           (course.prerequisites || []).length ? el('span', { text: '前提：' + course.prerequisites.map(function (p) { return p.title; }).join('、') }) : null
         ]),
         progressBar(done, total)
@@ -157,6 +158,16 @@
     ]);
   }
 
+  // Study time estimates come from the catalog (scripts/lib/estimate.mjs computes them at build time).
+  function formatMinutes(minutes) {
+    var h = Math.floor(minutes / 60);
+    var m = minutes % 60;
+    return '約 ' + (h ? h + ' 時間' + (m ? ' ' + m + ' 分' : '') : m + ' 分');
+  }
+  function courseMinutes(course) {
+    return course.lessons.reduce(function (sum, l) { return sum + (l.minutes || 0); }, 0);
+  }
+
   // ---------- course ----------
   function renderCourse(catalog) {
     var course = findCourse(catalog, params().get('c'));
@@ -165,6 +176,9 @@
     var progress = loadProgress();
     $('#course-title').textContent = course.title;
     $('#course-description').textContent = course.description;
+    var time = $('#course-time');
+    time.hidden = !courseMinutes(course);
+    time.textContent = '全 ' + course.lessons.length + ' レッスン・目安 ' + formatMinutes(courseMinutes(course));
     var prereq = $('#course-prereq');
     var pre = course.prerequisites || [];
     prereq.innerHTML = '';
@@ -195,6 +209,7 @@
         el('a', { href: 'lesson.html?c=' + encodeURIComponent(course.id) + '&l=' + encodeURIComponent(lesson.id) }, [
           el('span', { className: 'num', text: String(idx + 1) }),
           el('span', { className: 'title', text: lesson.title }),
+          el('span', { className: 'time', text: lesson.minutes ? formatMinutes(lesson.minutes) : '' }),
           el('span', { className: 'stats', text: statText.join('・') }),
           el('span', { className: 'status' }, completed ? [el('span', { 'aria-hidden': 'true', text: '✓ ' }), document.createTextNode('完了')] : [])
         ])
@@ -270,7 +285,7 @@
       crumb.textContent = course.title;
       crumb.setAttribute('href', 'course.html?c=' + encodeURIComponent(course.id));
       $('#lesson-title').textContent = lesson.title;
-      $('#lesson-step').textContent = 'レッスン ' + (idx + 1) + ' / ' + course.lessons.length;
+      $('#lesson-step').textContent = 'レッスン ' + (idx + 1) + ' / ' + course.lessons.length + (meta.minutes ? '・目安 ' + formatMinutes(meta.minutes) : '');
       $('#lesson-body').innerHTML = PSMarkdown.render(lesson.body);
       renderQuiz(lesson.quiz || []);
       renderToc(!!(lesson.quiz && lesson.quiz.length));

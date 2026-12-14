@@ -62,12 +62,15 @@ try {
   await page.waitForSelector('#course-list .card');
   check(await page.locator('#course-list .card').count() === catalog.courses.length, 'all courses listed');
   check(!(await page.locator('#review').isVisible()), 'no review suggestions before any progress');
+  check((await page.locator('#course-list .card').first().textContent()).includes('目安 約 '), 'course cards show the study time');
 
   for (const course of catalog.courses) {
     console.log(`Course ${course.id}`);
     await page.goto(base + 'course.html?c=' + course.id);
     await page.waitForSelector('#lesson-list li');
     check(await page.locator('#lesson-list li').count() === course.lessons.length, 'all lessons listed');
+    check(/^全 \d+ レッスン・目安 約 /.test(await page.locator('#course-time').textContent()), 'course shows its study time');
+    check((await page.locator('#lesson-list li .time').first().textContent()) === '約 ' + course.lessons[0].minutes + ' 分', 'lessons show their study time');
     check(!(await page.locator('#course-complete').isVisible()), 'completion section hidden before finishing');
     if (course.prerequisites && course.prerequisites.length) {
       const text = await page.locator('#course-prereq').textContent();
@@ -157,6 +160,7 @@ try {
     await page.goto(base + 'lesson.html?c=algorithms&l=08-selection-sort');
     await page.waitForSelector('#lesson-body h2');
     check(!(await page.locator('#lesson-toc').isVisible()), 'short lessons have no table of contents');
+    check(/^レッスン \d+ \/ \d+・目安 約 \d+ 分$/.test(await page.locator('#lesson-step').textContent()), 'lesson shows its study time');
   }
 
   console.log('Review suggestions');

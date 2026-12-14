@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { ROOT, loadContent } from './lib/content.mjs';
 import { validateAll } from './lib/validate.mjs';
+import { lessonMinutes } from './lib/estimate.mjs';
 
 // Options (used by tests): --content <courses dir> --out <dist dir>
 function option(name) {
@@ -81,7 +82,7 @@ for (const c of content.courses) {
       const dep = content.courses.find((x) => x.course.id === id);
       return { id, title: dep ? dep.course.title : id };
     }),
-    lessons: lessons.map((l) => ({ id: l.meta.id, title: l.meta.title, exercises: l.exercises.length }))
+    lessons: lessons.map((l) => ({ id: l.meta.id, title: l.meta.title, exercises: l.exercises.length, minutes: lessonMinutes(l) }))
   });
 }
 fs.writeFileSync(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog, null, 2));

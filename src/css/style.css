@@ -171,6 +171,8 @@ code, pre, textarea { font-family: var(--mono); }
 .lesson-list .title { flex: 1; }
 .lesson-list .stats { color: var(--muted); font-size: 0.82rem; text-align: right; }
 .lesson-list .stats:empty { display: none; }
+.lesson-list .time { color: var(--muted); font-size: 0.82rem; white-space: nowrap; }
+.lesson-list .time:empty { display: none; }
 .lesson-list .status { color: var(--pass); font-weight: 700; font-size: 0.9rem; }
 .lesson-list li.completed .num { background: var(--pass); color: var(--on-pass); }
 
@@ -277,6 +279,7 @@ button small { font-weight: 400; opacity: 0.8; }
 @media (max-width: 600px) {
   .lesson-list li a { flex-wrap: wrap; row-gap: 2px; }
   .lesson-list .stats { order: 3; flex-basis: 100%; text-align: left; padding-left: calc(2em + 14px); }
+  .lesson-list .time { order: 4; padding-left: calc(2em + 14px); }
 }
 
 /* Tables in lesson text (markdown) */
