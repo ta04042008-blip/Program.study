@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-077 まで完了）
-- 次の一手：`npm run next` → T-078（アルゴリズム入門 10：幅優先探索）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 現在のタスク：なし（T-078 まで完了）
+- 次の一手：`npm run next` → T-079（JavaScript 中級 12：総合演習 2）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。

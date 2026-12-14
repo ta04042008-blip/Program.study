@@ -1,0 +1,98 @@
+{
+  "id": "10-bfs",
+  "title": "幅優先探索：迷路の最短の道を探す",
+  "status": "published",
+  "objectives": [
+    "2 次元の迷路で、上下左右の隣のマスを求められる",
+    "キューを使って、近いマスから順に調べる幅優先探索を書ける",
+    "幅優先探索で最初に記録した歩数が最短になる理由を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "幅優先探索で、次に調べるマスを入れておく入れ物は？",
+      "choices": [
+        "スタック（最後に入れたものから取り出す）",
+        "キュー（最初に入れたものから取り出す）"
+      ],
+      "answer": 1,
+      "explanation": "キューなら近いマスから順に調べられるので、最初に記録した歩数が最短になります。"
+    },
+    {
+      "question": "すでに歩数を記録したマスを、もう一度キューに入れないのはなぜ？",
+      "choices": [
+        "先に記録した歩数のほうが短い（か同じ）ので、調べ直す必要がないから",
+        "配列がいっぱいになるから",
+        "壁になってしまうから"
+      ],
+      "answer": 0,
+      "explanation": "近い順に調べているので、先に記録した歩数が最短です。何度も入れると無駄に時間がかかり、終わらないこともあります。"
+    },
+    {
+      "question": "[\"S#G\"] の迷路で、shortestSteps の結果は？",
+      "choices": [
+        "2",
+        "-1",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "S と G の間が壁で通れないので、G の歩数は -1 のままです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "隣のマス",
+      "hints": [
+        "迷路の中かどうかは nr >= 0 && nr < grid.length && nc >= 0 && nc < grid[nr].length で調べます。",
+        "中であれば、grid[nr][nc] !== \"#\" のときに result.push([nr, nc]); とします。"
+      ],
+      "tests": [
+        {
+          "name": "真ん中のマスは上下左右の 4 マス",
+          "code": "assert.deepEqual(neighbors([\"...\", \"...\", \"...\"], 1, 1), [[0, 1], [2, 1], [1, 0], [1, 2]]);"
+        },
+        {
+          "name": "迷路の外は入れない",
+          "code": "assert.deepEqual(neighbors([\"...\", \"...\", \"...\"], 0, 0), [[1, 0], [0, 1]]); assert.deepEqual(neighbors([\"...\", \"...\", \"...\"], 2, 2), [[1, 2], [2, 1]]);"
+        },
+        {
+          "name": "壁は入れない",
+          "code": "assert.deepEqual(neighbors([\"S.#\", \"..#\", \"#.G\"], 1, 1), [[0, 1], [2, 1], [1, 0]]); assert.deepEqual(neighbors([\"#\", \".\"], 1, 0), []);"
+        },
+        {
+          "name": "S や G のマスは通れる",
+          "code": "assert.deepEqual(neighbors([\"SG\"], 0, 1), [[0, 0]]);"
+        }
+      ]
+    },
+    {
+      "title": "最短の歩数",
+      "hints": [
+        "while (queue.length > 0) の中で const pos = queue.shift(); とし、const steps = dist[pos[0]][pos[1]]; で今の歩数を取り出します。",
+        "for (const next of neighbors(grid, pos[0], pos[1])) で隣を調べ、dist[next[0]][next[1]] === -1 なら steps + 1 を記録して queue.push(next); します。"
+      ],
+      "tests": [
+        {
+          "name": "本文の迷路は 4 歩",
+          "code": "assert.equal(shortestSteps([\"S.#\", \"..#\", \"#.G\"]), 4);"
+        },
+        {
+          "name": "となりなら 1 歩、まっすぐなら距離どおり",
+          "code": "assert.equal(shortestSteps([\"SG\"]), 1); assert.equal(shortestSteps([\"S....G\"]), 5);"
+        },
+        {
+          "name": "遠回りの道しかなくても最短を返す",
+          "code": "assert.equal(shortestSteps([\"S#...\", \".#.#.\", \"...#G\"]), 10); assert.equal(shortestSteps([\"S...\", \".##.\", \"...G\"]), 5);"
+        },
+        {
+          "name": "たどり着けなければ -1",
+          "code": "assert.equal(shortestSteps([\"S#G\"]), -1); assert.equal(shortestSteps([\"S.\", \"##\", \"G.\"]), -1);"
+        },
+        {
+          "name": "広い迷路でもすぐに終わる",
+          "code": "const grid = []; for (let r = 0; r < 60; r++) { let line = \"\"; for (let c = 0; c < 60; c++) { line += (r === 0 && c === 0) ? \"S\" : (r === 59 && c === 59) ? \"G\" : \".\"; } grid.push(line); } assert.equal(shortestSteps(grid), 118);"
+        }
+      ]
+    }
+  ]
+}

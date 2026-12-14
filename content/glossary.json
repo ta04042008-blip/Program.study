@@ -342,7 +342,8 @@
       "reading": "あるごりずむ",
       "description": "問題を解くための手順。同じ問題でも、手順の選び方によって速さや分かりやすさが変わる。",
       "lessons": [
-        "algorithms/01-linear-search"
+        "algorithms/01-linear-search",
+        "algorithms/10-bfs"
       ]
     },
     {
@@ -682,6 +683,24 @@
       "description": "子クラスで、親クラスと同じ名前のメソッドを書き直すこと。親のメソッドは `super.メソッド名()` で呼び出せる。",
       "lessons": [
         "js-intermediate/11-inheritance"
+      ]
+    },
+    {
+      "id": "bfs",
+      "term": "幅優先探索",
+      "reading": "はばゆうせんたんさく",
+      "description": "スタートから 1 歩で行ける所、2 歩で行ける所…と、近い順にキューを使って調べていく探索の方法。迷路の最短の歩数などを求められる。",
+      "lessons": [
+        "algorithms/10-bfs"
+      ]
+    },
+    {
+      "id": "2d-array",
+      "term": "2 次元配列",
+      "reading": "にじげんはいれつ",
+      "description": "配列の要素が配列になっているもの。`grid[行][列]` のように 2 つの番号で表や盤面のマスを表せる。",
+      "lessons": [
+        "algorithms/10-bfs"
       ]
     }
   ]

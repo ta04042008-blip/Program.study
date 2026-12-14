@@ -17,6 +17,7 @@
     "06-insertion-sort",
     "07-stack-queue",
     "08-selection-sort",
-    "09-merge-sort"
+    "09-merge-sort",
+    "10-bfs"
   ]
 }
