@@ -1,0 +1,86 @@
+{
+  "id": "10-contacts",
+  "title": "総合演習 2：連絡先リストを作る",
+  "status": "published",
+  "objectives": [
+    "フォームの入力チェック・要素の追加・絞り込み・キー操作を組み合わせて画面を作れる",
+    "同じ処理を関数にまとめ、複数のイベントから呼び出せる",
+    "追加した項目にも同じ絞り込みのルールを当てはめられる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "filter.addEventListener(\"input\", applyFilter()); と書くと？",
+      "choices": [
+        "正しく動く",
+        "登録するときに applyFilter が 1 回呼ばれ、その戻り値（undefined）が登録されてしまう",
+        "エラーにならず、何度も呼ばれる"
+      ],
+      "answer": 1,
+      "explanation": "関数そのものを渡すときは、かっこを付けずに applyFilter と書きます。"
+    },
+    {
+      "question": "同じ処理を関数にまとめる理由として正しいのは？",
+      "choices": [
+        "片方だけ直し忘れることを防げる",
+        "必ず速くなる",
+        "イベントが起きなくなる"
+      ],
+      "answer": 0,
+      "explanation": "1 か所を直せば、呼び出しているすべての場所に反映されます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "連絡先を追加する",
+      "hints": [
+        "const name = nameInput.value.trim(); と phone も同じように取り出し、if (name === \"\" || phone === \"\") ならエラーを表示して return; します。",
+        "li を作って textContent = name + \"：\" + phone; とし、追加後に count.textContent = document.querySelectorAll(\"#contacts li\").length + \" 件\"; とします。"
+      ],
+      "tests": [
+        {
+          "name": "追加すると一覧と件数が増える",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; const before = items().length; assert.equal(add('たろう', ' 090-1111-2222 '), false, 'event.preventDefault() を呼びましょう'); assert.equal(items().length, before + 1, 'li が追加されていません'); assert.equal(items()[items().length - 1], 'たろう：090-1111-2222'); assert.equal(count(), items().length + ' 件');"
+        },
+        {
+          "name": "追加したら入力欄を空にする",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; add('はなこ', '080-3333-4444'); assert.equal(document.querySelector('#name').value, ''); assert.equal(document.querySelector('#phone').value, '');"
+        },
+        {
+          "name": "空の入力ではエラーを表示して追加しない",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; add('じろう', '070-5555-6666'); const before = items().length; add('', '090'); add('さぶろう', '   '); assert.equal(items().length, before, '空の入力では追加しないようにしましょう'); assert.equal(document.querySelector('#error').textContent, '名前と電話番号を入力してください');"
+        },
+        {
+          "name": "正しく追加できたらエラーを消す",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; add('', ''); assert.equal(document.querySelector('#error').textContent, '名前と電話番号を入力してください'); add('しろう', '050-7777-8888'); assert.equal(document.querySelector('#error').textContent, '', '追加できたら #error を空にしましょう');"
+        }
+      ]
+    },
+    {
+      "title": "絞り込みと Esc",
+      "hints": [
+        "applyFilter では const word = filter.value.trim(); とし、for で li.hidden = !li.textContent.includes(word); を設定しながら、表示されている数を数えます。",
+        "filter.addEventListener(\"input\", applyFilter); と、keydown で event.key === \"Escape\" なら filter.value = \"\"; applyFilter(); を登録します。"
+      ],
+      "tests": [
+        {
+          "name": "絞り込むと、含む連絡先だけが表示され件数も変わる",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; const visible = () => Array.from(document.querySelectorAll('#contacts li')).filter((li) => !li.hidden).map((li) => li.textContent); const typeFilter = (w) => { const f = document.querySelector('#filter'); f.value = w; f.dispatchEvent(new Event('input')); }; const press = (key) => document.querySelector('#filter').dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true })); typeFilter(''); add('たろう', '090-1'); add('はなこ', '080-2'); add('たけし', '070-3'); typeFilter('た'); assert.deepEqual(visible().filter((t) => !t.includes('た')), [], '「た」を含まない連絡先が表示されています'); assert.ok(visible().length >= 2); assert.equal(count(), visible().length + ' 件', '件数は表示されている数にしましょう');"
+        },
+        {
+          "name": "電話番号でも絞り込める",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; const visible = () => Array.from(document.querySelectorAll('#contacts li')).filter((li) => !li.hidden).map((li) => li.textContent); const typeFilter = (w) => { const f = document.querySelector('#filter'); f.value = w; f.dispatchEvent(new Event('input')); }; const press = (key) => document.querySelector('#filter').dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true })); typeFilter(''); add('ゆき', '011-999-0000'); typeFilter('999'); assert.deepEqual(visible(), ['ゆき：011-999-0000']); assert.equal(count(), '1 件');"
+        },
+        {
+          "name": "Esc で絞り込みを解除する",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; const visible = () => Array.from(document.querySelectorAll('#contacts li')).filter((li) => !li.hidden).map((li) => li.textContent); const typeFilter = (w) => { const f = document.querySelector('#filter'); f.value = w; f.dispatchEvent(new Event('input')); }; const press = (key) => document.querySelector('#filter').dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true })); add('みき', '090-4'); typeFilter('みき'); assert.equal(visible().length, 1); press('Escape'); assert.equal(document.querySelector('#filter').value, '', 'Escape で #filter を空にしましょう'); assert.equal(visible().length, items().length); assert.equal(count(), items().length + ' 件');"
+        },
+        {
+          "name": "追加した連絡先にも絞り込みが当てはまる",
+          "code": "const add = (n, p) => { document.querySelector('#name').value = n; document.querySelector('#phone').value = p; return document.querySelector('#contact-form').dispatchEvent(new Event('submit', { cancelable: true })); }; const items = () => Array.from(document.querySelectorAll('#contacts li')).map((li) => li.textContent); const count = () => document.querySelector('#contact-count').textContent; const visible = () => Array.from(document.querySelectorAll('#contacts li')).filter((li) => !li.hidden).map((li) => li.textContent); const typeFilter = (w) => { const f = document.querySelector('#filter'); f.value = w; f.dispatchEvent(new Event('input')); }; const press = (key) => document.querySelector('#filter').dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true })); typeFilter('XYZ'); add('ななこ', '090-5'); assert.equal(visible().length, 0, '絞り込み中に追加した連絡先が表示されています'); assert.equal(count(), '0 件'); typeFilter('');"
+        }
+      ]
+    }
+  ]
+}
