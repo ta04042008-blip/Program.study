@@ -1,0 +1,99 @@
+{
+  "id": "14-lookup",
+  "title": "オブジェクトで覚えて速く探す",
+  "status": "published",
+  "objectives": [
+    "二重ループでくらべる方法の手間が、データの数の 2 乗で増えることを説明できる",
+    "見たものをオブジェクトに覚えて、配列を 1 回見るだけで重複や組を見つけられる",
+    "オブジェクトでキーごとの回数を数えられる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "2000 個の数の中に重複があるかを、すべての 2 つの組み合わせをくらべて調べると、最大で何回くらべる？",
+      "choices": [
+        "2000 回",
+        "約 200 万回（1999000 回）",
+        "約 400 万回"
+      ],
+      "answer": 1,
+      "explanation": "2000 × 1999 ÷ 2 = 1999000 回です。オブジェクトに覚える方法なら、見る回数は多くても 2000 回です。"
+    },
+    {
+      "question": "const seen = {}; seen[5] = true; のあと、seen[\"5\"] の値は？",
+      "choices": [
+        "true",
+        "undefined",
+        "エラーになる"
+      ],
+      "answer": 0,
+      "explanation": "オブジェクトのキーは文字列として扱われるので、seen[5] と seen[\"5\"] は同じ場所です。"
+    },
+    {
+      "question": "オブジェクトに覚えて探す方法の弱点は？",
+      "choices": [
+        "答えがまちがうことがある",
+        "覚えておくためのメモリを使う",
+        "配列が大きいほど二重ループより遅くなる"
+      ],
+      "answer": 1,
+      "explanation": "手間を減らす代わりに、見たものを覚えておくメモリを使います。答えは正しく、データが多いほど速さの差は大きくなります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "足すと target になる 2 つの数",
+      "hints": [
+        "for (let j = 0; j < nums.length; j++) の中で、const need = target - nums[j]; として、where[need] !== undefined なら return [where[need], j]; です。",
+        "調べたあとで where[nums[j]] = j; と覚えます。先に覚えると、同じ位置の数を 2 回使ってしまいます。ループを抜けたら return null; です。"
+      ],
+      "tests": [
+        {
+          "name": "組の位置を返す",
+          "code": "assert.deepEqual(findPair([2, 7, 11, 15], 9), [0, 1]); assert.deepEqual(findPair([3, 2, 4], 6), [1, 2]); assert.deepEqual(findPair([1, 5, 9, 14], 23), [2, 3]);"
+        },
+        {
+          "name": "同じ位置の数を 2 回使わない",
+          "code": "assert.deepEqual(findPair([3, 4, 3], 6), [0, 2]); assert.equal(findPair([5, 1], 10), null, \"5 は 1 つしかないので、5 + 5 は作れません\");"
+        },
+        {
+          "name": "大きい方の位置がいちばん前の組を返す",
+          "code": "assert.deepEqual(findPair([1, 4, 2, 3], 5), [0, 1]); assert.deepEqual(findPair([6, 1, 9, 5, 4], 10), [1, 2]); assert.deepEqual(findPair([-1, 8, 4, 11], 3), [0, 2]);"
+        },
+        {
+          "name": "見つからなければ null",
+          "code": "assert.equal(findPair([1, 2, 3], 100), null); assert.equal(findPair([], 0), null); assert.equal(findPair([7], 7), null);"
+        },
+        {
+          "name": "大きな配列でも見つける",
+          "code": "const nums = []; for (let i = 0; i < 20000; i++) { nums.push(i * 2); } nums.push(1); assert.deepEqual(findPair(nums, 39999), [19999, 20000]);"
+        }
+      ]
+    },
+    {
+      "title": "いちばん多く出てくる単語",
+      "hints": [
+        "for (const w of words) の中で、counts[w] === undefined なら counts[w] = 0; とし、counts[w]++; で数えます。",
+        "let best = null; として、もう一度 for (const w of words) で回し、best === null || counts[w] > counts[best] なら best = w; とします。> にすると、同じ回数のときは先に出た単語が残ります。"
+      ],
+      "tests": [
+        {
+          "name": "いちばん多い単語を返す",
+          "code": "assert.equal(mostFrequent([\"ねこ\", \"いぬ\", \"ねこ\", \"とり\"]), \"ねこ\"); assert.equal(mostFrequent([\"a\", \"b\", \"b\", \"c\", \"b\", \"a\"]), \"b\");"
+        },
+        {
+          "name": "同じ回数なら先に出てきた単語",
+          "code": "assert.equal(mostFrequent([\"いぬ\", \"ねこ\", \"ねこ\", \"いぬ\"]), \"いぬ\"); assert.equal(mostFrequent([\"x\", \"y\", \"z\"]), \"x\"); assert.equal(mostFrequent([\"q\", \"p\", \"p\", \"q\", \"r\", \"r\"]), \"q\");"
+        },
+        {
+          "name": "1 つだけ・空の配列",
+          "code": "assert.equal(mostFrequent([\"りんご\"]), \"りんご\"); assert.equal(mostFrequent([]), null);"
+        },
+        {
+          "name": "最後に多く出てくる単語も見つける",
+          "code": "assert.equal(mostFrequent([\"a\", \"b\", \"c\", \"c\"]), \"c\");"
+        }
+      ]
+    }
+  ]
+}

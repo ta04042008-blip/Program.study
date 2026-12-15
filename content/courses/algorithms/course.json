@@ -21,6 +21,7 @@
     "10-bfs",
     "11-dp",
     "12-dfs",
-    "13-greedy"
+    "13-greedy",
+    "14-lookup"
   ]
 }

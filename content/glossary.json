@@ -762,6 +762,15 @@
       "lessons": [
         "algorithms/13-greedy"
       ]
+    },
+    {
+      "id": "hash-table",
+      "term": "ハッシュ表",
+      "reading": "はっしゅひょう",
+      "description": "キーから値をすぐに取り出せるように作られた入れ物。JavaScript のオブジェクトや Map がこのしくみで、何個覚えていても 1 回で調べられる。",
+      "lessons": [
+        "algorithms/14-lookup"
+      ]
     }
   ]
 }
