@@ -1,0 +1,121 @@
+{
+  "id": "16-practice-wordbook",
+  "title": "総合演習 3：保存できる単語帳を作る",
+  "status": "published",
+  "objectives": [
+    "クラス・Map・独自のエラー・JSON を組み合わせて、保存と復元ができるプログラムを作れる",
+    "Map を JSON にできる形（オブジェクトの配列）に作り直せる",
+    "壊れた保存データを、自分で決めたエラーに置きかえて伝えられる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "const m = new Map([[\"a\", 1]]); のとき、JSON.stringify(m) の結果は？",
+      "choices": [
+        "'{}'",
+        "'[[\"a\",1]]'",
+        "'{\"a\":1}'"
+      ],
+      "answer": 0,
+      "explanation": "Map の中身は JSON.stringify では保存されず、{} になります。配列やオブジェクトに作り直してから変換します。"
+    },
+    {
+      "question": "loadWordBook の中で JSON.parse のエラーを WordBookError に置きかえる理由は？",
+      "choices": [
+        "使う側が、単語帳のエラーだけを受け止めればよくなるから",
+        "SyntaxError は catch で受け止められないから",
+        "置きかえないとプログラムが遅くなるから"
+      ],
+      "answer": 0,
+      "explanation": "SyntaxError も受け止められますが、「保存データが壊れている」という単語帳のエラーにまとめると、使う側は WordBookError だけを気にすればよくなります。"
+    },
+    {
+      "question": "\"  いぬ \".trim() の結果は？",
+      "choices": [
+        "\"いぬ\"",
+        "\"  いぬ\"",
+        "\"いぬ \""
+      ],
+      "answer": 0,
+      "explanation": "trim() は前後の両方の空白を取り除きます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "単語帳のクラス",
+      "hints": [
+        "add では最初に if (typeof word !== \"string\" || word === \"\" || typeof meaning !== \"string\" || meaning === \"\") で確かめて throw します。次に this.words.has(word) なら「もう登録されています」のエラーです。",
+        "meaning は return this.words.get(word) ?? null; 、size は return this.words.size; と書けます。"
+      ],
+      "tests": [
+        {
+          "name": "登録した単語の意味を返す",
+          "code": "const b = new WordBook(); b.add(\"apple\", \"りんご\"); b.add(\"dog\", \"いぬ\"); assert.equal(b.meaning(\"apple\"), \"りんご\"); assert.equal(b.meaning(\"dog\"), \"いぬ\"); assert.ok(b.words instanceof Map, \"this.words は Map にしましょう\");"
+        },
+        {
+          "name": "ない単語は null、size は単語の数",
+          "code": "const b = new WordBook(); assert.equal(b.size(), 0); b.add(\"cat\", \"ねこ\"); b.add(\"sun\", \"たいよう\"); assert.equal(b.size(), 2); assert.equal(b.meaning(\"moon\"), null);"
+        },
+        {
+          "name": "空や文字列でない値は WordBookError",
+          "code": "const b = new WordBook(); for (const [w, m] of [[\"\", \"から\"], [\"x\", \"\"], [5, \"ご\"], [\"y\", null]]) { let err = null; try { b.add(w, m); } catch (e) { err = e; } assert.ok(err instanceof WordBookError, \"add(\" + JSON.stringify(w) + \", \" + JSON.stringify(m) + \") で WordBookError を投げましょう\"); assert.equal(err.message, \"単語と意味は空でない文字列にしてください\"); } assert.equal(b.size(), 0, \"エラーのときは登録しません\");"
+        },
+        {
+          "name": "同じ単語は登録できない",
+          "code": "const b = new WordBook(); b.add(\"apple\", \"りんご\"); let err = null; try { b.add(\"apple\", \"あっぷる\"); } catch (e) { err = e; } assert.ok(err instanceof WordBookError, \"WordBookError を投げましょう\"); assert.equal(err.message, \"「apple」はもう登録されています\"); assert.equal(b.meaning(\"apple\"), \"りんご\", \"意味は書きかえません\");"
+        }
+      ]
+    },
+    {
+      "title": "保存と復元",
+      "hints": [
+        "save は const list = []; for (const [word, meaning] of this.words) { list.push({ word, meaning }); } return JSON.stringify(list); です。",
+        "loadWordBook は try { data = JSON.parse(text); } catch (e) { throw new WordBookError(\"保存データが壊れています\"); } のあと、!Array.isArray(data) でも同じエラーを投げます。最後に new WordBook() を作り、for (const item of data) で book.add(item.word, item.meaning); します。"
+      ],
+      "tests": [
+        {
+          "name": "登録した順に JSON にする",
+          "code": "const b = new WordBook(); b.add(\"dog\", \"いぬ\"); b.add(\"apple\", \"りんご\"); assert.equal(b.save(), '[{\"word\":\"dog\",\"meaning\":\"いぬ\"},{\"word\":\"apple\",\"meaning\":\"りんご\"}]'); assert.equal(new WordBook().save(), \"[]\");"
+        },
+        {
+          "name": "保存したものから元に戻せる",
+          "code": "const b = new WordBook(); b.add(\"cat\", \"ねこ\"); b.add(\"sun\", \"たいよう\"); const c = loadWordBook(b.save()); assert.ok(c instanceof WordBook, \"WordBook を返しましょう\"); assert.ok(c !== b); assert.equal(c.size(), 2); assert.equal(c.meaning(\"sun\"), \"たいよう\"); assert.equal(c.save(), b.save());"
+        },
+        {
+          "name": "壊れた JSON や配列でないときは WordBookError",
+          "code": "for (const t of [\"[{\\\"word\\\":\", \"\", \"{\\\"word\\\":\\\"a\\\"}\", \"null\"]) { let err = null; try { loadWordBook(t); } catch (e) { err = e; } assert.ok(err instanceof WordBookError, JSON.stringify(t) + \" で WordBookError を投げましょう\"); assert.equal(err.message, \"保存データが壊れています\"); }"
+        },
+        {
+          "name": "中身がおかしければ add のエラー",
+          "code": "let err = null; try { loadWordBook('[{\"word\":\"a\",\"meaning\":\"あ\"},{\"word\":\"a\",\"meaning\":\"え\"}]'); } catch (e) { err = e; } assert.ok(err instanceof WordBookError, \"同じ単語が 2 回あれば add の WordBookError になります\"); assert.equal(err.message, \"「a」はもう登録されています\");"
+        }
+      ]
+    },
+    {
+      "title": "小テストの採点",
+      "hints": [
+        "for (const a of answers) の中で const correct = book.meaning(a.word); とし、correct === null なら WordBookError を投げます。",
+        "a.answer.trim() !== correct なら mistakes.push({ word: a.word, answer: a.answer, correct }); です。最後に { score: answers.length - mistakes.length, total: answers.length, mistakes } を返します。"
+      ],
+      "tests": [
+        {
+          "name": "正解の数とまちがいを返す",
+          "code": "const b = new WordBook(); b.add(\"apple\", \"りんご\"); b.add(\"dog\", \"いぬ\"); b.add(\"cat\", \"ねこ\"); assert.deepEqual(grade(b, [{ word: \"apple\", answer: \"りんご\" }, { word: \"dog\", answer: \"ねこ\" }, { word: \"cat\", answer: \"ねこ\" }]), { score: 2, total: 3, mistakes: [{ word: \"dog\", answer: \"ねこ\", correct: \"いぬ\" }] });"
+        },
+        {
+          "name": "前後の空白は気にしない",
+          "code": "const b = new WordBook(); b.add(\"sun\", \"たいよう\"); assert.deepEqual(grade(b, [{ word: \"sun\", answer: \"  たいよう \" }]), { score: 1, total: 1, mistakes: [] }); assert.equal(grade(b, [{ word: \"sun\", answer: \"たい よう\" }]).score, 0, \"間の空白は取り除きません\");"
+        },
+        {
+          "name": "まちがいは答えの順に、書いたままの答えを入れる",
+          "code": "const b = new WordBook(); b.add(\"a\", \"あ\"); b.add(\"b\", \"び\"); const r = grade(b, [{ word: \"b\", answer: \" ぶ \" }, { word: \"a\", answer: \"\" }]); assert.deepEqual(r.mistakes, [{ word: \"b\", answer: \" ぶ \", correct: \"び\" }, { word: \"a\", answer: \"\", correct: \"あ\" }]); assert.equal(r.score, 0); assert.deepEqual(grade(b, []), { score: 0, total: 0, mistakes: [] });"
+        },
+        {
+          "name": "単語帳にない単語は WordBookError",
+          "code": "const b = new WordBook(); b.add(\"dog\", \"いぬ\"); let err = null; try { grade(b, [{ word: \"dog\", answer: \"いぬ\" }, { word: \"cat\", answer: \"ねこ\" }]); } catch (e) { err = e; } assert.ok(err instanceof WordBookError, \"WordBookError を投げましょう\"); assert.equal(err.message, \"「cat」は単語帳にありません\");"
+        }
+      ]
+    }
+  ]
+}
