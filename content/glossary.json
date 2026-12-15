@@ -722,6 +722,15 @@
       "lessons": [
         "algorithms/11-dp"
       ]
+    },
+    {
+      "id": "regex",
+      "term": "正規表現",
+      "reading": "せいきひょうげん",
+      "description": "`/^\\d{3}-\\d{4}$/` のように、文字列の形（パターン）を表す書き方。`test` で形を確かめ、`replace` で置き換え、`match` で取り出せる。",
+      "lessons": [
+        "js-intermediate/13-regex"
+      ]
     }
   ]
 }

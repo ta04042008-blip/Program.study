@@ -25,7 +25,10 @@ const cases = [
   ['RangeError: Maximum call stack size exceeded', '再帰'],
   ['期待値: 8 / 実際: undefined', 'return'],
   ['SyntaxError: await is only valid in async functions and the top level bodies of modules', 'async を付けた関数'],
-  ['期待値: 8 / 実際: Promise', 'await を付けて']
+  ['期待値: 8 / 実際: Promise', 'await を付けて'],
+  ['SyntaxError: Invalid regular expression: /a(/: Unterminated group', '正規表現'],
+  ['SyntaxError: invalid regexp group', '正規表現'],
+  ['SyntaxError: Invalid regular expression: missing )', '正規表現']
 ];
 
 for (const [msg, frag] of cases) {

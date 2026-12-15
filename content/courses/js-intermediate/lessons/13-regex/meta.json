@@ -1,0 +1,96 @@
+{
+  "id": "13-regex",
+  "title": "正規表現の基本：文字の形を調べる・置き換える",
+  "status": "published",
+  "objectives": [
+    "正規表現の基本の記号（^ $ \\d [ ] { } + など）でパターンを書ける",
+    "test で入力の形を確かめられる",
+    "replace と match に g フラグを付けて、置き換えや取り出しができる"
+  ],
+  "introduces": [
+    "regex"
+  ],
+  "quiz": [
+    {
+      "question": "/^\\d{3}$/.test(\"1234\") の結果は？",
+      "choices": [
+        "true",
+        "false"
+      ],
+      "answer": 1,
+      "explanation": "^ と $ があるので、全体がちょうど数字 3 文字でなければ false です。"
+    },
+    {
+      "question": "\"a-b-c\".replace(/-/g, \"+\") の結果は？",
+      "choices": [
+        "\"a+b-c\"",
+        "\"a+b+c\"",
+        "\"abc\""
+      ],
+      "answer": 1,
+      "explanation": "g フラグを付けると、合う部分をすべて置き換えます。"
+    },
+    {
+      "question": "\"abc\".match(/\\d+/g) の結果は？",
+      "choices": [
+        "[]",
+        "null",
+        "\"\""
+      ],
+      "answer": 1,
+      "explanation": "1 つも合わないときは null です。?? [] で空の配列にすると扱いやすくなります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "形を確かめる",
+      "hints": [
+        "郵便番号は /^\\d{3}-\\d{4}$/ です。",
+        "ユーザー ID は、1 文字目が [a-z]、残りが [a-z0-9_] で 2〜11 文字なので /^[a-z][a-z0-9_]{2,11}$/ です。"
+      ],
+      "tests": [
+        {
+          "name": "郵便番号の形なら true",
+          "code": "assert.equal(isPostalCode(\"123-4567\"), true); assert.equal(isPostalCode(\"000-0000\"), true);"
+        },
+        {
+          "name": "郵便番号の形でなければ false",
+          "code": "for (const t of [\"1234567\", \"1234-567\", \"123-45678\", \"〒123-4567\", \"abc-defg\", \"\"]) { assert.equal(isPostalCode(t), false, JSON.stringify(t) + \" は郵便番号ではありません\"); }"
+        },
+        {
+          "name": "正しいユーザー ID なら true",
+          "code": "for (const t of [\"taro\", \"abc\", \"user_01\", \"a23456789012\"]) { assert.equal(isUserId(t), true, JSON.stringify(t)); }"
+        },
+        {
+          "name": "正しくないユーザー ID なら false",
+          "code": "for (const t of [\"ab\", \"1abc\", \"_abc\", \"Taro\", \"taro-01\", \"a234567890123\", \"ta ro\"]) { assert.equal(isUserId(t), false, JSON.stringify(t) + \" は正しくない ID です\"); }"
+        }
+      ]
+    },
+    {
+      "title": "置き換えと取り出し",
+      "hints": [
+        "normalizeSpaces は text.trim().replace(/\\s+/g, \" \") です。",
+        "extractNumbers は const found = text.match(/\\d+/g) ?? []; として、found.map((s) => Number(s)) を返します。"
+      ],
+      "tests": [
+        {
+          "name": "空白をまとめる",
+          "code": "assert.equal(normalizeSpaces(\"  こんにちは   世界  \"), \"こんにちは 世界\"); assert.equal(normalizeSpaces(\"a\\t b\\n\\nc\"), \"a b c\"); assert.equal(normalizeSpaces(\"abc\"), \"abc\");"
+        },
+        {
+          "name": "数を取り出して数値の配列にする",
+          "code": "assert.deepEqual(extractNumbers(\"りんご 3 個、みかん 12 個\"), [3, 12]); assert.deepEqual(extractNumbers(\"2026年12月15日\"), [2026, 12, 15]);"
+        },
+        {
+          "name": "数がなければ空の配列",
+          "code": "assert.deepEqual(extractNumbers(\"数字なし\"), []); assert.deepEqual(extractNumbers(\"\"), []);"
+        },
+        {
+          "name": "取り出した値は数値",
+          "code": "const r = extractNumbers(\"x7y\"); assert.equal(r.length, 1); assert.equal(typeof r[0], \"number\");"
+        }
+      ]
+    }
+  ]
+}

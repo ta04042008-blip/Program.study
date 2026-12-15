@@ -150,3 +150,12 @@ test('Map and Set are detected', () => {
   assert.ok(detectFeatures('const s = new Set([1, 2]);').includes('map-set'));
   assert.ok(!detectFeatures('const m = map.get("a"); const s = "new Map()";').includes('map-set'));
 });
+
+test('regular expressions are detected, division is not', () => {
+  for (const code of ['const re = /^\\d+$/;', 'if (/abc/i.test(s)) { x(); }', 's.replace(/a/g, "b");', 'return /x/.test(s);', 'const r = new RegExp("a");', 'const m = s.match(/[a-z/]+/g);']) {
+    assert.ok(detectFeatures(code).includes('regex'), code);
+  }
+  for (const code of ['const half = total / 2;', 'const r = (a + b) / 2 / c;', 'x = a / b; y = c / d;', 'const s = "/abc/";', '// a / b / c']) {
+    assert.ok(!detectFeatures(code).includes('regex'), code);
+  }
+});

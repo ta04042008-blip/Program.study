@@ -14,6 +14,12 @@
 
   var RULES = [
     {
+      re: /Invalid regular expression|invalid regexp|Invalid flags supplied to RegExp|invalid regular expression flag/i,
+      text: function () {
+        return '正規表現の書き方が正しくありません。( ) や [ ] の閉じ忘れがないか、特別な意味を持つ記号（. * + ? ( ) [ ] { } など）そのものを探したいときに前へ \\ を付けているか、フラグ（g・i など）のつづりを確認しましょう。';
+      }
+    },
+    {
       re: /await is only valid in async function|await.*only.*async/,
       text: function () {
         return 'await は、async を付けた関数の中でだけ使えます。await を書いた関数の宣言を async function 名前() { ... } のように変えましょう。';
