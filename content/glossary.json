@@ -410,7 +410,8 @@
       "lessons": [
         "algorithms/04-recursion",
         "algorithms/09-merge-sort",
-        "algorithms/11-dp"
+        "algorithms/11-dp",
+        "algorithms/12-dfs"
       ]
     },
     {
@@ -693,7 +694,8 @@
       "reading": "はばゆうせんたんさく",
       "description": "スタートから 1 歩で行ける所、2 歩で行ける所…と、近い順にキューを使って調べていく探索の方法。迷路の最短の歩数などを求められる。",
       "lessons": [
-        "algorithms/10-bfs"
+        "algorithms/10-bfs",
+        "algorithms/12-dfs"
       ]
     },
     {
@@ -702,7 +704,8 @@
       "reading": "にじげんはいれつ",
       "description": "配列の要素が配列になっているもの。`grid[行][列]` のように 2 つの番号で表や盤面のマスを表せる。",
       "lessons": [
-        "algorithms/10-bfs"
+        "algorithms/10-bfs",
+        "algorithms/12-dfs"
       ]
     },
     {
@@ -730,6 +733,15 @@
       "description": "`/^\\d{3}-\\d{4}$/` のように、文字列の形（パターン）を表す書き方。`test` で形を確かめ、`replace` で置き換え、`match` で取り出せる。",
       "lessons": [
         "js-intermediate/13-regex"
+      ]
+    },
+    {
+      "id": "dfs",
+      "term": "深さ優先探索",
+      "reading": "ふかさゆうせんたんさく",
+      "description": "1 つの方向に行けるところまで進み、行き止まりになったら戻って別の方向を調べる探索の方法。再帰で短く書け、つながっている範囲をすべてたどるのに向いている。",
+      "lessons": [
+        "algorithms/12-dfs"
       ]
     }
   ]

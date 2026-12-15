@@ -19,6 +19,7 @@
     "08-selection-sort",
     "09-merge-sort",
     "10-bfs",
-    "11-dp"
+    "11-dp",
+    "12-dfs"
   ]
 }

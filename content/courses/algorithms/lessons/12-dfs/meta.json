@@ -1,0 +1,102 @@
+{
+  "id": "12-dfs",
+  "title": "深さ優先探索：つながった島を数える",
+  "status": "published",
+  "objectives": [
+    "再帰で、つながったマスを行けるところまでたどる深さ優先探索を書ける",
+    "印を付けて、同じマスを 2 回たどらないようにできる",
+    "幅優先探索と深さ優先探索の違いと使い分けを説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "[\"#.#\", \".#.\", \"#.#\"] の島の数は？（上下左右だけでつながる）",
+      "choices": [
+        "1",
+        "5",
+        "3"
+      ],
+      "answer": 1,
+      "explanation": "どの陸もななめにしかとなり合っていないので、5 つの島です。"
+    },
+    {
+      "question": "深さ優先探索で印を付けないと、どうなる？",
+      "choices": [
+        "同じマスを行ったり来たりして、終わらなくなる",
+        "島の数が少なくなる",
+        "何も変わらない"
+      ],
+      "answer": 0,
+      "explanation": "となりのマスから戻ってきてしまい、再帰が止まらなくなります（Maximum call stack size exceeded）。"
+    },
+    {
+      "question": "迷路の最短の歩数を求めるのに向いているのは？",
+      "choices": [
+        "幅優先探索",
+        "深さ優先探索"
+      ],
+      "answer": 0,
+      "explanation": "幅優先探索は近い順に調べるので、最初に着いたときの歩数が最短になります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "つながった陸に印を付ける",
+      "hints": [
+        "if (grid[row][col] !== \"#\" || seen[row][col]) { return 0; } で、海と印のあるマスを止めます。",
+        "seen[row][col] = true; のあと、return 1 + fillIsland(grid, seen, row - 1, col) + ...（下・左・右も）; と書きます。"
+      ],
+      "tests": [
+        {
+          "name": "つながった陸の数を返す",
+          "code": "const seenFor = (g) => { const s = []; for (const line of g) { const row = []; for (let i = 0; i < line.length; i++) { row.push(false); } s.push(row); } return s; }; const g = [\"##..#\", \"#...#\", \"..#..\", \".....\"]; assert.equal(fillIsland(g, seenFor(g), 0, 0), 3); assert.equal(fillIsland(g, seenFor(g), 0, 4), 2); assert.equal(fillIsland(g, seenFor(g), 2, 2), 1);"
+        },
+        {
+          "name": "印を付ける",
+          "code": "const seenFor = (g) => { const s = []; for (const line of g) { const row = []; for (let i = 0; i < line.length; i++) { row.push(false); } s.push(row); } return s; }; const g = [\"##.\", \"#..\", \"..#\"]; const seen = seenFor(g); fillIsland(g, seen, 0, 1); assert.deepEqual(seen, [[true, true, false], [true, false, false], [false, false, false]]);"
+        },
+        {
+          "name": "海・地図の外・印のあるマスは 0",
+          "code": "const seenFor = (g) => { const s = []; for (const line of g) { const row = []; for (let i = 0; i < line.length; i++) { row.push(false); } s.push(row); } return s; }; const g = [\"#.\"]; const seen = seenFor(g); assert.equal(fillIsland(g, seen, 0, 1), 0); assert.equal(fillIsland(g, seen, -1, 0), 0); assert.equal(fillIsland(g, seen, 0, 5), 0); assert.equal(fillIsland(g, seen, 0, 0), 1); assert.equal(fillIsland(g, seen, 0, 0), 0, \"印のあるマスは 0 を返しましょう\");"
+        },
+        {
+          "name": "曲がりくねった島もたどれる",
+          "code": "const seenFor = (g) => { const s = []; for (const line of g) { const row = []; for (let i = 0; i < line.length; i++) { row.push(false); } s.push(row); } return s; }; const g = [\"###.\", \"..#.\", \"###.\", \"#...\", \"####\"]; assert.equal(fillIsland(g, seenFor(g), 0, 0), 12);"
+        },
+        {
+          "name": "再帰で書かれている",
+          "code": "const seenFor = (g) => { const s = []; for (const line of g) { const row = []; for (let i = 0; i < line.length; i++) { row.push(false); } s.push(row); } return s; }; const original = fillIsland; let calls = 0; fillIsland = function (g, s, r, c) { calls++; return original(g, s, r, c); }; try { const g = ['##', '##']; assert.equal(fillIsland(g, seenFor(g), 0, 0), 4); assert.ok(calls > 4, 'fillIsland が自分自身を呼び出していません（呼び出し回数: ' + calls + '）'); } finally { fillIsland = original; }"
+        }
+      ]
+    },
+    {
+      "title": "島を数える",
+      "hints": [
+        "二重の for で r と c を回し、if (grid[r][c] === \"#\" && !seen[r][c]) のときに count++; します。",
+        "同じ if の中で fillIsland(grid, seen, r, c); を呼ぶと、その島の残りのマスに印が付き、もう数えられません。"
+      ],
+      "tests": [
+        {
+          "name": "本文の地図は 3 つ",
+          "code": "assert.equal(countIslands([\"##..#\", \"#...#\", \"..#..\", \".....\"]), 3);"
+        },
+        {
+          "name": "ななめはつながっていない",
+          "code": "assert.equal(countIslands([\"#.#\", \".#.\", \"#.#\"]), 5);"
+        },
+        {
+          "name": "陸がなければ 0、全部陸なら 1",
+          "code": "assert.equal(countIslands([\"...\", \"...\"]), 0); assert.equal(countIslands([\"###\", \"###\"]), 1); assert.equal(countIslands([]), 0);"
+        },
+        {
+          "name": "曲がりくねった島は 1 つと数える",
+          "code": "assert.equal(countIslands([\"###.#\", \"..#.#\", \"###.#\", \"#...#\", \"#####\"]), 1); assert.equal(countIslands([\"#.#.#\", \"#.#.#\"]), 3);"
+        },
+        {
+          "name": "大きな地図でもすぐに終わる",
+          "code": "const g = []; for (let r = 0; r < 40; r++) { let line = \"\"; for (let c = 0; c < 40; c++) { line += (r % 2 === 0 && c % 2 === 0) ? \"#\" : \".\"; } g.push(line); } assert.equal(countIslands(g), 400);"
+        }
+      ]
+    }
+  ]
+}
