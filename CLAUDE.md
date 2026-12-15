@@ -97,7 +97,7 @@ tests/               ユニットテスト
    `"introduces": [文法 ID]` に、このレッスンで初めて教える文法を書く（ID は scripts/lib/syntax-features.mjs）。
    それより前のレッスンで導入されていない文法を、模範解答・初期コード・本文のコード例で使うと validate がエラーにする。
    新しい文法を教えるときは、必要なら syntax-features.mjs に検出パターンを追加してから introduces に書く。
-   理解度チェックは任意で `"quiz": [{question, choices, answer(0 始まりの番号), explanation}]`。
+   理解度チェックは任意で `"quiz": [{question, choices, answer(0 始まりの番号), explanation}]`。選択肢は表示時に問題ごとに決まった順番へ混ぜる（src/js/quiz.js）ので、「上の 2 つ」など位置に頼る選択肢は書かない。
    演習が 1 つなら `"exercise": {hints, tests}`、複数なら `"exercises": [{title, hints, tests}, ...]`（2 件目以降は `-2` 付きのファイル）。
 2. `course.json` の `lessons` に ID を追加。
 3. `npm run validate` が通るまで修正（再試行上限 3 回のルールを適用）。警告（難易度の段差など）も確認し、意図したものでなければ演習を分ける。

@@ -332,12 +332,15 @@ try {
     const item = page.locator('#quiz .quiz-item').first();
     await item.locator('button').click();
     check((await item.locator('.quiz-result').textContent()).includes('選んでください'), 'quiz asks for a choice when none is selected');
+    const { order } = require(path.join(ROOT, 'src', 'js', 'quiz.js'));
+    const shown = await item.locator('input[type=radio]').evaluateAll((inputs) => inputs.map((i) => Number(i.value)));
+    check(JSON.stringify(shown) === JSON.stringify(order(q.question, q.choices.length)), 'choices are shown in the mixed order');
     const wrong = q.answer === 0 ? 1 : 0;
-    await item.locator('input[type=radio]').nth(wrong).check();
+    await item.locator(`input[value="${wrong}"]`).check();
     await item.locator('button').click();
     check((await item.locator('.quiz-result').textContent()).includes('不正解'), 'wrong answer is marked incorrect');
     check(await item.locator('.quiz-choice.correct').count() === 1, 'correct choice is highlighted after answering');
-    await item.locator('input[type=radio]').nth(q.answer).check();
+    await item.locator(`input[value="${q.answer}"]`).check();
     await item.locator('button').click();
     check((await item.locator('.quiz-result').textContent()).includes('正解！'), 'right answer is marked correct');
     check(await item.locator('.quiz-choice.wrong').count() === 0, 'previous wrong mark is cleared');

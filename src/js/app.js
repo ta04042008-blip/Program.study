@@ -327,14 +327,15 @@
       var legend = el('legend');
       legend.innerHTML = 'Q' + (qi + 1) + '. ' + PSMarkdown.inline(q.question);
       fieldset.appendChild(legend);
+      // labels[ci] is the label of choice ci (the original number, used for grading); they are shown in the
+      // order PSQuiz.order gives, so the right answer is not always in the same place.
       var labels = q.choices.map(function (choice, ci) {
         var input = el('input', { type: 'radio', name: 'quiz-' + qi, value: String(ci) });
         var span = el('span');
         span.innerHTML = PSMarkdown.inline(choice);
-        var label = el('label', { className: 'quiz-choice' }, [input, span]);
-        fieldset.appendChild(label);
-        return label;
+        return el('label', { className: 'quiz-choice' }, [input, span]);
       });
+      PSQuiz.order(q.question, q.choices.length).forEach(function (ci) { fieldset.appendChild(labels[ci]); });
       var result = el('div', { className: 'quiz-result', role: 'status' });
       var button = el('button', { type: 'button', text: '答え合わせ' });
       button.addEventListener('click', function () {
