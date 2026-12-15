@@ -544,11 +544,22 @@ try {
         await dp.waitForSelector('#editor');
         await dp.fill('#editor', events.exercises[0].solution);
         await dp.click('#run-btn');
-        await dp.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
+        // Wait until the run has finished, then check each click (polling: the frame updates asynchronously).
+        await dp.waitForFunction(() => !document.querySelector('#run-btn').disabled && !document.querySelector('#output').textContent.includes('実行中'), null, { timeout: 8000 }).catch(() => {});
         const pv = dp.frameLocator('#preview iframe').frameLocator('iframe');
-        await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
-        await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
-        check((await pv.locator('#count').textContent().catch(() => '')) === '2', 'dom-basics/02-events: the counter works in the preview');
+        const seen = [];
+        const countAfterClick = async (want) => {
+          await pv.locator('#plus').click({ timeout: 5000 }).catch(() => {});
+          let value = '';
+          for (let i = 0; i < 30 && value !== want; i++) {
+            value = await pv.locator('#count').textContent({ timeout: 1000 }).catch(() => '');
+            if (value !== want) await dp.waitForTimeout(100);
+          }
+          seen.push(value);
+          return value === want;
+        };
+        const counted = (await countAfterClick('1')) && (await countAfterClick('2'));
+        check(counted, `dom-basics/02-events: the counter works in the preview (after each click: ${JSON.stringify(seen)})`);
       }
     } finally {
       await dCtx.close();
