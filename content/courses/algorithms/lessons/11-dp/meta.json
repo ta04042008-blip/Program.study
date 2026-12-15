@@ -1,0 +1,95 @@
+{
+  "id": "11-dp",
+  "title": "動的計画法の入口：答えを覚えて速くする",
+  "status": "published",
+  "objectives": [
+    "同じ小さな問題を何度も計算する再帰が遅くなる理由を説明できる",
+    "メモ化で一度計算した答えを再利用できる",
+    "小さい答えから順に表を埋める方法（動的計画法）で答えを求められる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "メモ化をしない ways(30) が遅いのはなぜ？",
+      "choices": [
+        "同じ n の答えを何度も計算し直しているから",
+        "足し算が遅いから",
+        "配列を使っていないから"
+      ],
+      "answer": 0,
+      "explanation": "ways(28) や ways(27) などを何十万回も計算し直しています。メモ化すれば 1 回ずつで済みます。"
+    },
+    {
+      "question": "1 回に 1 段か 2 段登れるとき、4 段の登り方は何通り？",
+      "choices": [
+        "4 通り",
+        "5 通り",
+        "8 通り"
+      ],
+      "answer": 1,
+      "explanation": "3 段の 3 通り ＋ 2 段の 2 通り ＝ 5 通りです。"
+    },
+    {
+      "question": "動的計画法が特に役立つのは？",
+      "choices": [
+        "同じ小さな問題が何度も出てくるとき",
+        "データが並んでいるとき",
+        "問題を分けられないとき"
+      ],
+      "answer": 0,
+      "explanation": "小さな問題の答えを記録して使い回せるときに、大きく速くなります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "メモ化した再帰",
+      "hints": [
+        "n <= 1 の判定のあとに、if (memo[n] !== undefined) { return memo[n]; } を書きます。",
+        "memo[n] = countWays(n - 1, memo) + countWays(n - 2, memo); とし、return memo[n]; で返します。"
+      ],
+      "tests": [
+        {
+          "name": "小さい段数",
+          "code": "assert.equal(countWays(0), 1); assert.equal(countWays(1), 1); assert.equal(countWays(3), 3); assert.equal(countWays(4), 5); assert.equal(countWays(10), 89);"
+        },
+        {
+          "name": "50 段でもすぐに求められる",
+          "code": "assert.equal(countWays(50), 20365011074);"
+        },
+        {
+          "name": "メモを使い、呼び出しの回数が少ない",
+          "code": "const original = countWays; let calls = 0; countWays = function (n, memo) { calls++; return original(n, memo); }; try { assert.equal(countWays(30), 1346269); assert.ok(calls >= 30, 'countWays が自分自身を呼び出していません（呼び出し回数: ' + calls + '）'); assert.ok(calls <= 100, 'メモが使われていません（呼び出し回数: ' + calls + '）。自分を呼ぶときは memo も渡しましょう'); } finally { countWays = original; }"
+        },
+        {
+          "name": "呼び出すたびに正しい答え",
+          "code": "assert.equal(countWays(20), 10946); assert.equal(countWays(5), 8); assert.equal(countWays(20), 10946);"
+        }
+      ]
+    },
+    {
+      "title": "表を埋める",
+      "hints": [
+        "for (const s of steps) で、if (i - s >= 0) なら total += table[i - s]; とします。",
+        "table[0] = 1 から始めると、table[1]、table[2]、… と小さい順に決まっていきます。"
+      ],
+      "tests": [
+        {
+          "name": "1 段か 2 段なら countWays と同じ",
+          "code": "assert.equal(countWaysTable(4, [1, 2]), 5); assert.equal(countWaysTable(10, [1, 2]), 89);"
+        },
+        {
+          "name": "登れる段数が変わっても数えられる",
+          "code": "assert.equal(countWaysTable(5, [1, 3, 5]), 5); assert.equal(countWaysTable(10, [1, 2, 3]), 274); assert.equal(countWaysTable(7, [2, 3]), 3);"
+        },
+        {
+          "name": "ちょうど着けなければ 0、0 段は 1",
+          "code": "assert.equal(countWaysTable(1, [2]), 0); assert.equal(countWaysTable(0, [1, 2]), 1);"
+        },
+        {
+          "name": "大きな n でもすぐに求められる",
+          "code": "assert.equal(countWaysTable(70, [1, 2]), 308061521170129);"
+        }
+      ]
+    }
+  ]
+}

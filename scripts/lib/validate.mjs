@@ -162,6 +162,9 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
   const starterRes = runCode(starterProgram.code, tests);
   if (starterRes.error && starterRes.error.startsWith('構文エラー')) errors.push(`${prefix}${files.starter} に構文エラーがあります: ${starterRes.error}`);
   if (starterRes.passed) errors.push(`${prefix}初期コード（${files.starter}）のままでテストに合格してしまいます`);
+  // A starter that runs into the time limit (e.g. an exponential recursion) is cut off by vm's timeout, which can
+  // corrupt the Node test runner's async hooks. Starters should fail fast instead.
+  if (starterRes.error && starterRes.error.includes('実行時間の上限')) warnings.push(`${prefix}初期コード（${files.starter}）のままだと実行時間の上限を超えます。すぐに終わる初期コードにしてください（例：return 0;）`);
   // Every test must be able to fail: each must fail on the starter OR on an empty program.
   const emptyRes = runCode('', tests);
   tests.forEach((t, i) => {

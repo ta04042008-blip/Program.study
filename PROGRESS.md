@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-081 まで完了）
-- 次の一手：`npm run next` → T-082（アルゴリズム入門 11：動的計画法の入口）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 現在のタスク：なし（T-082 まで完了）
+- 次の一手：`npm run next` → T-083（JavaScript 中級 13：正規表現の基本）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -26,6 +26,7 @@
   - オフライン対応：`src/sw.js` はテンプレート。build.mjs が `__BUILD_VERSION__`（内容ハッシュ）と `['__PRECACHE_LIST__']`（dist の全ファイル）を置換する。ファイルを追加すると自動で事前キャッシュ対象になる。戦略はネットワーク優先・失敗時キャッシュ（ページはクエリ無視で照合）。
   - 疑似モジュール（src/js/modules.js）：入口ファイル以外は IIFE（"use strict"、export は Object.freeze したオブジェクト）、入口ファイルはトップレベルに残す。ライブバインディングは再現しない。エラー行番号は連結後の位置になる点に注意（行の対応表 lines と PSModules.locate で元のファイルと行に戻す。T-066）。
   - 学習時間の目安（T-081）：scripts/lib/estimate.mjs（本文 300 字/分＋演習 7 分（追加ファイル 1 つにつき +2 分）＋クイズ 1 問 1 分、5 分単位で切り上げ）。catalog の lessons[].minutes に入る。
+  - 初期コードは「すぐ終わって不合格」にする（例：return 0;）。指数時間の再帰などで vm のタイムアウトまで走ると、node --test で「async hook stack has become corrupted」となりユニットテストが落ちる（T-082 で発生。validate が警告する）。
   - 復習のおすすめ（T-072）：PSProgress.reviewCandidates。点数＝（採点回数 − 演習数）＋ ヒント数×2、2 以上の完了済みレッスンを点数順に最大 3 件。
   - 学習の記録：進捗エントリの `attempts`（初回合格までの採点回数。合格後は数えない）と `hints`（表示したヒント数の最大）。統合時は大きい方を採用。集計は PSProgress.lessonStats。course.html も progress.js を読み込む。
   - 「再帰で書かれているか」の検査：テスト内で関数名に包み関数を再代入して呼び出し回数を数える（function 宣言は再代入可能。finally で元に戻す）。

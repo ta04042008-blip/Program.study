@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { validateAll, validateLesson } from '../scripts/lib/validate.mjs';
 
 test('all repository content is valid', () => {
@@ -223,4 +224,18 @@ test('tests may only use the assert methods the harness provides', async () => {
   const bad = { ...lesson, exercises: [{ ...ex, meta: { ...ex.meta, tests } }] };
   assert.match(validateLesson('dom-sample', bad, 'dom').errors.join(), /assert\.notEqual は使えません/);
   assert.deepEqual(validateLesson('dom-sample', lesson, 'dom').errors, []);
+});
+
+test('a starter that runs into the time limit is reported', () => {
+  // Run in a child process: vm's timeout interrupting a long run can upset the test runner itself.
+  const script = `
+    import { validateLesson } from './scripts/lib/validate.mjs';
+    const lesson = { dir: 'x-lesson', meta: { id: 'x-lesson', title: 'T', status: 'draft', objectives: ['o'],
+      exercise: { hints: ['h'], tests: [{ name: 'a', code: 'assert.equal(f(), 1);' }, { name: 'b', code: 'assert.equal(f() + 1, 2);' }] } },
+      body: 'x'.repeat(250), instructions: '関数 f を作る',
+      starter: 'function f() { while (true) {} }', solution: 'function f() { return 1; }' };
+    console.log(JSON.stringify(validateLesson('c', lesson).warnings));`;
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(JSON.parse(r.stdout).some((w) => w.includes('実行時間の上限を超えます')), r.stdout);
 });

@@ -18,6 +18,7 @@
     "07-stack-queue",
     "08-selection-sort",
     "09-merge-sort",
-    "10-bfs"
+    "10-bfs",
+    "11-dp"
   ]
 }

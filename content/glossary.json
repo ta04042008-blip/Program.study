@@ -366,7 +366,8 @@
         "algorithms/05-binary-search",
         "algorithms/06-insertion-sort",
         "algorithms/08-selection-sort",
-        "algorithms/09-merge-sort"
+        "algorithms/09-merge-sort",
+        "algorithms/11-dp"
       ]
     },
     {
@@ -408,7 +409,8 @@
       "description": "関数の中からその関数自身を呼び出すこと。大きな問題を、ひと回り小さい同じ形の問題に分けて解くときに使う。",
       "lessons": [
         "algorithms/04-recursion",
-        "algorithms/09-merge-sort"
+        "algorithms/09-merge-sort",
+        "algorithms/11-dp"
       ]
     },
     {
@@ -701,6 +703,24 @@
       "description": "配列の要素が配列になっているもの。`grid[行][列]` のように 2 つの番号で表や盤面のマスを表せる。",
       "lessons": [
         "algorithms/10-bfs"
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "term": "動的計画法",
+      "reading": "どうてきけいかくほう",
+      "description": "小さな問題の答えを表などに記録しておき、それを組み合わせて大きな問題の答えを求める方法。同じ計算をくり返さないので速い。DP とも呼ぶ。",
+      "lessons": [
+        "algorithms/11-dp"
+      ]
+    },
+    {
+      "id": "memoization",
+      "term": "メモ化",
+      "reading": "めもか",
+      "description": "関数が一度計算した答えを覚えておき、同じ引数で呼ばれたら計算せずに覚えた答えを返す工夫。",
+      "lessons": [
+        "algorithms/11-dp"
       ]
     }
   ]
