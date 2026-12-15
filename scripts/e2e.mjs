@@ -102,6 +102,7 @@ try {
   await page.waitForSelector('#course-list .card');
   check(await page.locator('#course-list .card').count() === catalog.courses.length, 'all courses listed');
   check(!(await page.locator('#review').isVisible()), 'no review suggestions before any progress');
+  check(!(await page.locator('#streak').isVisible()), 'no study streak before any progress');
   check((await page.locator('#course-list .card').first().textContent()).includes('目安 約 '), 'course cards show the study time');
 
   for (const course of catalog.courses) {
@@ -222,6 +223,34 @@ try {
     await link.click();
     await page.waitForSelector('#lesson-title');
     check(page.url().includes('l=' + lesson.id), 'review link opens the lesson');
+  }
+
+  console.log('Study streak');
+  {
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check(await page.locator('#streak').isVisible(), 'study streak is shown after solving exercises');
+    check((await page.locator('#streak-count').textContent()) === '連続学習 1 日', 'solving today starts a 1-day streak');
+    check(await page.locator('#streak-days li').count() === 7, 'the last 7 days are shown');
+    check((await page.locator('#streak-days li').last().getAttribute('class')) === 'on', 'today is marked as studied');
+    // Add study records for the two previous days (local noon).
+    await page.evaluate(() => {
+      const p = JSON.parse(localStorage.getItem('ps.progress.v1'));
+      const day = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
+      p['e2e/streak-1'] = { completed: true, completedAt: day(1) };
+      p['e2e/streak-2'] = { completed: true, completedAt: day(2) };
+      localStorage.setItem('ps.progress.v1', JSON.stringify(p));
+    });
+    await page.reload();
+    await page.waitForSelector('#course-list .card');
+    check((await page.locator('#streak-count').textContent()) === '連続学習 3 日', 'consecutive days count up the streak');
+    const classes = await page.locator('#streak-days li').evaluateAll((els) => els.map((e) => e.className).join(','));
+    check(classes === 'off,off,off,off,on,on,on', 'the last three days are marked: ' + classes);
+    await page.evaluate(() => {
+      const p = JSON.parse(localStorage.getItem('ps.progress.v1'));
+      delete p['e2e/streak-1']; delete p['e2e/streak-2'];
+      localStorage.setItem('ps.progress.v1', JSON.stringify(p));
+    });
   }
 
   console.log('Progress export / import');

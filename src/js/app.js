@@ -89,6 +89,30 @@
     });
     if (!catalog.courses.length) list.appendChild(el('p', { text: '公開中のコースはまだありません。' }));
     renderReview(catalog, progress);
+    renderStreak(progress);
+  }
+
+  var WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+  function renderStreak(progress) {
+    var a = PSProgress.activity(progress, new Date());
+    $('#streak').hidden = !a.total;
+    if (!a.total) return;
+    $('#streak-count').textContent = a.streak
+      ? '連続学習 ' + a.streak + ' 日'
+      : '今日も 1 問解いて、連続学習を始めましょう。';
+    var list = $('#streak-days');
+    list.innerHTML = '';
+    a.days.forEach(function (d, i) {
+      var label = (d.date.getMonth() + 1) + '/' + d.date.getDate() + '（' + WEEKDAYS[d.date.getDay()] + '）';
+      list.appendChild(el('li', {
+        className: d.studied ? 'on' : 'off',
+        title: label + (d.studied ? '：学習あり' : '：学習なし')
+      }, [
+        el('span', { className: 'mark', text: d.studied ? '●' : '○', 'aria-hidden': 'true' }),
+        el('span', { className: 'day', text: i === a.days.length - 1 ? '今日' : WEEKDAYS[d.date.getDay()] }),
+        el('span', { className: 'visually-hidden', text: label + (d.studied ? ' 学習あり' : ' 学習なし') })
+      ]));
+    });
   }
 
   function renderReview(catalog, progress) {

@@ -89,3 +89,30 @@ test('reviewCandidates picks completed lessons that needed many runs or hints', 
   assert.deepEqual(P.reviewCandidates({}, catalog), []);
   assert.deepEqual(P.reviewCandidates({ 'a/l1': { completed: true, attempts: 2 } }, catalog), [], 'one extra run is not enough');
 });
+
+test('activity counts the study streak and the last 7 days in local time', () => {
+  const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).toISOString();
+  const now = new Date(2026, 11, 15, 9);
+  const progress = {
+    'c/a': { completed: true, completedAt: at(2026, 12, 15, 0) },
+    'c/b': { completed: true, completedAt: at(2026, 12, 14, 23) },
+    'c/b#2': { completed: true, completedAt: at(2026, 12, 14, 8) },
+    'c/c': { completed: true, completedAt: at(2026, 12, 13) },
+    'c/d': { completed: true, completedAt: at(2026, 12, 10) },
+    'c/e': { attempts: 3 },                          // not completed: no study day
+    'c/f': { completed: true, completedAt: 'broken' }
+  };
+  const r = P.activity(progress, now);
+  assert.equal(r.streak, 3);
+  assert.equal(r.total, 4);
+  assert.deepEqual(r.days.map((d) => d.studied), [false, true, false, false, true, true, true]);
+  assert.equal(r.days[6].date.getDate(), 15);
+  assert.equal(r.days[0].date.getDate(), 9);
+  // No study yet today: the streak up to yesterday still counts.
+  assert.equal(P.activity(progress, new Date(2026, 11, 16, 9)).streak, 3);
+  // Two days without study: the streak is broken.
+  assert.equal(P.activity(progress, new Date(2026, 11, 17, 9)).streak, 0);
+  // Across a month boundary.
+  assert.equal(P.activity({ 'c/a': { completed: true, completedAt: at(2026, 11, 30) }, 'c/b': { completed: true, completedAt: at(2026, 12, 1) } }, new Date(2026, 11, 1, 20)).streak, 2);
+  assert.deepEqual(P.activity({}, now), { streak: 0, days: r.days.map((d) => ({ date: d.date, studied: false })), total: 0 });
+});

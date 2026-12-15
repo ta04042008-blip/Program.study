@@ -138,5 +138,34 @@
     return out.slice(0, limit === undefined ? 3 : limit).map(function (c) { delete c.order; return c; });
   }
 
-  return { reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  // Study days come from completedAt (the first pass of each exercise), in the browser's local time.
+  function dayKey(d) {
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function studyDays(progress) {
+    var days = {};
+    Object.keys(progress).forEach(function (key) {
+      var e = progress[key];
+      if (!e || !e.completed || typeof e.completedAt !== 'string') return;
+      var d = new Date(e.completedAt);
+      if (!isNaN(d.getTime())) days[dayKey(d)] = true;
+    });
+    return days;
+  }
+  // { streak, days: [{ date, studied }] (the last 7 days, oldest first), total }.
+  // The streak counts consecutive study days up to today, or up to yesterday when today has no study yet
+  // (so it is not shown as broken before the day is over).
+  function activity(progress, now) {
+    var days = studyDays(progress);
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    function shift(n) { return new Date(today.getFullYear(), today.getMonth(), today.getDate() - n); }
+    var start = days[dayKey(today)] ? 0 : 1;
+    var streak = 0;
+    while (days[dayKey(shift(start + streak))]) streak++;
+    var week = [];
+    for (var i = 6; i >= 0; i--) week.push({ date: shift(i), studied: !!days[dayKey(shift(i))] });
+    return { streak: streak, days: week, total: Object.keys(days).length };
+  }
+
+  return { activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });
