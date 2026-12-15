@@ -116,3 +116,24 @@ test('activity counts the study streak and the last 7 days in local time', () =>
   assert.equal(P.activity({ 'c/a': { completed: true, completedAt: at(2026, 11, 30) }, 'c/b': { completed: true, completedAt: at(2026, 12, 1) } }, new Date(2026, 11, 1, 20)).streak, 2);
   assert.deepEqual(P.activity({}, now), { streak: 0, days: r.days.map((d) => ({ date: d.date, studied: false })), total: 0 });
 });
+
+test('sanitize drops future, too old or broken completion times and normalizes the rest', () => {
+  const now = new Date('2026-12-15T12:00:00Z');
+  const { progress } = P.sanitize({
+    'c/future': { completed: true, completedAt: '2027-03-01T00:00:00Z' },
+    'c/skew': { completed: true, completedAt: '2026-12-16T06:00:00Z' },   // within one day: clock difference
+    'c/old': { completed: true, completedAt: '1970-01-01T00:00:00Z' },
+    'c/broken': { completed: true, completedAt: '2026-13-45' },
+    'c/local': { completed: true, completedAt: '2026-12-14T09:00:00+09:00' }
+  }, now);
+  assert.deepEqual(progress, {
+    'c/future': { completed: true },
+    'c/skew': { completed: true, completedAt: '2026-12-16T06:00:00.000Z' },
+    'c/old': { completed: true },
+    'c/broken': { completed: true },
+    'c/local': { completed: true, completedAt: '2026-12-14T00:00:00.000Z' }
+  });
+  // The same rules apply to imported files.
+  const text = JSON.stringify({ app: 'program.study', version: P.VERSION, progress: { 'c/a': { completed: true, completedAt: '2099-01-01T00:00:00Z' } } });
+  assert.deepEqual(P.parseImport(text, now).progress, { 'c/a': { completed: true } });
+});

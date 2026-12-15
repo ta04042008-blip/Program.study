@@ -24,11 +24,24 @@
     return typeof n === 'number' && n % 1 === 0 && n >= 0 && n <= MAX_COUNT;
   }
 
-  function sanitizeEntry(e) {
+  var MIN_DATE = Date.UTC(2020, 0, 1);
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  // A completion time as an ISO string, or null when it is broken, too old or in the future
+  // (one day of clock difference between devices is allowed). Normalizing keeps merge's string sort correct.
+  function cleanDate(value, nowMs) {
+    if (typeof value !== 'string' || value.length > 40) return null;
+    var t = Date.parse(value);
+    if (isNaN(t) || t < MIN_DATE || t > nowMs + DAY_MS) return null;
+    return new Date(t).toISOString();
+  }
+
+  function sanitizeEntry(e, nowMs) {
     if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
     var out = {};
     if (e.completed === true) out.completed = true;
-    if (typeof e.completedAt === 'string' && e.completedAt.length <= 40 && !isNaN(Date.parse(e.completedAt))) out.completedAt = e.completedAt;
+    var at = cleanDate(e.completedAt, nowMs);
+    if (at) out.completedAt = at;
     if (typeof e.code === 'string' && e.code.length <= MAX_CODE) out.code = e.code;
     if (isCount(e.attempts) && e.attempts > 0) out.attempts = e.attempts;
     if (isCount(e.hints) && e.hints > 0) out.hints = e.hints;
@@ -36,14 +49,15 @@
   }
 
   /** Keep only well-formed keys and fields. Returns { progress, skipped }. */
-  function sanitize(progress) {
+  function sanitize(progress, now) {
+    var nowMs = (now || new Date()).getTime();
     var clean = {};
     var skipped = 0;
     if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return { progress: clean, skipped: 0 };
     var keys = Object.keys(progress);
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
-      var entry = KEY_RE.test(k) && i < MAX_ENTRIES ? sanitizeEntry(progress[k]) : null;
+      var entry = KEY_RE.test(k) && i < MAX_ENTRIES ? sanitizeEntry(progress[k], nowMs) : null;
       if (entry) clean[k] = entry;
       else skipped++;
     }
@@ -55,12 +69,12 @@
       app: APP,
       version: VERSION,
       exportedAt: (now || new Date()).toISOString(),
-      progress: sanitize(progress).progress
+      progress: sanitize(progress, now).progress
     };
   }
 
   /** Parse an exported file's text. Throws an Error with a Japanese message when it is not usable. */
-  function parseImport(text) {
+  function parseImport(text, now) {
     var data;
     try {
       data = JSON.parse(text);
@@ -71,7 +85,7 @@
       throw new Error('Program.study の進捗ファイルではありません。');
     }
     if (data.version !== VERSION) throw new Error('対応していないバージョンの進捗ファイルです（version ' + data.version + '）。');
-    return sanitize(data.progress);
+    return sanitize(data.progress, now);
   }
 
   /**
