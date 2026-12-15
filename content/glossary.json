@@ -714,7 +714,8 @@
       "reading": "どうてきけいかくほう",
       "description": "小さな問題の答えを表などに記録しておき、それを組み合わせて大きな問題の答えを求める方法。同じ計算をくり返さないので速い。DP とも呼ぶ。",
       "lessons": [
-        "algorithms/11-dp"
+        "algorithms/11-dp",
+        "algorithms/13-greedy"
       ]
     },
     {
@@ -751,6 +752,15 @@
       "description": "データを文字列で表す書き方。`JSON.stringify` でオブジェクトや配列を文字列にし、`JSON.parse` で元に戻す。保存や通信に使われる。",
       "lessons": [
         "js-intermediate/15-json"
+      ]
+    },
+    {
+      "id": "greedy",
+      "term": "貪欲法",
+      "reading": "どんよくほう",
+      "description": "その時点でいちばん良さそうなものを選び続けるアルゴリズムの考え方。単純で速いが、問題によっては最善の答えにならない。",
+      "lessons": [
+        "algorithms/13-greedy"
       ]
     }
   ]

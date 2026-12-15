@@ -1,0 +1,95 @@
+{
+  "id": "13-greedy",
+  "title": "貪欲法：その場でいちばん良いものを選ぶ",
+  "status": "published",
+  "objectives": [
+    "その時点でいちばん良さそうなものを選び続ける貪欲法を書ける",
+    "貪欲法が正しい答えを出さない例を説明できる",
+    "動的計画法で確実に最少の枚数を求められる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "硬貨が 4 円・3 円・1 円のとき、6 円を貪欲法で作ると何枚？",
+      "choices": [
+        "2 枚",
+        "3 枚",
+        "6 枚"
+      ],
+      "answer": 1,
+      "explanation": "4 円 1 枚と 1 円 2 枚で 3 枚です。本当の最少は 3 円 2 枚の 2 枚です。"
+    },
+    {
+      "question": "貪欲法の特長として正しいのは？",
+      "choices": [
+        "どんな問題でも必ず最善の答えが出る",
+        "単純で速いが、問題によっては最善でない答えになる",
+        "動的計画法より必ず遅い"
+      ],
+      "answer": 1,
+      "explanation": "貪欲法は速くて分かりやすい一方、正しい答えになるのは問題に特別な性質があるときだけです。"
+    },
+    {
+      "question": "硬貨が 5 円と 2 円だけのとき、11 円を作る最少の枚数は？",
+      "choices": [
+        "作れない",
+        "3 枚",
+        "4 枚"
+      ],
+      "answer": 2,
+      "explanation": "5 + 2 + 2 + 2 の 4 枚です。貪欲法だと 5 円 2 枚で 1 円が残り、作れなくなってしまいます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "貪欲法でおつりを作る",
+      "hints": [
+        "for (const coin of coins) の中で、while (rest >= coin) { rest -= coin; used.push(coin); } とします。",
+        "ループのあと、rest !== 0 なら return null; です。"
+      ],
+      "tests": [
+        {
+          "name": "日本の硬貨で 68 円",
+          "code": "assert.deepEqual(greedyCoins(68, [500, 100, 50, 10, 5, 1]), [50, 10, 5, 1, 1, 1]);"
+        },
+        {
+          "name": "いろいろな金額",
+          "code": "assert.deepEqual(greedyCoins(660, [500, 100, 50, 10, 5, 1]), [500, 100, 50, 10]); assert.equal(greedyCoins(999, [500, 100, 50, 10, 5, 1]).length, 15); assert.deepEqual(greedyCoins(0, [500, 100, 50, 10, 5, 1]), []);"
+        },
+        {
+          "name": "貪欲法の答えは最少とは限らない",
+          "code": "assert.deepEqual(greedyCoins(6, [4, 3, 1]), [4, 1, 1]);"
+        },
+        {
+          "name": "作れなければ null",
+          "code": "assert.equal(greedyCoins(11, [5, 2]), null); assert.equal(greedyCoins(3, [2]), null);"
+        }
+      ]
+    },
+    {
+      "title": "最少の枚数を確実に求める",
+      "hints": [
+        "for (const c of coins) の中で、i - c >= 0 && table[i - c] !== -1 のときに候補 table[i - c] + 1 を作ります。",
+        "best === -1 || candidate < best なら best = candidate; とします。"
+      ],
+      "tests": [
+        {
+          "name": "貪欲法より少ない枚数を見つける",
+          "code": "assert.equal(minCoins(6, [1, 3, 4]), 2); assert.equal(minCoins(12, [1, 6, 9]), 2);"
+        },
+        {
+          "name": "貪欲法では作れない金額も作れる",
+          "code": "assert.equal(minCoins(11, [5, 2]), 4); assert.equal(minCoins(11, [2, 5]), 4);"
+        },
+        {
+          "name": "日本の硬貨では貪欲法と同じ",
+          "code": "for (const a of [1, 7, 68, 660, 999, 1234]) { let g = 0; let rest = a; for (const c of [500, 100, 50, 10, 5, 1]) { while (rest >= c) { rest -= c; g++; } } assert.equal(minCoins(a, [500, 100, 50, 10, 5, 1]), g, a + \" 円\"); }"
+        },
+        {
+          "name": "作れなければ -1、0 円は 0 枚",
+          "code": "assert.equal(minCoins(3, [2]), -1); assert.equal(minCoins(7, [5, 3]), -1); assert.equal(minCoins(0, [1]), 0);"
+        }
+      ]
+    }
+  ]
+}

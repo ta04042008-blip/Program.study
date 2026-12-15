@@ -20,6 +20,7 @@
     "09-merge-sort",
     "10-bfs",
     "11-dp",
-    "12-dfs"
+    "12-dfs",
+    "13-greedy"
   ]
 }
