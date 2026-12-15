@@ -771,6 +771,15 @@
       "lessons": [
         "algorithms/14-lookup"
       ]
+    },
+    {
+      "id": "utc",
+      "term": "UTC（世界標準時）",
+      "reading": "ゆーてぃーしー",
+      "description": "世界共通の基準の時刻。日本の時刻は UTC より 9 時間進んでいる。`toISOString()` の末尾の `Z` は UTC の時刻であることを表す。",
+      "lessons": [
+        "js-intermediate/17-date"
+      ]
     }
   ]
 }

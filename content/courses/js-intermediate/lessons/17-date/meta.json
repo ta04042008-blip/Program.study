@@ -1,0 +1,91 @@
+{
+  "id": "17-date",
+  "title": "日付と時刻：Date の基本",
+  "status": "published",
+  "objectives": [
+    "new Date(年, 月, 日) で日付を作り、年・月・日・曜日を取り出せる（月は 0 から始まる）",
+    "日付の差から日数を計算し、日を足した新しい日付を作れる",
+    "受け取った Date を書きかえない関数を書ける"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "new Date(2026, 3, 1) は何月何日？",
+      "choices": [
+        "4 月 1 日",
+        "3 月 1 日",
+        "3 月 31 日"
+      ],
+      "answer": 0,
+      "explanation": "月は 0 から数えるので、3 は 4 月です。"
+    },
+    {
+      "question": "getDay() が 0 を返すのは何曜日？",
+      "choices": [
+        "日曜日",
+        "月曜日",
+        "土曜日"
+      ],
+      "answer": 0,
+      "explanation": "getDay() は 0 が日曜日、6 が土曜日です。"
+    },
+    {
+      "question": "new Date(2026, 0, 31 + 1) は？",
+      "choices": [
+        "2026 年 2 月 1 日",
+        "エラーになる",
+        "2026 年 1 月 32 日という無効な日付"
+      ],
+      "answer": 0,
+      "explanation": "月の日数を超えた日は、自動で次の月に繰り上がります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "日付を日本語で表示する",
+      "hints": [
+        "const m = date.getMonth() + 1; のように、月には 1 を足します。",
+        "曜日は WEEKDAYS[date.getDay()] です。y + \"年\" + m + \"月\" + d + \"日（\" + 曜日 + \"）\" とつなげます。"
+      ],
+      "tests": [
+        {
+          "name": "年月日と曜日",
+          "code": "assert.equal(formatDate(new Date(2026, 0, 5)), \"2026年1月5日（月）\"); assert.equal(formatDate(new Date(2026, 11, 25)), \"2026年12月25日（金）\");"
+        },
+        {
+          "name": "日曜日と土曜日",
+          "code": "assert.equal(formatDate(new Date(2027, 0, 3)), \"2027年1月3日（日）\"); assert.equal(formatDate(new Date(2026, 1, 28)), \"2026年2月28日（土）\");"
+        },
+        {
+          "name": "時刻があっても日付だけ",
+          "code": "assert.equal(formatDate(new Date(2026, 6, 7, 23, 59)), \"2026年7月7日（火）\");"
+        }
+      ]
+    },
+    {
+      "title": "日付の計算",
+      "hints": [
+        "addDays は return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n); です。",
+        "daysUntil は return Math.round((to - from) / DAY); です。"
+      ],
+      "tests": [
+        {
+          "name": "n 日後の日付",
+          "code": "const d = addDays(new Date(2026, 11, 20), 15); assert.equal(d.getFullYear(), 2027); assert.equal(d.getMonth(), 0); assert.equal(d.getDate(), 4); const p = addDays(new Date(2026, 2, 1), -1); assert.equal(p.getMonth(), 1); assert.equal(p.getDate(), 28);"
+        },
+        {
+          "name": "受け取った日付は書きかえない",
+          "code": "const d = new Date(2026, 0, 10); const r = addDays(d, 3); assert.equal(d.getDate(), 10, \"元の日付が変わっています\"); assert.ok(r !== d, \"新しい Date を返しましょう\"); assert.equal(r.getDate(), 13);"
+        },
+        {
+          "name": "日数を数える",
+          "code": "assert.equal(daysUntil(new Date(2026, 11, 20), new Date(2027, 0, 1)), 12); assert.equal(daysUntil(new Date(2026, 0, 1), new Date(2027, 0, 1)), 365); assert.equal(daysUntil(new Date(2028, 0, 1), new Date(2029, 0, 1)), 366);"
+        },
+        {
+          "name": "同じ日は 0、前の日は負の数、夏時間でも整数",
+          "code": "assert.equal(daysUntil(new Date(2026, 4, 5), new Date(2026, 4, 5)), 0); assert.equal(daysUntil(new Date(2026, 4, 5), new Date(2026, 4, 1)), -4); const n = daysUntil(new Date(2026, 2, 1), new Date(2026, 3, 1)); assert.equal(n, 31); assert.ok(Number.isInteger(n));"
+        }
+      ]
+    }
+  ]
+}

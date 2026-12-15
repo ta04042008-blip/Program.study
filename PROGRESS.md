@@ -2,15 +2,15 @@
 
 ## 現在の状態（2026-12-15）
 
-- フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 14・JavaScript 中級 16・DOM 操作入門 10 レッスン（4 コース。DOM 操作入門は H-004 の承認まで非公開）、用語集 82 語。
-- `npm run check`：validate 55/55 合格（本文の出力コメントの照合を含む）、ユニットテスト 215 件合格、ビルド成功。`npm run validate:dom`：DOM 10 レッスン合格。
+- フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 14・JavaScript 中級 17・DOM 操作入門 10 レッスン（4 コース。DOM 操作入門は H-004 の承認まで非公開）、用語集 83 語。
+- `npm run check`：validate 56/56 合格（本文の出力コメントの照合を含む）、ユニットテスト 215 件合格、ビルド成功。`npm run validate:dom`：DOM 10 レッスン合格。
 - `npm run e2e`：全チェック合格（全教材を UI 上で模範解答により合格、DOM コース、複数ファイルの演習、エラーの場所、修了記録の印刷、目次、復習のおすすめ、学習の継続日数、オフライン、375px、アクセシビリティ、コンソールエラーなし）。
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-096 まで完了。T-093 は既存レッスンと重複のため取り下げ）
-- 次の一手：`npm run next` → T-097（本文に「このレッスンの用語」）。進捗の completedAt は sanitize で ISO 形式にそろえ、未来（1 日超）・2020 年より前は捨てる。継続日数は PSProgress.activity（ブラウザの日付で計算。今日まだ学習していなければ昨日までの連続を数える）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
-  - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
+- 現在のタスク：なし（T-098 まで完了。T-093・T-097 は既存と重複のため取り下げ）
+- 次の一手：`npm run next` → T-099（アルゴリズム 15 文字列）。日付の教材は TZ に依存しないよう new Date(年, 月, 日) と get〜 だけで採点し、TZ=America/New_York などでも validate する。進捗の completedAt は sanitize で ISO 形式にそろえ、未来（1 日超）・2020 年より前は捨てる。継続日数は PSProgress.activity（ブラウザの日付で計算。今日まだ学習していなければ昨日までの連続を数える）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+  - 注意：タスクを起こす前に `grep -rn` で既存の教材・機能を必ず確認する（T-093・T-097 は既存と重複して取り下げた）。タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
   - Markdown は `#`/`##` → h2、`###` → h3（h1 はページタイトル専用）。
@@ -85,7 +85,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-15 18:20 UTC | Claude Code（定期実行） | T-095（中級 16 総合演習 3 単語帳）・T-096（進捗の完了日時の検査）完了、T-097〜T-100 を起票 |
+| 2026-12-15 18:20 UTC | Claude Code（定期実行） | T-095（中級 16 総合演習 3 単語帳）・T-096（進捗の完了日時の検査）・T-098（中級 17 日付と時刻）完了、T-097〜T-100 を起票（T-097 は既存機能と重複のため取り下げ） |
 | 2026-12-15 12:20 UTC | Claude Code（定期実行） | CI の不安定な E2E（DOM 02 カウンター）を修正。T-090（中級 15 JSON）・T-091（アルゴリズム 13 貪欲法）・T-092（学習の継続日数）・T-094（アルゴリズム 14 オブジェクトで覚えて探す）完了、T-093〜T-096 を起票（T-093 は既存の中級 06 と重複のため取り下げ） |
 | 2026-12-15 06:20 UTC | Claude Code（定期実行） | T-087（アルゴリズム 12 深さ優先探索）・T-088（DOM 10 総合演習 2 連絡先リスト）・T-089（クイズの選択肢の表示順を混ぜる）完了。クイズの正解位置の偏り（2 番目が 61%）を発見し T-089 として起票、T-089〜T-092 を起票 |
 | 2026-12-15 00:20 UTC | Claude Code（定期実行） | T-082（アルゴリズム 11 動的計画法。時間切れになる初期コードの警告を追加）・T-083（中級 13 正規表現。文法 ID regex・エラー解説を追加）・T-084（DOM 09 キーボード操作）・T-085（アクセシビリティの自動点検を全ページへ）・T-086（中級 14 非同期の応用。本文検査の未処理 rejection を修正）完了、T-085〜T-088 を起票 |
