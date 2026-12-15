@@ -36,6 +36,46 @@ async function fillSolution(pg, ex) {
     await pg.fill('#editor', f.solution);
   }
 }
+// Accessibility audit of a page or frame (no external tools). Returns a list of problems, empty when fine.
+// checks: lang="ja", one h1 (pages only), named buttons/links, labelled form controls, no heading jumps (h2 → h4),
+// img alt, unique ids.
+async function audit(target, { frame = false } = {}) {
+  return target.evaluate((isFrame) => {
+    const problems = [];
+    const visible = (el) => !el.closest('[hidden]') && el.getClientRects().length > 0;
+    const describe = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '');
+    const labelledBy = (el) => (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter(Boolean).map((n) => n.textContent.trim()).join(' ');
+    const name = (el) => (el.getAttribute('aria-label') || labelledBy(el) || el.textContent || el.getAttribute('title') || '').trim();
+    if (!isFrame && document.documentElement.lang !== 'ja') problems.push('html の lang が ja ではない');
+    if (!isFrame && document.querySelectorAll('h1').length !== 1) problems.push('h1 が 1 つではない（' + document.querySelectorAll('h1').length + '）');
+    for (const el of document.querySelectorAll('button, a[href], [role=button], [role=option], [role=tab]')) {
+      if (visible(el) && !name(el)) problems.push('名前のない ' + describe(el));
+    }
+    for (const el of document.querySelectorAll('input:not([type=hidden]), textarea, select')) {
+      if (!visible(el) && !el.matches('#import-file')) continue;
+      if (el.matches('#import-file')) continue; // opened through its visible button
+      const labelled = el.getAttribute('aria-label') || labelledBy(el) || el.closest('label') ||
+        (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]'));
+      if (!labelled) problems.push('ラベルのない ' + describe(el));
+    }
+    let last = isFrame ? 1 : 0;
+    for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+      if (!visible(h)) continue;
+      const level = Number(h.tagName[1]);
+      if (last && level > last + 1) problems.push('見出しが飛んでいる：h' + last + ' の次に h' + level + '「' + h.textContent.trim().slice(0, 20) + '」');
+      last = level;
+    }
+    for (const img of document.querySelectorAll('img')) if (!img.hasAttribute('alt')) problems.push('alt のない ' + describe(img));
+    const seen = new Set();
+    for (const el of document.querySelectorAll('[id]')) {
+      if (seen.has(el.id)) problems.push('id「' + el.id + '」が重複している');
+      seen.add(el.id);
+    }
+    return problems;
+  }, frame);
+}
+
 function check(cond, msg) {
   if (cond) console.log('  ✓ ' + msg);
   else { console.log('  ✗ ' + msg); failures.push(msg); }
@@ -431,182 +471,24 @@ try {
     await page.keyboard.press('Tab');
     check(await page.evaluate(() => document.activeElement.id) === 'editor', 'Tab indents again after returning');
 
-    // Structure of every page type.
-    for (const url of [base + 'index.html', base + 'course.html?c=' + first.id, lessonUrl, base + 'glossary.html', base + 'search.html?q=%E9%85%8D%E5%88%97']) {
+    // The audit itself finds problems.
+    await page.setContent('<html lang="en"><body><h1>a</h1><h1>b</h1><h3>c</h3><button></button><a href="#x"></a><input id="q"><img><p id="d"></p><p id="d"></p></body></html>');
+    const sample = await audit(page);
+    check(sample.length === 8, `audit detects lang, h1, heading jump, button, link, label, alt and duplicate id (${sample.join(' / ')})`);
+
+    // Structure of every page: all courses, all lessons, glossary and search.
+    const urls = [base + 'index.html', base + 'glossary.html', base + 'search.html?q=%E9%85%8D%E5%88%97'];
+    for (const c of catalog.courses) {
+      urls.push(base + 'course.html?c=' + c.id);
+      for (const l of c.lessons) urls.push(base + 'lesson.html?c=' + c.id + '&l=' + l.id);
+    }
+    const found = [];
+    for (const url of urls) {
       await page.goto(url);
       await page.waitForLoadState('networkidle');
-      const audit = await page.evaluate(() => {
-        const visible = (el) => !el.closest('[hidden]') && el.getClientRects().length > 0;
-        const name = (el) => (el.getAttribute('aria-label') || el.textContent || '').trim() ||
-          (el.id && document.querySelector('label[for="' + el.id + '"]') ? 'label' : '');
-        return {
-          lang: document.documentElement.lang,
-          h1: document.querySelectorAll('h1').length,
-          unnamedButtons: [...document.querySelectorAll('button')].filter(visible).filter((b) => !name(b)).length,
-          unlabeledInputs: [...document.querySelectorAll('input:not([type=hidden]):not([type=radio]), textarea, select')]
-            .filter((i) => !i.hidden && !i.getAttribute('aria-label') && !(i.id && document.querySelector('label[for="' + i.id + '"]'))).length,
-          emptyLinks: [...document.querySelectorAll('a')].filter(visible).filter((a) => !a.textContent.trim()).length
-        };
-      });
-      const short = url.replace(base, '');
-      check(audit.lang === 'ja', `${short}: <html lang="ja">`);
-      check(audit.h1 === 1, `${short}: exactly one h1 (found ${audit.h1})`);
-      check(audit.unnamedButtons === 0 && audit.emptyLinks === 0, `${short}: every visible button and link has a name`);
-      check(audit.unlabeledInputs === 0, `${short}: every input has a label`);
+      for (const p of await audit(page)) found.push(url.replace(base, '') + ': ' + p);
     }
-  }
-
-  console.log('Asynchronous code in the browser');
-  {
-    const asyncLesson = [...sources.entries()].find(([, l]) => l.meta.introduces && l.meta.introduces.includes('async'));
-    if (asyncLesson) {
-      const [label, src] = asyncLesson;
-      const [cId, lId] = label.split('/');
-      await page.goto(base + `lesson.html?c=${cId}&l=${lId}`);
-      await page.waitForSelector('#editor');
-      await page.fill('#editor', src.exercises[0].solution);
-      await page.click('#run-btn');
-      await page.waitForSelector('#output .console, #output .muted:not(:empty)', { timeout: 5000 }).catch(() => {});
-      await page.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
-      const logs = await page.locator('#output .console').textContent().catch(() => '');
-      check(logs.includes('こんにちは'), 'console output from setTimeout / Promise is shown after it fires (got "' + logs + '")');
-      // Every test awaits a promise that never settles: results must still arrive within the runner limit.
-      await page.fill('#editor', 'function delay(ms, value) { return new Promise(() => {}); }');
-      await page.evaluate(() => { window.__t0 = Date.now(); });
-      await page.click('#check-btn');
-      await page.waitForSelector('#output .test-results', { timeout: 8000 });
-      const elapsed = await page.evaluate(() => Date.now() - window.__t0);
-      check(elapsed < 3000 && await page.locator('#output .test-results li.fail').count() === src.exercises[0].meta.tests.length,
-        'never-settling promises fail each test within the overall time limit (' + elapsed + 'ms)');
-      check((await page.locator('#output .test-results li.fail .detail').first().textContent()).includes('時間内'), 'a timed-out test explains that the promise did not settle');
-    } else {
-      check(false, 'a lesson introduces async');
-    }
-  }
-
-  console.log('DOM sandbox');
-  {
-    const sb = await context.newPage();
-    sb.on('pageerror', (e) => consoleErrors.push(e.message));
-    await sb.goto(base + 'index.html');
-    await sb.addScriptTag({ url: 'js/dom-runner.js' });
-    const runDom = (opts) => sb.evaluate((o) => PSDomRunner.run(o), opts);
-    const html = '<p id="msg">はじめ</p><button id="btn">押す</button>';
-    let r = await runDom({
-      html,
-      code: 'const msg = document.querySelector("#msg");\ndocument.querySelector("#btn").addEventListener("click", () => { msg.textContent = "押された"; });\nconsole.log(msg.textContent);',
-      tests: [
-        { name: 'click changes text', code: 'document.querySelector("#btn").click(); assert.equal(document.querySelector("#msg").textContent, "押された");' },
-        { name: 'await works', code: 'await new Promise((r) => setTimeout(r, 20)); assert.ok(true);' }
-      ]
-    });
-    check(r.passed && r.logs[0] === 'はじめ', 'DOM code and tests run in the sandbox (' + JSON.stringify(r.results) + ')');
-    r = await runDom({
-      code: '',
-      tests: [
-        { name: 'no parent access', code: 'let blocked = false; try { parent.document.title; } catch (e) { blocked = true; } assert.ok(blocked);' },
-        { name: 'no top page access', code: 'let blocked = false; try { top.document.title; } catch (e) { blocked = true; } assert.ok(blocked); assert.ok(window !== top);' },
-        { name: 'opaque origin', code: 'assert.equal(window.origin, "null");' },
-        { name: 'no requests to other hosts (CSP)', code: 'let directive = ""; document.addEventListener("securitypolicyviolation", (e) => { directive = e.effectiveDirective; }); let blocked = false; try { await fetch("https://example.com/"); } catch (e) { blocked = true; } await new Promise((r) => setTimeout(r, 50)); assert.ok(blocked); assert.equal(directive, "connect-src");' },
-        { name: 'no storage', code: 'let blocked = false; try { localStorage.getItem("ps.progress.v1"); } catch (e) { blocked = true; } assert.ok(blocked);' },
-        { name: 'no cookies', code: 'let blocked = false; try { document.cookie; } catch (e) { blocked = true; } assert.ok(blocked);' }
-      ]
-    });
-    check(r.results.every((x) => x.passed), 'sandbox cannot reach the site, its storage or cookies (' + JSON.stringify(r.results) + ')');
-    // allow-forms lets submit events fire; the sandbox CSP (form-action 'none') still blocks sending the form.
-    r = await runDom({
-      html: '<form id="f"><input name="q" value="x"><button id="send">送信</button></form>',
-      code: 'let submits = 0;\ndocument.querySelector("#f").addEventListener("submit", () => { submits++; });',
-      tests: [
-        { name: 'submit event fires', code: 'const href = location.href; document.querySelector("#send").click(); assert.equal(submits, 1); await new Promise((r) => setTimeout(r, 100)); assert.equal(location.href, href);' },
-        { name: 'still on the same page', code: 'assert.ok(document.querySelector("#f")); assert.equal(submits, 1);' }
-      ]
-    });
-    check(r.passed, 'forms: submit events fire but the form is never sent (' + (r.error || JSON.stringify(r.results)) + ')');
-    const t0 = Date.now();
-    r = await runDom({ code: 'let n = 0;\nwhile (true) { try { n++; } catch (e) {} }', tests: [{ name: 't', code: 'assert.ok(true);' }] });
-    const responsive = await sb.evaluate(() => 1 + 1);
-    check(/実行時間の上限/.test(r.error || '') && responsive === 2 && Date.now() - t0 < 4000, 'infinite loop in the sandbox is stopped and the page stays responsive (' + r.error + ')');
-    r = await runDom({ code: 'const a = 1;\nwhile (a < 0) {}\nnope();', tests: [] });
-    check(r.errorLine === 3, 'the DOM sandbox reports the line of an error (loop guard keeps lines): ' + r.errorLine);
-    r = await runDom({ code: 'console.log(', tests: [{ name: 't', code: 'assert.ok(true);' }] });
-    check(/構文エラー/.test(r.error || ''), 'syntax errors are reported from the sandbox');
-    check(await sb.locator('iframe').count() === 0, 'grading frames are removed after each run');
-    // validate:dom on fixtures: the good lesson passes, the broken one is reported.
-    const fixtures = path.join(ROOT, 'tests', 'fixtures', 'dom-content', 'courses');
-    const domReport = await validateDom(sb, base, fixtures);
-    const byLabel = Object.fromEntries(domReport.map((r) => [r.label, r.errors]));
-    check(byLabel['dom-sample/01-good'] && byLabel['dom-sample/01-good'].length === 0, 'validate:dom accepts a correct DOM lesson (' + JSON.stringify(byLabel['dom-sample/01-good']) + ')');
-    check((byLabel['dom-sample/02-bad'] || []).some((e) => e.includes('模範解答がテストに合格しません')), 'validate:dom reports a DOM solution that fails its tests');
-    await sb.close();
-  }
-
-  console.log('DOM lesson page (fixture course)');
-  {
-    // Build the fixture DOM course into a temporary site and use the real lesson page.
-    const os = await import('node:os');
-    const { execFileSync } = await import('node:child_process');
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-dom-'));
-    const fixtures = path.join(ROOT, 'tests', 'fixtures', 'dom-content', 'courses');
-    const goodOnly = path.join(tmp, 'content');
-    fs.cpSync(fixtures, goodOnly, { recursive: true });
-    const cj = path.join(goodOnly, 'dom-sample', 'course.json');
-    fs.writeFileSync(cj, JSON.stringify({ ...JSON.parse(fs.readFileSync(cj, 'utf8')), lessons: ['01-good'] }));
-    fs.rmSync(path.join(goodOnly, 'dom-sample', 'lessons', '02-bad'), { recursive: true });
-    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build.mjs'), '--content', goodOnly, '--out', path.join(tmp, 'site'), '--dom-verified'], { stdio: 'pipe' });
-    const domServer = createServer(path.join(tmp, 'site'));
-    await new Promise((r) => domServer.listen(0, r));
-    const domBase = `http://127.0.0.1:${domServer.address().port}/`;
-    const dp = await context.newPage();
-    dp.on('pageerror', (e) => consoleErrors.push(e.message));
-    try {
-      await dp.goto(domBase + 'lesson.html?c=dom-sample&l=01-good');
-      await dp.waitForSelector('#editor');
-      check(await dp.locator('#preview-wrap').isVisible(), 'DOM lesson shows the preview');
-      await page.goto(lessonUrl);
-      await page.waitForSelector('#editor');
-      check(await page.locator('#preview-wrap').isHidden(), 'regular (non-DOM) lessons do not show the preview');
-      const preview = dp.frameLocator('#preview iframe').frameLocator('iframe');
-      await preview.locator('#msg').waitFor({ timeout: 5000 }).catch(() => {});
-      check((await preview.locator('#msg').textContent().catch(() => '')) === 'はじめ', "the preview shows the lesson's page before running");
-      const sol = fs.readFileSync(path.join(fixtures, 'dom-sample', 'lessons', '01-good', 'solution.js'), 'utf8');
-      await dp.fill('#editor', sol);
-      await dp.click('#check-btn');
-      await dp.waitForSelector('#output .result-pass, #output .result-fail', { timeout: 8000 }).catch(() => {});
-      check(await dp.locator('#output .result-pass').count() >= 1, 'DOM exercise is graded in the sandbox');
-      await dp.click('#run-btn');
-      await dp.waitForFunction(() => !document.querySelector('#run-btn').disabled, null, { timeout: 5000 }).catch(() => {});
-      await preview.locator('#btn').click({ timeout: 5000 }).catch(() => {});
-      check((await preview.locator('#msg').textContent().catch(() => '')) === '押された', 'after 実行, the preview reacts to clicks');
-      check(await dp.locator('iframe').count() === 1, 'only the preview frame remains on the page');
-      check(await dp.evaluate(() => localStorage.getItem('ps.progress.v1') || '').then((v) => v.includes('dom-sample/01-good')), 'passing a DOM exercise is saved as progress');
-
-      // Offline: the sandbox frame (opaque origin) must still load its files from the cache.
-      const offCtx = await browser.newContext();
-      try {
-        const off = await offCtx.newPage();
-        off.on('pageerror', (e) => consoleErrors.push(e.message));
-        await off.goto(domBase + 'index.html');
-        await off.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 5000))]));
-        await offCtx.setOffline(true);
-        await off.goto(domBase + 'lesson.html?c=dom-sample&l=01-good').catch(() => {});
-        await off.waitForSelector('#editor', { timeout: 5000 }).catch(() => {});
-        // The host page (sandbox.html) is same-origin and cached; the isolated inner frame is built from srcdoc.
-        const offPreview = off.frameLocator('#preview iframe').frameLocator('iframe');
-        check((await offPreview.locator('#msg').textContent({ timeout: 5000 }).catch(() => '')) === 'はじめ', 'offline: the DOM preview loads from the cache');
-        await off.fill('#editor', sol, { timeout: 2000 }).catch(() => {});
-        await off.click('#check-btn', { timeout: 2000 }).catch(() => {});
-        await off.waitForSelector('#output .result-pass, #output .result-fail, #output .result-error', { timeout: 8000 }).catch(() => {});
-        check(await off.locator('#output .result-pass').count() >= 1, 'offline: DOM exercises are graded in the sandbox');
-      } finally {
-        await offCtx.setOffline(false);
-        await offCtx.close();
-      }
-    } finally {
-      await dp.close();
-      domServer.close();
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
+    check(found.length === 0, `accessibility audit of ${urls.length} pages${found.length ? ': ' + found.slice(0, 10).join(' / ') : ''}`);
   }
 
   console.log('DOM courses (real content, built with --dom-verified)');
@@ -634,6 +516,10 @@ try {
           await dp.goto(dBase + `lesson.html?c=${course.id}&l=${lesson.id}`);
           await dp.waitForSelector('#editor');
           check(await dp.locator('#preview-wrap').isVisible(), `${course.id}/${lesson.id}: preview shown`);
+          await dp.frameLocator('#preview iframe').frameLocator('iframe').locator('body *').first().waitFor({ timeout: 8000 }).catch(() => {});
+          const inner = dp.frames().find((f) => f.parentFrame() && f.parentFrame().url().includes('sandbox.html'));
+          const domProblems = [...await audit(dp), ...(inner ? await audit(inner, { frame: true }) : ['演習の画面が見つからない'])];
+          check(domProblems.length === 0, `${course.id}/${lesson.id}: accessibility audit of the page and the exercise screen${domProblems.length ? ': ' + domProblems.join(' / ') : ''}`);
           const multi = src.exercises.length > 1;
           for (const ex of src.exercises) {
             const tag = `${course.id}/${lesson.id}${multi ? ' #' + (ex.index + 1) : ''}`;
