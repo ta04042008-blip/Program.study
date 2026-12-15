@@ -8,8 +8,8 @@
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-085 まで完了）
-- 次の一手：`npm run next` → T-086（JavaScript 中級 14：非同期の応用）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 現在のタスク：なし（T-086 まで完了）
+- 次の一手：`npm run next` → T-087（アルゴリズム入門 12：深さ優先探索）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -81,7 +81,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-15 00:20 UTC | Claude Code（定期実行） | T-082（アルゴリズム 11 動的計画法。時間切れになる初期コードの警告を追加）・T-083（中級 13 正規表現。文法 ID regex・エラー解説を追加）・T-084（DOM 09 キーボード操作）・T-085（アクセシビリティの自動点検を全ページへ）完了、T-085〜T-088 を起票 |
+| 2026-12-15 00:20 UTC | Claude Code（定期実行） | T-082（アルゴリズム 11 動的計画法。時間切れになる初期コードの警告を追加）・T-083（中級 13 正規表現。文法 ID regex・エラー解説を追加）・T-084（DOM 09 キーボード操作）・T-085（アクセシビリティの自動点検を全ページへ）・T-086（中級 14 非同期の応用。本文検査の未処理 rejection を修正）完了、T-085〜T-088 を起票 |
 | 2026-12-14 18:20 UTC | Claude Code（定期実行） | T-077（本文の出力コメントの自動検査。14-math の表記ゆれを修正）・T-078（アルゴリズム 10 幅優先探索）・T-079（中級 12 総合演習 2 在庫管理）・T-080（DOM 08 絞り込み）・T-081（学習時間の目安）完了、T-081〜T-084 を起票 |
 | 2026-12-14 12:20 UTC | Claude Code（定期実行） | T-067（ブラウザの構文エラーの行番号）・T-068（DOM 07 クイズアプリ）・T-069（アルゴリズム 08 選択ソート）・T-070（中級 09 エラー処理の応用）・T-071（修了記録の印刷）・T-072（復習のおすすめ）・T-073（アルゴリズム 09 マージソート）・T-074（中級 10 Map と Set。Map/Set の表示と比較の不具合も修正）・T-075（中級 11 クラスの継承）・T-076（レッスンの目次）完了、T-072〜T-080 を起票 |
 | 2026-12-14 00:20 / 06:20 UTC（遅れて実行、1 回分として処理） | Claude Code（定期実行） | T-061（調査のみ）・T-062（コントラスト検査の追加。既存ファイルの誤上書きを復元）・T-063（配信サイズの上限）・T-064（DOM 06 表示の切り替え、使えない assert の検出）・T-065（アルゴリズム 07 スタックとキュー）・T-066（エラーの場所の表示）完了、T-061〜T-071・H-005 を起票 |

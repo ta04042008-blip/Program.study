@@ -56,23 +56,27 @@ export function checkBodyOutputs(md) {
     if (/^\s*(import|export)\b/m.test(block) || /\bdocument\./.test(block)) return;
     const { code, expected } = instrument(block);
     if (expected.size === 0) return;
-    let best = compare(runCode(PRELUDE + code, []), expected, b);
-    if (b > 0 && (best.found.length || best.compared < expected.size)) {
-      // The block may use something an earlier block defined (even inside try...catch, where no error escapes).
-      // Keep the run that could compare more lines, then the one with fewer mismatches.
-      // Earlier blocks are put in front as they are (keeps const/class visible) and, in case one of them throws
-      // on purpose, each wrapped in try...catch (function declarations stay visible: the program is not strict).
+    // A block may use what an earlier block defined (even inside try...catch or an async function, where no
+    // error escapes), so later blocks run with the earlier ones in front first. Running such a block alone would
+    // leave rejected promises inside the vm that surface as unhandled rejections in this process.
+    // Earlier blocks are put in front as they are (keeps const/class visible) and, in case one of them throws on
+    // purpose, each wrapped in try...catch (function declarations stay visible: the program is not strict).
+    // Keep the run that could compare more lines, then the one with fewer mismatches. The block runs alone only
+    // when it is the first one or the earlier blocks cannot go in front (e.g. the same const declared twice).
+    let best = null;
+    if (b > 0) {
       const earlier = blocks.slice(0, b);
       const prefixes = [earlier.join('\n'), earlier.map((x) => 'try {\n' + x + '\n} catch (__e) {}').join('\n')];
       for (const prefix of prefixes) {
         const run = runCode(prefix + '\n' + PRELUDE + code, []);
         if (/SyntaxError/.test(run.error || '')) continue;
         const again = compare(run, expected, b);
-        if (again.compared > best.compared || (again.compared === best.compared && again.found.length < best.found.length)) best = again;
+        if (!best || again.compared > best.compared || (again.compared === best.compared && again.found.length < best.found.length)) best = again;
+        if (best.compared === expected.size && best.found.length === 0) break;
       }
     }
-    const found = best.found;
-    problems.push(...found);
+    if (!best) best = compare(runCode(PRELUDE + code, []), expected, b);
+    problems.push(...best.found);
   });
   return problems;
 }

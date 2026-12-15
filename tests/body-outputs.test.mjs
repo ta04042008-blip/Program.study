@@ -50,3 +50,18 @@ test('earlier blocks that throw on purpose do not hide later blocks', () => {
   assert.deepEqual(checkBodyOutputs(body), []);
   assert.equal(checkBodyOutputs(body.replace('// エラー：0', '// エラー：1')).length, 1);
 });
+
+test('async blocks that use an earlier block do not leave unhandled rejections', async () => {
+  const seen = [];
+  const onRejection = (e) => seen.push(String(e && e.message));
+  process.on('unhandledRejection', onRejection);
+  try {
+    const body = md('function delay(ms, value) {\n  return new Promise((resolve) => setTimeout(() => resolve(value), ms));\n}') +
+      md('async function main() {\n  const v = await delay(10, "A");\n  console.log(v); // A\n}\nmain();');
+    assert.deepEqual(checkBodyOutputs(body), []);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(seen, []);
+  } finally {
+    process.off('unhandledRejection', onRejection);
+  }
+});

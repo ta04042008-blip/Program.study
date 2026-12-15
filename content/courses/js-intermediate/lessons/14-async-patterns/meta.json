@@ -1,0 +1,95 @@
+{
+  "id": "14-async-patterns",
+  "title": "非同期の応用：まとめて待つ・時間切れにする",
+  "status": "published",
+  "objectives": [
+    "関係のない非同期処理を Promise.all でまとめて始め、結果を配列で受け取れる",
+    "Promise.all の中の失敗を try...catch で扱える",
+    "Promise.race で時間切れの仕組みを作れる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "await Promise.all([delay(300, \"A\"), delay(100, \"B\")]) の結果は？",
+      "choices": [
+        "[\"A\", \"B\"]",
+        "[\"B\", \"A\"]",
+        "\"B\""
+      ],
+      "answer": 0,
+      "explanation": "Promise.all の結果は、終わった順ではなく渡した順の配列です。"
+    },
+    {
+      "question": "Promise.all に渡した Promise のうち 1 つが失敗すると？",
+      "choices": [
+        "成功したものだけの配列になる",
+        "全体がそのエラーで失敗する",
+        "失敗したものは undefined になる"
+      ],
+      "answer": 1,
+      "explanation": "1 つでも失敗すると全体が失敗します。try...catch で受け止めましょう。"
+    },
+    {
+      "question": "300 ミリ秒かかる処理を 3 つ、Promise.all でまとめて待つと、およそ何ミリ秒？",
+      "choices": [
+        "300",
+        "600",
+        "900"
+      ],
+      "answer": 0,
+      "explanation": "同時に進むので、いちばん長いものの時間（300 ミリ秒）で済みます。1 つずつ await すると 900 ミリ秒です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "まとめて調べる",
+      "hints": [
+        "names.map((name) => fetchPrice(name)) で、Promise の配列が作れます。",
+        "return Promise.all(names.map((name) => fetchPrice(name))); と書けます。async 関数の中なら return await ... でも同じです。"
+      ],
+      "tests": [
+        {
+          "name": "値段の配列を同じ順番で返す",
+          "code": "assert.deepEqual(await fetchAllPrices([\"apple\", \"milk\", \"bread\"]), [120, 200, 180]); assert.deepEqual(await fetchAllPrices([\"egg\"]), [250]);"
+        },
+        {
+          "name": "空の配列なら空の配列",
+          "code": "assert.deepEqual(await fetchAllPrices([]), []);"
+        },
+        {
+          "name": "すべてを同時に調べ始める",
+          "code": "maxActive = 0; await fetchAllPrices([\"apple\", \"bread\", \"milk\", \"egg\"]); assert.equal(maxActive, 4, \"1 つずつ待っています（同時に調べた数: \" + maxActive + \"）。Promise.all でまとめて調べましょう\");"
+        },
+        {
+          "name": "見つからない商品があれば失敗する",
+          "code": "let caught = null; try { await fetchAllPrices([\"apple\", \"cake\"]); } catch (e) { caught = e; } assert.ok(caught, '失敗するはずです'); assert.equal(caught.message, \"cake は見つかりません\");"
+        }
+      ]
+    },
+    {
+      "title": "時間切れにする",
+      "hints": [
+        "timeout の中で setTimeout(() => reject(new Error(\"時間切れです\")), ms); とします。",
+        "return Promise.race([promise, timeout]); で、早く終わったほうの結果になります。"
+      ],
+      "tests": [
+        {
+          "name": "間に合えば結果を返す",
+          "code": "assert.equal(await withTimeout(delay(20, \"OK\"), 200), \"OK\"); assert.deepEqual(await withTimeout(delay(10, [1, 2]), 100), [1, 2]);"
+        },
+        {
+          "name": "間に合わなければ「時間切れです」で失敗する",
+          "code": "let caught = null; try { await withTimeout(delay(300, \"遅い\"), 50); } catch (e) { caught = e; } assert.ok(caught, '失敗するはずです'); assert.equal(caught.message, \"時間切れです\");"
+        },
+        {
+          "name": "元の Promise が失敗したら、そのエラーで失敗する",
+          "code": "let caught = null; try { await withTimeout(new Promise((resolve, reject) => setTimeout(() => reject(new Error(\"壊れました\")), 10)), 200); } catch (e) { caught = e; } assert.ok(caught, '失敗するはずです'); assert.equal(caught.message, \"壊れました\");"
+        },
+        {
+          "name": "Promise を返す",
+          "code": "const p = withTimeout(delay(10, 1), 100); assert.ok(p instanceof Promise, \"Promise を返しましょう\"); await p;"
+        }
+      ]
+    }
+  ]
+}
