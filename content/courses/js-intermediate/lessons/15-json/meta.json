@@ -1,0 +1,96 @@
+{
+  "id": "15-json",
+  "title": "JSON：データを文字列にして保存・復元する",
+  "status": "published",
+  "objectives": [
+    "JSON.stringify でオブジェクトや配列を JSON の文字列にできる",
+    "JSON.parse で JSON の文字列をデータに戻せる",
+    "正しくない JSON を try...catch で受け止め、初期値で動き続けるようにできる"
+  ],
+  "introduces": [
+    "json"
+  ],
+  "quiz": [
+    {
+      "question": "JSON.stringify({ a: 1, b: undefined }) の結果は？",
+      "choices": [
+        "'{\"a\":1}'",
+        "'{\"a\":1,\"b\":undefined}'",
+        "'{a: 1}'"
+      ],
+      "answer": 0,
+      "explanation": "undefined や関数は JSON で表せないので取り除かれます。キーはダブルクォートで囲まれます。"
+    },
+    {
+      "question": "JSON.parse(\"{name: 1}\") を実行すると？",
+      "choices": [
+        "{ name: 1 } が返る",
+        "SyntaxError になる",
+        "null が返る"
+      ],
+      "answer": 1,
+      "explanation": "JSON ではキーを必ず \" で囲みます。正しくない JSON は SyntaxError です。"
+    },
+    {
+      "question": "const b = JSON.parse(JSON.stringify(a)); のとき、b === a は？",
+      "choices": [
+        "true",
+        "false"
+      ],
+      "answer": 1,
+      "explanation": "JSON.parse は新しいオブジェクトを作るので、中身が同じでも別のオブジェクトです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "保存と復元",
+      "hints": [
+        "saveTasks は return JSON.stringify(tasks); です。",
+        "loadTasks では、最初に null と \"\" を調べて return []; 。そのあと try { const data = JSON.parse(text); ... } catch (e) { return []; } とし、Array.isArray(data) でなければ [] を返します。"
+      ],
+      "tests": [
+        {
+          "name": "保存すると JSON の文字列になる",
+          "code": "const s = saveTasks([{ title: \"買い物\", done: false }]); assert.equal(typeof s, \"string\"); assert.equal(s, '[{\"title\":\"買い物\",\"done\":false}]');"
+        },
+        {
+          "name": "保存したものを復元できる",
+          "code": "const tasks = [{ title: \"a\", done: true }, { title: \"b\", done: false }]; const back = loadTasks(saveTasks(tasks)); assert.deepEqual(back, tasks); assert.ok(back !== tasks, \"新しい配列として戻しましょう\");"
+        },
+        {
+          "name": "まだ保存されていなければ空の配列",
+          "code": "assert.deepEqual(loadTasks(null), []); assert.deepEqual(loadTasks(\"\"), []);"
+        },
+        {
+          "name": "壊れた JSON や配列でないときは空の配列",
+          "code": "assert.deepEqual(loadTasks(\"[{title:\"), []); assert.deepEqual(loadTasks(\"{\\\"title\\\":\\\"a\\\"}\"), []); assert.deepEqual(loadTasks(\"42\"), []);"
+        }
+      ]
+    },
+    {
+      "title": "設定を読み込む",
+      "hints": [
+        "try { const saved = JSON.parse(text); ... } catch (e) { return { ...defaults }; } の形にします。",
+        "typeof saved !== \"object\" || saved === null || Array.isArray(saved) なら { ...defaults } を、そうでなければ { ...defaults, ...saved } を返します。"
+      ],
+      "tests": [
+        {
+          "name": "保存された設定で上書きする",
+          "code": "assert.deepEqual(loadSettings({ theme: \"light\", fontSize: 16 }, '{\"theme\":\"dark\"}'), { theme: \"dark\", fontSize: 16 }); assert.deepEqual(loadSettings({ a: 1 }, '{\"b\":2}'), { a: 1, b: 2 });"
+        },
+        {
+          "name": "壊れた JSON なら初期設定",
+          "code": "assert.deepEqual(loadSettings({ theme: \"light\" }, \"{theme: dark}\"), { theme: \"light\" }); assert.deepEqual(loadSettings({ theme: \"light\" }, \"\"), { theme: \"light\" });"
+        },
+        {
+          "name": "オブジェクトでなければ初期設定",
+          "code": "for (const t of [\"null\", \"[1, 2]\", \"5\", '\"dark\"']) { assert.deepEqual(loadSettings({ theme: \"light\" }, t), { theme: \"light\" }, t + \" のときは初期設定を返しましょう\"); }"
+        },
+        {
+          "name": "defaults を変更せず、新しいオブジェクトを返す",
+          "code": "const d = { theme: \"light\" }; const r1 = loadSettings(d, '{\"theme\":\"dark\"}'); const r2 = loadSettings(d, \"壊れた\"); assert.deepEqual(d, { theme: \"light\" }, \"defaults が変更されています\"); assert.ok(r1 !== d && r2 !== d, \"defaults そのものではなく、コピーを返しましょう\");"
+        }
+      ]
+    }
+  ]
+}

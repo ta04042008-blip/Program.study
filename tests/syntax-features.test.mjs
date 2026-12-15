@@ -159,3 +159,9 @@ test('regular expressions are detected, division is not', () => {
     assert.ok(!detectFeatures(code).includes('regex'), code);
   }
 });
+
+test('JSON.stringify and JSON.parse are detected', () => {
+  assert.ok(detectFeatures('const s = JSON.stringify(obj);').includes('json'));
+  assert.ok(detectFeatures('const o = JSON.parse(text);').includes('json'));
+  assert.ok(!detectFeatures('const s = "JSON.parse(x)";').includes('json'));
+});

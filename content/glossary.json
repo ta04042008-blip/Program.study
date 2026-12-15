@@ -743,6 +743,15 @@
       "lessons": [
         "algorithms/12-dfs"
       ]
+    },
+    {
+      "id": "json",
+      "term": "JSON",
+      "reading": "じぇいそん",
+      "description": "データを文字列で表す書き方。`JSON.stringify` でオブジェクトや配列を文字列にし、`JSON.parse` で元に戻す。保存や通信に使われる。",
+      "lessons": [
+        "js-intermediate/15-json"
+      ]
     }
   ]
 }

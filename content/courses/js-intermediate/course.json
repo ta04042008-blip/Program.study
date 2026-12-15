@@ -22,6 +22,7 @@
     "11-inheritance",
     "12-practice-inventory",
     "13-regex",
-    "14-async-patterns"
+    "14-async-patterns",
+    "15-json"
   ]
 }

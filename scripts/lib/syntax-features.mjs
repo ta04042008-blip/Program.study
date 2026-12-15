@@ -41,6 +41,7 @@ export const FEATURES = [
   { id: 'try-finally', label: 'finally', re: /\bfinally\s*\{/ },
   { id: 'instanceof', label: 'instanceof', re: /\binstanceof\b/ },
   { id: 'map-set', label: 'Map / Set', re: /\bnew\s+(Map|Set)\b/ },
+  { id: 'json', label: 'JSON.stringify / JSON.parse', re: /\bJSON\.(stringify|parse)\s*\(/ },
   // A regex literal: `/.../flags` right after an operator, bracket or `return` (so `a / b` is not taken), or new RegExp.
   { id: 'regex', label: '正規表現', re: /(?:^|[=(,:!&|?{};[]|\breturn)\s*\/(?![*\/\s])(?:\\.|\[(?:\\.|[^\]\n])*\]|[^\/\n\\[])+\/[dgimsuy]*|\bnew\s+RegExp\b/m },
   { id: 'async', label: 'async / await / Promise', re: /\b(async|await|Promise)\b/ },
