@@ -1,0 +1,95 @@
+{
+  "id": "09-keyboard",
+  "title": "キーボード操作：Enter で追加・矢印キーで選ぶ",
+  "status": "published",
+  "objectives": [
+    "keydown イベントと event.key で、押されたキーごとに処理を分けられる",
+    "矢印キーで選択中の項目を動かし、classList.toggle と aria-selected で表示できる",
+    "矢印キーの既定の動作を preventDefault で止められる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "Esc キーを押したときの event.key の値は？",
+      "choices": [
+        "\"Esc\"",
+        "\"Escape\"",
+        "\"27\""
+      ],
+      "answer": 1,
+      "explanation": "Esc キーの event.key は \"Escape\" です。"
+    },
+    {
+      "question": "el.classList.toggle(\"selected\", false) を実行すると？",
+      "choices": [
+        "selected クラスが外れる（なければそのまま）",
+        "selected クラスが付く",
+        "付いていれば外し、なければ付ける"
+      ],
+      "answer": 0,
+      "explanation": "2 つ目の引数を渡すと、true なら付け、false なら外します。"
+    },
+    {
+      "question": "ul で keydown を受け取れるようにするには？",
+      "choices": [
+        "tabindex=\"0\" を付けて、Tab キーで移動できるようにする",
+        "class を付ける",
+        "何もしなくてよい"
+      ],
+      "answer": 0,
+      "explanation": "入力欄やボタン以外の要素は、tabindex=\"0\" を付けるとキーボードで移動でき、keydown を受け取れます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "Enter で追加・Esc で消す",
+      "hints": [
+        "if (event.key === \"Enter\") { ... } else if (event.key === \"Escape\") { ... } と分けます。",
+        "Enter のときは const text = input.value.trim(); が空でなければ li を作って tags.appendChild(li); し、最後に input.value = \"\"; とします。"
+      ],
+      "tests": [
+        {
+          "name": "Enter でタグが追加され、入力欄が空になる",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const input = document.querySelector('#tag-input'); const tags = () => Array.from(document.querySelectorAll('#tags li')).map((li) => li.textContent); const before = tags().length; input.value = '  JavaScript '; press(input, 'Enter'); assert.equal(tags().length, before + 1, 'Enter で li が追加されていません'); assert.equal(tags()[tags().length - 1], 'JavaScript'); assert.equal(input.value, '');"
+        },
+        {
+          "name": "空のときは追加しない",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const input = document.querySelector('#tag-input'); const tags = () => Array.from(document.querySelectorAll('#tags li')).map((li) => li.textContent); input.value = 'A'; press(input, 'Enter'); const before = tags().length; assert.ok(before > 0, 'Enter で li が追加されていません'); input.value = '   '; press(input, 'Enter'); assert.equal(tags().length, before);"
+        },
+        {
+          "name": "Escape で入力欄が空になり、追加はされない",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const input = document.querySelector('#tag-input'); const tags = () => Array.from(document.querySelectorAll('#tags li')).map((li) => li.textContent); const before = tags().length; input.value = 'CSS'; press(input, 'Escape'); assert.equal(input.value, '', 'Escape で入力欄を空にしましょう'); assert.equal(tags().length, before);"
+        },
+        {
+          "name": "ほかのキーでは何も起きない",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const input = document.querySelector('#tag-input'); const tags = () => Array.from(document.querySelectorAll('#tags li')).map((li) => li.textContent); const before = tags().length; input.value = 'HTML'; press(input, 'a'); assert.equal(input.value, 'HTML'); assert.equal(tags().length, before); press(input, 'Enter'); assert.equal(tags()[tags().length - 1], 'HTML');"
+        }
+      ]
+    },
+    {
+      "title": "矢印キーで選ぶ",
+      "hints": [
+        "show() では for で options を回し、options[i].classList.toggle(\"selected\", i === selected); と options[i].setAttribute(\"aria-selected\", String(i === selected)); をします。",
+        "keydown で event.key が \"ArrowDown\" なら event.preventDefault(); して、selected < options.length - 1 のときだけ selected++; してから show(); を呼びます。ArrowUp も同じ形です。"
+      ],
+      "tests": [
+        {
+          "name": "↓ で次の項目が選ばれる",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const menu = document.querySelector('#menu'); const items = () => Array.from(document.querySelectorAll('#menu li')); const current = () => items().filter((li) => li.classList.contains('selected')).map((li) => li.textContent); const aria = () => items().map((li) => li.getAttribute('aria-selected')); press(menu, 'ArrowUp'); press(menu, 'ArrowUp'); press(menu, 'ArrowUp'); press(menu, 'ArrowDown'); assert.deepEqual(current(), ['ラーメン']); press(menu, 'ArrowDown'); assert.deepEqual(current(), ['うどん']);"
+        },
+        {
+          "name": "↑ で前の項目が選ばれ、端より先には進まない",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const menu = document.querySelector('#menu'); const items = () => Array.from(document.querySelectorAll('#menu li')); const current = () => items().filter((li) => li.classList.contains('selected')).map((li) => li.textContent); const aria = () => items().map((li) => li.getAttribute('aria-selected')); for (let i = 0; i < 6; i++) { press(menu, 'ArrowDown'); } assert.deepEqual(current(), ['おにぎり'], '最後の項目で止まりましょう'); for (let i = 0; i < 6; i++) { press(menu, 'ArrowUp'); } assert.deepEqual(current(), ['カレー'], '最初の項目で止まりましょう');"
+        },
+        {
+          "name": "aria-selected も合っている",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const menu = document.querySelector('#menu'); const items = () => Array.from(document.querySelectorAll('#menu li')); const current = () => items().filter((li) => li.classList.contains('selected')).map((li) => li.textContent); const aria = () => items().map((li) => li.getAttribute('aria-selected')); press(menu, 'ArrowDown'); assert.deepEqual(aria(), ['false', 'true', 'false', 'false']);"
+        },
+        {
+          "name": "矢印キーの既定の動作を止める",
+          "code": "const press = (el, key) => { const e = new KeyboardEvent('keydown', { key: key, cancelable: true, bubbles: true }); el.dispatchEvent(e); return e; }; const menu = document.querySelector('#menu'); const items = () => Array.from(document.querySelectorAll('#menu li')); const current = () => items().filter((li) => li.classList.contains('selected')).map((li) => li.textContent); const aria = () => items().map((li) => li.getAttribute('aria-selected')); assert.equal(press(menu, 'ArrowDown').defaultPrevented, true, 'event.preventDefault() を呼びましょう'); assert.equal(press(menu, 'ArrowUp').defaultPrevented, true); assert.equal(press(menu, 'a').defaultPrevented, false, '矢印キー以外は止めないようにしましょう');"
+        }
+      ]
+    }
+  ]
+}
