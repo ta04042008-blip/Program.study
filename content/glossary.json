@@ -789,6 +789,24 @@
       "lessons": [
         "algorithms/15-strings"
       ]
+    },
+    {
+      "id": "sieve",
+      "term": "エラトステネスのふるい",
+      "reading": "えらとすてねすのふるい",
+      "description": "ある数までの素数をまとめて求める方法。小さい素数から順に、その倍数を「素数ではない」と消していき、残った数が素数になる。",
+      "lessons": [
+        "algorithms/16-primes"
+      ]
+    },
+    {
+      "id": "closure",
+      "term": "クロージャ",
+      "reading": "くろーじゃ",
+      "description": "関数が、自分が作られた場所から見える変数を覚えている仕組み。関数の中の変数にデータを閉じ込め、返した関数を通してだけ変更できるようにするときに使う。",
+      "lessons": [
+        "js-intermediate/18-closures"
+      ]
     }
   ]
 }

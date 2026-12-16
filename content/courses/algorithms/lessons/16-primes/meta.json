@@ -1,0 +1,94 @@
+{
+  "id": "16-primes",
+  "title": "素数：割ってみる方法とエラトステネスのふるい",
+  "status": "published",
+  "objectives": [
+    "割る数を d × d ≤ n の範囲にしぼって、素数かどうかを速く調べられる",
+    "エラトステネスのふるいで、ある数までの素数をまとめて求められる",
+    "1 つの数を調べるときと、まとめて求めるときで方法を使い分けられる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "101 が素数かどうかを調べるとき、d × d ≤ n の範囲だと d はいくつまで割ってみればよい？",
+      "choices": [
+        "10",
+        "50",
+        "100"
+      ],
+      "answer": 0,
+      "explanation": "10 × 10 = 100 ≤ 101、11 × 11 = 121 > 101 なので、10 まで調べれば十分です。"
+    },
+    {
+      "question": "エラトステネスのふるいで、素数 5 の倍数を消すとき、どこから消せばよい？",
+      "choices": [
+        "25（5 × 5）から",
+        "10（5 × 2）から",
+        "5 から"
+      ],
+      "answer": 0,
+      "explanation": "10・15・20 は、2 や 3 の倍数としてすでに消されています。5 そのものは素数なので消しません。"
+    },
+    {
+      "question": "1 は素数？",
+      "choices": [
+        "素数ではない",
+        "素数である"
+      ],
+      "answer": 0,
+      "explanation": "素数は 2 以上の整数で、1 とその数自身でしか割り切れないものです。1 は素数に含めません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "素数かどうかを調べる",
+      "hints": [
+        "最初に if (n < 2) { return false; } です。",
+        "for (let d = 2; d * d <= n; d++) の中で、n % d === 0 なら return false; 。ループを抜けたら return true; です。"
+      ],
+      "tests": [
+        {
+          "name": "小さな素数",
+          "code": "for (const p of [2, 3, 5, 7, 11, 13, 97]) { assert.equal(isPrime(p), true, p + \" は素数です\"); }"
+        },
+        {
+          "name": "素数でない数",
+          "code": "for (const n of [4, 9, 15, 25, 49, 91, 100]) { assert.equal(isPrime(n), false, n + \" は素数ではありません\"); }"
+        },
+        {
+          "name": "2 より小さい数は素数ではない",
+          "code": "assert.equal(isPrime(1), false); assert.equal(isPrime(0), false); assert.equal(isPrime(-7), false);"
+        },
+        {
+          "name": "大きな数もすぐに調べられる",
+          "code": "assert.equal(isPrime(1000000007), true); assert.equal(isPrime(999999999), false); assert.equal(isPrime(2147483647), true);"
+        }
+      ]
+    },
+    {
+      "title": "エラトステネスのふるい",
+      "hints": [
+        "for (let p = 2; p * p <= n; p++) の中で、marks[p] なら for (let m = p * p; m <= n; m += p) { marks[m] = false; } です。",
+        "最後に for (let i = 0; i <= n; i++) で、marks[i] が true なら primes.push(i); します。"
+      ],
+      "tests": [
+        {
+          "name": "30 までの素数",
+          "code": "assert.deepEqual(primesUpTo(30), [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);"
+        },
+        {
+          "name": "小さな n",
+          "code": "assert.deepEqual(primesUpTo(2), [2]); assert.deepEqual(primesUpTo(10), [2, 3, 5, 7]); assert.deepEqual(primesUpTo(1), []); assert.deepEqual(primesUpTo(0), []);"
+        },
+        {
+          "name": "平方数も消す",
+          "code": "const ps = primesUpTo(50); for (const n of [4, 9, 25, 49]) { assert.ok(ps.indexOf(n) === -1, n + \" は素数ではありません\"); } assert.equal(ps.length, 15);"
+        },
+        {
+          "name": "100 万までの素数",
+          "code": "const ps = primesUpTo(1000000); assert.equal(ps.length, 78498); assert.equal(ps[ps.length - 1], 999983);"
+        }
+      ]
+    }
+  ]
+}
