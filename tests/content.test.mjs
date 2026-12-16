@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { validateAll, validateLesson } from '../scripts/lib/validate.mjs';
+import { validateAll, validateLesson, checkHints } from '../scripts/lib/validate.mjs';
 
 test('all repository content is valid', () => {
   const report = validateAll();
@@ -238,4 +238,15 @@ test('a starter that runs into the time limit is reported', () => {
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.ok(JSON.parse(r.stdout).some((w) => w.includes('実行時間の上限を超えます')), r.stdout);
+});
+
+test('checkHints warns about functions in hints that the solution does not use', () => {
+  const solution = 'function total(items) {\n  return items.reduce((s, x) => s + x.price, 0);\n}';
+  const starter = 'const tax = (n) => Math.floor(n * 1.1);\nfunction total(items) {\n  return 0;\n}';
+  assert.deepEqual(checkHints(['items.reduce((s, x) => s + x.price, 0) を使います。', 'if (items.length === 0) は不要です。Math.floor( は用意済み。'], solution, starter), []);
+  const w = checkHints(['for (const x of items) の中で sum += x.price; とし、最後に Math.round(sum) を返します。', 'Math.round( と sumPrices(items) を使います。'], solution, starter);
+  assert.equal(w.length, 2, w.join('\n'));
+  assert.match(w[0], /ヒント 1 の「round\(…\)」/);
+  assert.match(w[1], /ヒント 2 の「sumPrices\(…\)」/);
+  assert.deepEqual(checkHints(undefined, solution, starter), []);
 });

@@ -100,6 +100,28 @@ export function checkConsistency(instructions, solution, tests) {
   return out;
 }
 
+const HINT_NON_NAMES = new Set(['if', 'for', 'while', 'switch', 'catch', 'function', 'return', 'typeof', 'await', 'async', 'of', 'in']);
+
+/**
+ * Hints and solution must agree (warnings only): every `name(` / `.name(` called in a hint must appear in the
+ * solution or the starter, which catches hints left behind when the solution was rewritten.
+ */
+export function checkHints(hints, solution, starter) {
+  const out = [];
+  if (!Array.isArray(hints)) return out;
+  const code = String(solution || '') + '\n' + String(starter || '');
+  const reported = new Set();
+  hints.forEach((h, i) => {
+    for (const m of String(h).matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)) {
+      const name = m[1];
+      if (HINT_NON_NAMES.has(name) || reported.has(name) || hasWord(code, name)) continue;
+      reported.add(name);
+      out.push(`ヒント ${i + 1} の「${name}(…)」が模範解答に出てきません。ヒントと模範解答の食い違いがないか確認してください`);
+    }
+  });
+  return out;
+}
+
 function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
   const start = errors.length;
   const meta = ex.meta;
@@ -141,6 +163,7 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
     // DOM exercises cannot run in Node: scripts/validate-dom.mjs applies the execution rules in a real browser.
     if (ex.solution.trim() === String(ex.starter).trim()) errors.push(`${prefix}${files.starter} と ${files.solution} が同一です`);
     checkConsistency(ex.instructions, ex.solution, tests).forEach((w) => warnings.push(prefix + w));
+    checkHints(meta.hints, ex.solution, ex.starter).forEach((w) => warnings.push(prefix + w));
     return;
   }
 
@@ -174,6 +197,7 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
   });
   if (ex.solution.trim() === String(ex.starter).trim()) errors.push(`${prefix}${files.starter} と ${files.solution} が同一です`);
   checkConsistency(ex.instructions, ex.solution, tests).forEach((w) => warnings.push(prefix + w));
+  checkHints(meta.hints, ex.solution, ex.starter).forEach((w) => warnings.push(prefix + w));
 }
 
 export function validateQuiz(quiz, errors) {
