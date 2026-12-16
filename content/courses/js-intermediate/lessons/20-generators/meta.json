@@ -1,0 +1,97 @@
+{
+  "id": "20-generators",
+  "title": "ジェネレータ：値を 1 つずつ作る",
+  "status": "published",
+  "objectives": [
+    "function* と yield で、値を 1 つずつ作るジェネレータを書ける",
+    "for...of・next()・スプレッド構文でジェネレータの値を取り出せる",
+    "終わりのないジェネレータから、必要な分だけ取り出せる"
+  ],
+  "introduces": [
+    "generator"
+  ],
+  "quiz": [
+    {
+      "question": "function* g() { yield 1; yield 2; } のとき、[...g()] は？",
+      "choices": [
+        "[1, 2]",
+        "[1]",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "スプレッド構文は、ジェネレータが作る値をすべて取り出して配列にします。"
+    },
+    {
+      "question": "const it = g(); it.next(); it.next(); のあと、it.next() の結果は？（g は上の問題と同じ）",
+      "choices": [
+        "{ value: undefined, done: true }",
+        "{ value: 2, done: false }",
+        "エラーになる"
+      ],
+      "answer": 0,
+      "explanation": "2 つの yield を使い切ったので、それ以上の値はなく done が true になります。"
+    },
+    {
+      "question": "while (true) の中で yield するジェネレータについて正しいのは？",
+      "choices": [
+        "求められた分だけ値を作るので、必要な分を取り出せば止まる",
+        "呼んだとたんに無限ループで止まらなくなる",
+        "while (true) は書けない"
+      ],
+      "answer": 0,
+      "explanation": "yield のところで止まって次を待ちます。ただし [...g()] のようにすべてを求めると終わりません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "範囲の数を作る",
+      "hints": [
+        "for (let i = start; i < end; i += step) と書きます。",
+        "ループの中で yield i; とします。return は要りません。"
+      ],
+      "tests": [
+        {
+          "name": "0 から 4 まで",
+          "code": "assert.deepEqual([...range(0, 5)], [0, 1, 2, 3, 4]); assert.deepEqual([...range(3, 6)], [3, 4, 5]);"
+        },
+        {
+          "name": "step ずつ増える",
+          "code": "assert.deepEqual([...range(0, 10, 3)], [0, 3, 6, 9]); assert.deepEqual([...range(1, 2, 5)], [1]);"
+        },
+        {
+          "name": "start が end 以上なら何も作らない",
+          "code": "assert.deepEqual([...range(5, 5)], []); assert.deepEqual([...range(9, 3)], []);"
+        },
+        {
+          "name": "1 つずつ作られる",
+          "code": "const it = range(10, 12); assert.equal(typeof it.next, \"function\", \"function* でジェネレータにしましょう\"); assert.deepEqual(it.next(), { value: 10, done: false }); assert.deepEqual(it.next(), { value: 11, done: false }); assert.equal(it.next().done, true);"
+        }
+      ]
+    },
+    {
+      "title": "終わりのない並びから取り出す",
+      "hints": [
+        "naturals は let n = 1; while (true) { yield n; n++; } です。",
+        "take は for (const value of iterable) の中で result.push(value); し、result.length === n なら break; します。"
+      ],
+      "tests": [
+        {
+          "name": "最初の 5 個",
+          "code": "assert.deepEqual(take(naturals(), 5), [1, 2, 3, 4, 5]);"
+        },
+        {
+          "name": "naturals は終わらない",
+          "code": "const it = naturals(); let last = 0; for (let i = 0; i < 1000; i++) { last = it.next().value; } assert.equal(last, 1000); assert.equal(it.next().done, false);"
+        },
+        {
+          "name": "配列やほかのジェネレータからも取り出せる",
+          "code": "assert.deepEqual(take([\"a\", \"b\", \"c\"], 2), [\"a\", \"b\"]); assert.deepEqual(take([7, 8], 5), [7, 8]); assert.deepEqual(take(\"hello\", 3), [\"h\", \"e\", \"l\"]);"
+        },
+        {
+          "name": "0 個なら空の配列",
+          "code": "assert.deepEqual(take(naturals(), 0), []); assert.deepEqual(take([], 3), []);"
+        }
+      ]
+    }
+  ]
+}

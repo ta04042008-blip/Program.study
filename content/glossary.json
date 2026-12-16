@@ -825,6 +825,24 @@
       "lessons": [
         "js-intermediate/19-accessors"
       ]
+    },
+    {
+      "id": "generator",
+      "term": "ジェネレータ",
+      "reading": "じぇねれーた",
+      "description": "function* で作る、値を 1 つずつ作って渡せる関数。yield で値を渡して止まり、次の値を求められると続きから動く。終わりのない並びも表せる。",
+      "lessons": [
+        "js-intermediate/20-generators"
+      ]
+    },
+    {
+      "id": "prefix-sum",
+      "term": "累積和",
+      "reading": "るいせきわ",
+      "description": "配列の先頭から i 個目までの合計を並べたもの。先に作っておくと、どの区間の合計も引き算 1 回で求められる。",
+      "lessons": [
+        "algorithms/18-prefix-sum"
+      ]
     }
   ]
 }

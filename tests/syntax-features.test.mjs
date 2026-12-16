@@ -179,3 +179,9 @@ test('class-accessor and class-static', () => {
   assert.ok(detectFeatures('class A {\n  static from(x) {\n    return new A();\n  }\n}').includes('class-static'));
   assert.ok(!detectFeatures('const staticValue = 1;').includes('class-static'));
 });
+
+test('generator: function* and yield', () => {
+  assert.ok(detectFeatures('function* count() {\n  yield 1;\n}').includes('generator'));
+  assert.ok(detectFeatures('const g = function *() { yield 2; };').includes('generator'));
+  assert.ok(!detectFeatures('const fieldYield = 3; const s = "yield";').includes('generator'));
+});
