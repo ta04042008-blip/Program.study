@@ -250,3 +250,16 @@ test('checkHints warns about functions in hints that the solution does not use',
   assert.match(w[1], /ヒント 2 の「sumPrices\(…\)」/);
   assert.deepEqual(checkHints(undefined, solution, starter), []);
 });
+
+test('content gives the same results in time zones with and without daylight saving time', () => {
+  const run = (tz) => {
+    const r = spawnSync(process.execPath, ['scripts/validate-content.mjs', '--json'], { env: { ...process.env, TZ: tz }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const report = JSON.parse(r.stdout);
+    return { ok: report.ok, lessons: report.lessons.map((l) => [l.label, l.errors, l.warnings]) };
+  };
+  const base = run('UTC');
+  assert.equal(base.ok, true);
+  for (const tz of ['America/New_York', 'Asia/Tokyo', 'Australia/Sydney']) {
+    assert.deepEqual(run(tz), base, tz + ' で検査の結果が変わりました（日付や時刻に依存する教材がないか確認してください）');
+  }
+});
