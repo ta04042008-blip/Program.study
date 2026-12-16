@@ -131,6 +131,22 @@
     });
   }
 
+  // Text size: saved by PSSettings (js/settings.js, loaded in <head> of every page) and applied at once.
+  function setupSettings() {
+    if (typeof PSSettings === 'undefined') return;
+    var storage = null;
+    try { storage = window.localStorage; } catch (e) { /* blocked */ }
+    var current = PSSettings.load(storage || {});
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="font-size"]'), function (input) {
+      input.checked = input.value === current.fontSize;
+      input.addEventListener('change', function () {
+        if (!input.checked) return;
+        var saved = PSSettings.save(storage || {}, { fontSize: input.value });
+        document.documentElement.setAttribute('data-font-size', saved.fontSize);
+      });
+    });
+  }
+
   function setupDataTools(catalog) {
     var status = $('#data-status');
     var fileInput = $('#import-file');
@@ -890,6 +906,7 @@
       getJSON('data/glossary.json').then(renderGlossary).catch(function (e) { showError(e.message); });
       return;
     }
+    if (page === 'index') setupSettings();
     getJSON('data/catalog.json').then(function (catalog) {
       if (page === 'index') { renderIndex(catalog); setupDataTools(catalog); }
       else if (page === 'course') renderCourse(catalog);

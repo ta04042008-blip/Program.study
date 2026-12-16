@@ -7,6 +7,7 @@
   <meta name="description" content="ブラウザだけで学べるプログラミング学習サイト">
   <title>Program.study | ブラウザで学ぶプログラミング</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/settings.js"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -35,6 +36,14 @@
       <h2 id="review-heading">もう一度やってみよう</h2>
       <p class="muted">採点やヒントを多く使ったレッスンです。もう一度解くと、理解が確かになります。</p>
       <ul id="review-list" class="review-list"></ul>
+    </section>
+    <section class="data-section" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">表示の設定</h2>
+      <fieldset class="settings-group">
+        <legend>文字の大きさ</legend>
+        <label><input type="radio" name="font-size" value="normal"> 標準</label>
+        <label><input type="radio" name="font-size" value="large"> 大きい</label>
+      </fieldset>
     </section>
     <section class="data-section" aria-labelledby="data-heading">
       <h2 id="data-heading">学習データ</h2>

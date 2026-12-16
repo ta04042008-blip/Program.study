@@ -225,6 +225,32 @@ try {
     check(page.url().includes('l=' + lesson.id), 'review link opens the lesson');
   }
 
+  console.log('Text size setting');
+  {
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    const rootSize = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    check(await page.locator('input[name="font-size"][value="normal"]').isChecked(), 'normal text size is selected by default');
+    const normal = await rootSize();
+    await page.locator('input[name="font-size"][value="large"]').check();
+    check((await page.getAttribute('html', 'data-font-size')) === 'large', 'choosing large applies at once');
+    check((await rootSize()) > normal, 'large text is bigger (' + normal + 'px → ' + (await rootSize()) + 'px)');
+    for (const url of ['lesson.html?c=' + catalog.courses[0].id + '&l=' + catalog.courses[0].lessons[0].id, 'glossary.html', 'search.html', 'course.html?c=' + catalog.courses[0].id]) {
+      await page.goto(base + url);
+      check((await page.getAttribute('html', 'data-font-size')) === 'large' && (await rootSize()) > normal, 'large text is kept on ' + url.split('?')[0]);
+    }
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto(base + 'lesson.html?c=' + catalog.courses[0].id + '&l=' + catalog.courses[0].lessons[0].id);
+    await page.waitForSelector('#lesson-title');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'large text does not overflow a 375px screen');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check(await page.locator('input[name="font-size"][value="large"]').isChecked(), 'the saved choice is shown');
+    await page.locator('input[name="font-size"][value="normal"]').check();
+    check((await rootSize()) === normal, 'back to the normal text size');
+  }
+
   console.log('Study streak');
   {
     await page.goto(base + 'index.html');

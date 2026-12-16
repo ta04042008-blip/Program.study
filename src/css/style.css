@@ -47,6 +47,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
+html[data-font-size="large"] { font-size: 118.75%; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -301,3 +302,6 @@ button small { font-weight: 400; opacity: 0.8; }
 .streak-days .on .mark { color: var(--pass); }
 .streak-days .off .mark { color: var(--muted); }
 .streak-days .day { font-size: 0.85rem; color: var(--muted); }
+.settings-group { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px 12px; display: flex; gap: 20px; flex-wrap: wrap; }
+.settings-group legend { padding: 0 6px; font-weight: 700; }
+.settings-group label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
