@@ -251,6 +251,46 @@ try {
     check((await rootSize()) === normal, 'back to the normal text size');
   }
 
+  console.log('Colour theme setting');
+  {
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(base + 'index.html');
+      await page.waitForSelector('#course-list .card');
+      check(await page.locator('input[name="theme"][value="auto"]').isChecked(), scheme + ' OS: "follow the device" is selected by default');
+      const osBg = await bg();
+      await page.locator('input[name="theme"][value="dark"]').check();
+      const darkBg = await bg();
+      await page.locator('input[name="theme"][value="light"]').check();
+      const lightBg = await bg();
+      check(darkBg === 'rgb(18, 21, 28)' && lightBg === 'rgb(247, 248, 250)', scheme + ' OS: dark and light can be chosen (' + darkBg + ' / ' + lightBg + ')');
+      check(osBg === (scheme === 'dark' ? darkBg : lightBg), scheme + ' OS: "follow the device" uses the OS colours');
+      await page.goto(base + 'glossary.html');
+      check((await bg()) === lightBg, scheme + ' OS: the chosen theme is kept on other pages');
+      await page.goto(base + 'index.html');
+      await page.waitForSelector('#course-list .card');
+      check(await page.locator('input[name="theme"][value="light"]').isChecked(), scheme + ' OS: the saved theme is shown');
+      await page.locator('input[name="theme"][value="auto"]').check();
+      check((await bg()) === osBg && (await page.getAttribute('html', 'data-theme')) === null, scheme + ' OS: back to following the device');
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
+    const lesson = catalog.courses[0].lessons[0];
+    await page.locator('input[name="font-size"][value="large"]').check();
+    await page.locator('input[name="theme"][value="dark"]').check();
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check((await page.getAttribute('html', 'data-font-size')) === 'large' && (await page.getAttribute('html', 'data-theme')) === 'dark', 'text size and theme are saved together');
+    await page.goto(base + 'lesson.html?c=' + catalog.courses[0].id + '&l=' + lesson.id);
+    await page.waitForSelector('#lesson-title');
+    const colours = await page.evaluate(() => [getComputedStyle(document.body).color, getComputedStyle(document.body).backgroundColor]);
+    check(colours[0] === 'rgb(230, 233, 239)' && colours[1] === 'rgb(18, 21, 28)', 'lesson page uses the dark colours on a light OS (' + colours.join(' on ') + ')');
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    await page.locator('input[name="font-size"][value="normal"]').check();
+    await page.locator('input[name="theme"][value="auto"]').check();
+  }
+
   console.log('Study streak');
   {
     await page.goto(base + 'index.html');

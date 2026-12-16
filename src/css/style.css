@@ -22,8 +22,10 @@
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono", monospace;
 }
 
+/* Dark colours: from the OS setting unless the learner chose light, or when the learner chose dark
+   (settings.js sets <html data-theme>). Keep the two blocks identical: tests/contrast.test.mjs checks it. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #12151c;
     --surface: #1a1e27;
     --text: #e6e9ef;
@@ -43,6 +45,27 @@
     --editor-bg: #0e1118;
   }
 }
+:root[data-theme="dark"] {
+  --bg: #12151c;
+  --surface: #1a1e27;
+  --text: #e6e9ef;
+  --muted: #a0a8b8;
+  --border: #2d3340;
+  --accent: #6d95ff;
+  --accent-text: #0d1220;
+  --pass: #4cc274;
+  --fail: #ff7b70;
+  --on-pass: #0d1220;
+  --syn-keyword: #d6a6ff;
+  --syn-string: #8be0a4;
+  --syn-number: #f5b06b;
+  --syn-comment: #a0a8b8;
+  --mark-bg: #6b5512;
+  --code-bg: #232836;
+  --editor-bg: #0e1118;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -302,6 +325,7 @@ button small { font-weight: 400; opacity: 0.8; }
 .streak-days .on .mark { color: var(--pass); }
 .streak-days .off .mark { color: var(--muted); }
 .streak-days .day { font-size: 0.85rem; color: var(--muted); }
+.settings-group + .settings-group { margin-top: 12px; }
 .settings-group { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px 12px; display: flex; gap: 20px; flex-wrap: wrap; }
 .settings-group legend { padding: 0 6px; font-weight: 700; }
 .settings-group label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }

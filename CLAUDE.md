@@ -76,7 +76,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/explain.js      エラーメッセージの日本語解説
   js/progress.js     進捗の書き出し・読み込み（検査・統合）
   js/quiz.js         クイズの選択肢の表示順（問題文から決まる並び。正解の位置の偏りを防ぐ）
-  js/settings.js    表示の設定（文字の大きさ。localStorage に保存し、全ページの <head> で <html data-font-size> に適用）
+  js/settings.js    表示の設定（文字の大きさ・配色。localStorage に保存し、全ページの <head> で <html data-font-size / data-theme> に適用）
   js/search.js       サイト内検索（ビルド時に生成する data/search.json を検索。かな・全半角・大小文字を同一視）
   js/app.js          画面ロジック（進捗は localStorage に保存）
   manifest.webmanifest / icons/  ホーム画面に追加するための設定とアイコン

@@ -131,18 +131,23 @@
     });
   }
 
-  // Text size: saved by PSSettings (js/settings.js, loaded in <head> of every page) and applied at once.
+  // Text size and colour theme: saved by PSSettings (js/settings.js, loaded in <head> of every page) and applied at once.
   function setupSettings() {
     if (typeof PSSettings === 'undefined') return;
     var storage = null;
     try { storage = window.localStorage; } catch (e) { /* blocked */ }
     var current = PSSettings.load(storage || {});
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="font-size"]'), function (input) {
-      input.checked = input.value === current.fontSize;
-      input.addEventListener('change', function () {
-        if (!input.checked) return;
-        var saved = PSSettings.save(storage || {}, { fontSize: input.value });
-        document.documentElement.setAttribute('data-font-size', saved.fontSize);
+    [['font-size', 'fontSize'], ['theme', 'theme']].forEach(function (pair) {
+      Array.prototype.forEach.call(document.querySelectorAll('input[name="' + pair[0] + '"]'), function (input) {
+        input.checked = input.value === current[pair[1]];
+        input.addEventListener('change', function () {
+          if (!input.checked) return;
+          var next = { fontSize: current.fontSize, theme: current.theme };
+          next[pair[1]] = input.value;
+          // Applied even when it cannot be saved (storage blocked).
+          current = PSSettings.save(storage || {}, next);
+          PSSettings.applySettings(document, current);
+        });
       });
     });
   }

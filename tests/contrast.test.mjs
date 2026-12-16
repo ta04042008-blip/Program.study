@@ -12,8 +12,11 @@ function vars(block) {
   return out;
 }
 const light = vars(css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {'))));
-const darkStart = css.indexOf(':root {', css.indexOf('prefers-color-scheme: dark'));
+const darkStart = css.indexOf('{', css.indexOf(':root:not([data-theme="light"])'));
 const dark = { ...light, ...vars(css.slice(darkStart, css.indexOf('}', darkStart))) };
+// The learner's own choice (<html data-theme="dark">) must use exactly the same colours as the OS dark mode.
+const chosenStart = css.indexOf('{', css.indexOf(':root[data-theme="dark"] {'));
+const chosenDark = { ...light, ...vars(css.slice(chosenStart, css.indexOf('}', chosenStart))) };
 const gutter = (css.match(/\.gutter \{[^}]*?color:\s*(#[0-9a-fA-F]{6})/) || [])[1];
 
 function lum(hex) {
@@ -89,4 +92,10 @@ test('file tabs and DOM sandbox pages: hard-coded colours ≥ 4.5:1', () => {
     assert.ok(sandbox.includes(fg), `${fg} is no longer used in sandbox.css: update this test`);
     assert.ok(contrast(fg, bg) >= 4.5, `${fg} on ${bg} = ${contrast(fg, bg).toFixed(2)}:1`);
   }
+});
+
+test('the dark theme chosen in the settings has the same colours as the OS dark mode', () => {
+  assert.ok(darkStart > 0 && chosenStart > 0, 'both dark colour blocks are found');
+  assert.notEqual(dark.bg, light.bg, 'the dark block was read');
+  assert.deepEqual(chosenDark, dark);
 });
