@@ -165,3 +165,9 @@ test('JSON.stringify and JSON.parse are detected', () => {
   assert.ok(detectFeatures('const o = JSON.parse(text);').includes('json'));
   assert.ok(!detectFeatures('const s = "JSON.parse(x)";').includes('json'));
 });
+
+test('interval: setInterval / clearInterval', () => {
+  assert.ok(detectFeatures('const id = setInterval(tick, 100);').includes('interval'));
+  assert.ok(detectFeatures('clearInterval(id);').includes('interval'));
+  assert.ok(!detectFeatures('setTimeout(tick, 100); const setIntervalMs = 5;').includes('interval'));
+});

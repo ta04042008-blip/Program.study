@@ -1,0 +1,69 @@
+{
+  "id": "11-timer",
+  "title": "タイマー：ストップウォッチを作る",
+  "status": "published",
+  "objectives": [
+    "setInterval で、決まった間隔で画面を書きかえられる",
+    "clearInterval でタイマーを止められる",
+    "タイマーの ID を覚えておき、二重に動かさないようにできる"
+  ],
+  "introduces": [
+    "interval"
+  ],
+  "quiz": [
+    {
+      "question": "スタートボタンを押すたびに setInterval を呼ぶと、2 回押したときにどうなる？",
+      "choices": [
+        "タイマーが 2 つ動き、2 倍の速さで進む",
+        "2 回目は自動で無視される",
+        "エラーになる"
+      ],
+      "answer": 0,
+      "explanation": "setInterval は呼んだ数だけタイマーを作ります。ID を覚えておき、動いているときは呼ばないようにします。"
+    },
+    {
+      "question": "clearInterval に渡すものは？",
+      "choices": [
+        "setInterval が返した ID",
+        "setInterval に渡した関数",
+        "間隔のミリ秒"
+      ],
+      "answer": 0,
+      "explanation": "setInterval はタイマーの ID を返します。その ID を clearInterval に渡して止めます。"
+    },
+    {
+      "question": "0.1 秒ごとに進むストップウォッチで、0.1 を足し続けるより、回数を整数で数えるほうがよい理由は？",
+      "choices": [
+        "小数の計算の誤差がたまらないから",
+        "整数のほうがタイマーが正確に動くから",
+        "toFixed が整数にしか使えないから"
+      ],
+      "answer": 0,
+      "explanation": "0.1 + 0.2 が 0.30000000000000004 になるように、小数を足し続けると誤差がたまります。整数で数えて、表示のときに 10 で割ります。"
+    }
+  ],
+  "exercise": {
+    "hints": [
+      "スタートでは、最初に if (timerId !== null) { return; } 。そのあと timerId = setInterval(() => { tenths++; show(); }, 100); です。",
+      "ストップでは clearInterval(timerId); timerId = null; 。リセットでは同じように止めてから tenths = 0; show(); です。"
+    ],
+    "tests": [
+      {
+        "name": "はじめは 0.0、スタートで進む",
+        "code": "assert.equal(document.querySelector('#time').textContent, '0.0'); document.querySelector('#start').click(); await new Promise((r) => setTimeout(r, 400)); document.querySelector('#stop').click(); const v = Number(document.querySelector('#time').textContent); assert.ok(v >= 0.2 && v <= 0.5, '0.4 秒くらいで ' + v + ' 秒になりました。100 ミリ秒ごとに 0.1 ずつ進めましょう'); assert.ok(/^\\d+\\.\\d$/.test(document.querySelector('#time').textContent), '小数 1 桁で表示しましょう');"
+      },
+      {
+        "name": "ストップで止まる",
+        "code": "document.querySelector('#start').click(); await new Promise((r) => setTimeout(r, 200)); document.querySelector('#stop').click(); const v1 = document.querySelector('#time').textContent; assert.ok(Number(v1) > 0, 'スタートで進むようにしましょう'); await new Promise((r) => setTimeout(r, 200)); assert.equal(document.querySelector('#time').textContent, v1, 'ストップのあとも進んでいます');"
+      },
+      {
+        "name": "2 回押しても速くならない",
+        "code": "document.querySelector('#reset').click(); document.querySelector('#start').click(); document.querySelector('#start').click(); await new Promise((r) => setTimeout(r, 400)); document.querySelector('#stop').click(); const v = Number(document.querySelector('#time').textContent); assert.ok(v >= 0.2, 'リセットしてスタートすると進むようにしましょう'); assert.ok(v <= 0.5, '0.4 秒で ' + v + ' 秒進みました。動いているときはタイマーを増やさないようにしましょう'); await new Promise((r) => setTimeout(r, 150)); assert.equal(Number(document.querySelector('#time').textContent), v, 'ストップしても止まらないタイマーが残っています');"
+      },
+      {
+        "name": "リセットで 0.0 に戻って止まる",
+        "code": "document.querySelector('#start').click(); await new Promise((r) => setTimeout(r, 200)); assert.ok(Number(document.querySelector('#time').textContent) > 0, 'スタートで進むようにしましょう'); document.querySelector('#reset').click(); assert.equal(document.querySelector('#time').textContent, '0.0'); await new Promise((r) => setTimeout(r, 200)); assert.equal(document.querySelector('#time').textContent, '0.0', 'リセットのあとも進んでいます');"
+      }
+    ]
+  }
+}

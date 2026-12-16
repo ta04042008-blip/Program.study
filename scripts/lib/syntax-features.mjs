@@ -57,6 +57,7 @@ export const FEATURES = [
   { id: 'dom-prevent-default', label: 'preventDefault（既定の動作を止める）', re: /\.preventDefault\s*\(/ },
   { id: 'dom-attr', label: '属性の読み書き（hidden・setAttribute・dataset）', re: /\.(setAttribute|getAttribute)\s*\(|\.dataset\b|\.hidden\b/ },
   { id: 'dom-remove', label: 'remove()（要素の削除）', re: /\.remove\s*\(\s*\)/ },
+  { id: 'interval', label: 'setInterval / clearInterval（くり返しのタイマー）', re: /\b(setInterval|clearInterval)\s*\(/ },
   { id: 'var', label: 'var', re: /\bvar\b/ },
   { id: 'loose-equality', label: '== / !=（=== を使う）', re: /[^=!<>]==(?!=)|!=(?!=)/ }
 ];
