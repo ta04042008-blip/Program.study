@@ -1,0 +1,91 @@
+{
+  "id": "18-prefix-sum",
+  "title": "累積和：区間の合計をすぐに求める",
+  "status": "published",
+  "objectives": [
+    "配列の累積和を作れる",
+    "累積和の引き算 1 回で、区間の合計を求められる",
+    "質問が多いときに、先に準備しておく方法が速い理由を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "nums = [2, 5, 1, 3] の累積和 sums（sums[0] = 0）は？",
+      "choices": [
+        "[0, 2, 7, 8, 11]",
+        "[2, 7, 8, 11]",
+        "[0, 2, 5, 1, 3]"
+      ],
+      "answer": 0,
+      "explanation": "0 から始めて、2、2+5=7、7+1=8、8+3=11 と、ここまでの合計を並べます。長さは nums より 1 つ長くなります。"
+    },
+    {
+      "question": "累積和 sums を使って、nums の 1 番目から 3 番目まで（両方を含む）の合計を求める式は？",
+      "choices": [
+        "sums[4] - sums[1]",
+        "sums[3] - sums[1]",
+        "sums[3] - sums[0]"
+      ],
+      "answer": 0,
+      "explanation": "最初の 4 個の合計（sums[4]）から、最初の 1 個の合計（sums[1]）を引きます。"
+    },
+    {
+      "question": "質問が 1 回だけのとき、累積和を作る方法の利点は？",
+      "choices": [
+        "ほとんどない（累積和を作るのに配列全体を見るので）",
+        "毎回足す方法より必ず 100 倍速い",
+        "メモリを使わない"
+      ],
+      "answer": 0,
+      "explanation": "累積和の準備には配列を 1 回見る手間がかかります。同じ配列に何度も質問するときに、大きな差が出ます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "累積和を作る",
+      "hints": [
+        "for (let i = 0; i < nums.length; i++) で回します。",
+        "ループの中で sums.push(sums[i] + nums[i]); とします。"
+      ],
+      "tests": [
+        {
+          "name": "累積和を作る",
+          "code": "assert.deepEqual(prefixSums([3, 1, 4, 1, 5]), [0, 3, 4, 8, 9, 14]); assert.deepEqual(prefixSums([10]), [0, 10]);"
+        },
+        {
+          "name": "負の数もそのまま足す",
+          "code": "assert.deepEqual(prefixSums([5, -2, -3, 4]), [0, 5, 3, 0, 4]);"
+        },
+        {
+          "name": "空の配列は [0]、nums は変えない",
+          "code": "assert.deepEqual(prefixSums([]), [0]); const nums = [1, 2, 3]; prefixSums(nums); assert.deepEqual(nums, [1, 2, 3]);"
+        }
+      ]
+    },
+    {
+      "title": "区間の合計にまとめて答える",
+      "hints": [
+        "最初に const sums = prefixSums(nums); とします。",
+        "for (const q of queries) の中で answers.push(sums[q[1] + 1] - sums[q[0]]); とします。"
+      ],
+      "tests": [
+        {
+          "name": "区間の合計",
+          "code": "assert.deepEqual(answerQueries([3, 1, 4, 1, 5, 9], [[0, 2], [2, 5], [4, 4]]), [8, 19, 5]);"
+        },
+        {
+          "name": "全体・先頭・最後",
+          "code": "const nums = [2, 7, 1, 8, 2, 8]; assert.deepEqual(answerQueries(nums, [[0, 5], [0, 0], [5, 5]]), [28, 2, 8]);"
+        },
+        {
+          "name": "質問がなければ空の配列",
+          "code": "assert.deepEqual(answerQueries([1, 2, 3], []), []);"
+        },
+        {
+          "name": "10 万個の数と 10 万個の質問でもすぐに終わる",
+          "code": "const nums = []; for (let i = 0; i < 100000; i++) { nums.push(i % 7); } const queries = []; for (let i = 0; i < 100000; i++) { queries.push([i % 100, 99900 + (i % 100)]); } const ans = answerQueries(nums, queries); assert.equal(ans.length, 100000); let check = 0; for (let i = 7; i <= 99907; i++) { check += i % 7; } assert.equal(ans[7], check);"
+        }
+      ]
+    }
+  ]
+}
