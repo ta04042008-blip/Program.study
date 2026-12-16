@@ -24,6 +24,7 @@
     "13-greedy",
     "14-lookup",
     "15-strings",
-    "16-primes"
+    "16-primes",
+    "17-gcd"
   ]
 }

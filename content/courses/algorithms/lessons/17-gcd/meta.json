@@ -1,0 +1,95 @@
+{
+  "id": "17-gcd",
+  "title": "最大公約数：ユークリッドの互除法",
+  "status": "published",
+  "objectives": [
+    "ユークリッドの互除法で最大公約数を求められる",
+    "1 つずつ試す方法より、余りをくり返す方法の手間が少ないことを説明できる",
+    "最大公約数を使って、最小公倍数や分数の約分を計算できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "ユークリッドの互除法で 48 と 18 の最大公約数を求めるとき、最初の「48 を 18 で割った余り」は？",
+      "choices": [
+        "12",
+        "6",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "48 = 18 × 2 + 12 なので余りは 12。次は 18 と 12、その次は 12 と 6 で余り 0 になり、答えは 6 です。"
+    },
+    {
+      "question": "12 と 18 の最小公倍数は？",
+      "choices": [
+        "36",
+        "6",
+        "216"
+      ],
+      "answer": 0,
+      "explanation": "最大公約数 6 を使って 12 ÷ 6 × 18 = 36 です。"
+    },
+    {
+      "question": "ユークリッドの互除法が速い理由は？",
+      "choices": [
+        "余りは割る数より小さく、数がどんどん小さくなるから",
+        "割り算をまったく使わないから",
+        "答えをあらかじめ覚えているから"
+      ],
+      "answer": 0,
+      "explanation": "余りは割る数より必ず小さいので、2 回ごとに少なくとも半分以下になり、大きな数でも数十回で終わります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "ユークリッドの互除法",
+      "hints": [
+        "while (b !== 0) の中で、const r = a % b; として余りを求めます。",
+        "そのあと a = b; b = r; とずらします。ループを抜けたら return a; です。"
+      ],
+      "tests": [
+        {
+          "name": "最大公約数を求める",
+          "code": "assert.equal(gcd(12, 18), 6); assert.equal(gcd(18, 12), 6); assert.equal(gcd(1071, 1029), 21); assert.equal(gcd(48, 180), 12);"
+        },
+        {
+          "name": "公約数が 1 だけのとき",
+          "code": "assert.equal(gcd(7, 5), 1); assert.equal(gcd(8, 9), 1);"
+        },
+        {
+          "name": "片方がもう片方の倍数・同じ数",
+          "code": "assert.equal(gcd(5, 25), 5); assert.equal(gcd(42, 42), 42); assert.equal(gcd(1, 99), 1);"
+        },
+        {
+          "name": "大きな数でもすぐに終わる",
+          "code": "assert.equal(gcd(1000000007, 998244353), 1); assert.equal(gcd(2 ** 40, 6 ** 20), 2 ** 20); assert.equal(gcd(123456789 * 97, 987654321 * 97), 9 * 97);"
+        }
+      ]
+    },
+    {
+      "title": "最小公倍数と約分",
+      "hints": [
+        "lcm は return a / gcd(a, b) * b; です。",
+        "simplify では const g = gcd(num, den); として、return [num / g, den / g]; です。"
+      ],
+      "tests": [
+        {
+          "name": "最小公倍数",
+          "code": "assert.equal(lcm(4, 6), 12); assert.equal(lcm(12, 18), 36); assert.equal(lcm(7, 5), 35); assert.equal(lcm(3, 9), 9);"
+        },
+        {
+          "name": "大きな数の最小公倍数",
+          "code": "assert.equal(lcm(1000000, 999999), 999999000000);"
+        },
+        {
+          "name": "分数を約分する",
+          "code": "assert.deepEqual(simplify(12, 18), [2, 3]); assert.deepEqual(simplify(50, 100), [1, 2]); assert.deepEqual(simplify(9, 3), [3, 1]);"
+        },
+        {
+          "name": "約分できない分数はそのまま",
+          "code": "assert.deepEqual(simplify(3, 7), [3, 7]); assert.deepEqual(simplify(1, 1), [1, 1]);"
+        }
+      ]
+    }
+  ]
+}
