@@ -807,6 +807,24 @@
       "lessons": [
         "js-intermediate/18-closures"
       ]
+    },
+    {
+      "id": "euclid",
+      "term": "ユークリッドの互除法",
+      "reading": "ゆーくりっどのごじょほう",
+      "description": "2 つの数の最大公約数を求める方法。「a と b の最大公約数は、b と a を b で割った余りの最大公約数と同じ」をくり返し、余りが 0 になったときの割る数が答えになる。",
+      "lessons": [
+        "algorithms/17-gcd"
+      ]
+    },
+    {
+      "id": "accessor",
+      "term": "ゲッター・セッター",
+      "reading": "げったーせったー",
+      "description": "クラスで get / set を付けたメソッド。ゲッターはプロパティのように読むと呼ばれ、セッターはプロパティに書きこむと呼ばれる。書きこむ値を確かめるときなどに使う。",
+      "lessons": [
+        "js-intermediate/19-accessors"
+      ]
     }
   ]
 }

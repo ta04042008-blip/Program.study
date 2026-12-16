@@ -171,3 +171,11 @@ test('interval: setInterval / clearInterval', () => {
   assert.ok(detectFeatures('clearInterval(id);').includes('interval'));
   assert.ok(!detectFeatures('setTimeout(tick, 100); const setIntervalMs = 5;').includes('interval'));
 });
+
+test('class-accessor and class-static', () => {
+  assert.ok(detectFeatures('class A {\n  get area() {\n    return 1;\n  }\n}').includes('class-accessor'));
+  assert.ok(detectFeatures('class A {\n  set width(v) {\n    this.w = v;\n  }\n}').includes('class-accessor'));
+  assert.ok(!detectFeatures('const v = map.get(key);\nset.add(1);\nconst get = 1;').includes('class-accessor'));
+  assert.ok(detectFeatures('class A {\n  static from(x) {\n    return new A();\n  }\n}').includes('class-static'));
+  assert.ok(!detectFeatures('const staticValue = 1;').includes('class-static'));
+});

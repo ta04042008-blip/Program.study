@@ -26,6 +26,7 @@
     "15-json",
     "16-practice-wordbook",
     "17-date",
-    "18-closures"
+    "18-closures",
+    "19-accessors"
   ]
 }

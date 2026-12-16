@@ -38,6 +38,8 @@ export const FEATURES = [
   { id: 'destructuring', label: '分割代入', re: /\b(const|let|var)\s*[[{]|\bfunction\s*\w*\s*\(\s*[[{]|\(\s*[[{][^()]*[\]}]\s*\)\s*=>/ },
   { id: 'class', label: 'class', re: /\bclass\s+\w/ },
   { id: 'class-extends', label: 'extends / super（クラスの継承）', re: /\bclass\s+\w+\s+extends\b|\bsuper\s*[(.]/ },
+  { id: 'class-accessor', label: 'get / set（ゲッター・セッター）', re: /^\s*(get|set)\s+[A-Za-z_$][\w$]*\s*\(/m },
+  { id: 'class-static', label: 'static（クラスのメソッド・プロパティ）', re: /^\s*static\s+[A-Za-z_$]/m },
   { id: 'try-finally', label: 'finally', re: /\bfinally\s*\{/ },
   { id: 'instanceof', label: 'instanceof', re: /\binstanceof\b/ },
   { id: 'map-set', label: 'Map / Set', re: /\bnew\s+(Map|Set)\b/ },

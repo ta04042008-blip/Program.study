@@ -1,0 +1,98 @@
+{
+  "id": "19-accessors",
+  "title": "ゲッター・セッターと static",
+  "status": "published",
+  "objectives": [
+    "get で、計算した値をプロパティのように読めるようにできる",
+    "set で、書きこまれた値を確かめてから覚えられる",
+    "static で、クラスそのものに付くメソッドを作れる"
+  ],
+  "introduces": [
+    "class-accessor",
+    "class-static"
+  ],
+  "quiz": [
+    {
+      "question": "class A { get two() { return 2; } } のとき、new A().two の値は？",
+      "choices": [
+        "2",
+        "関数そのもの",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "ゲッターは () を付けずに読むと呼ばれ、戻り値が値になります。"
+    },
+    {
+      "question": "セッター set age(value) の中で this.age = value; と書くと？",
+      "choices": [
+        "またセッターが呼ばれて、止まらなくなる",
+        "そのまま値が入る",
+        "ゲッターが呼ばれる"
+      ],
+      "answer": 0,
+      "explanation": "this.age への書きこみがセッター自身を呼ぶため、くり返しが止まりません。this._age のように別の名前に入れます。"
+    },
+    {
+      "question": "class P { static make() { return new P(); } } のとき、正しい呼び方は？",
+      "choices": [
+        "P.make()",
+        "new P().make()",
+        "make()"
+      ],
+      "answer": 0,
+      "explanation": "static のメソッドは、作ったオブジェクトではなくクラスそのものから呼びます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "温度の変換",
+      "hints": [
+        "get fahrenheit() { return this.celsius * 9 / 5 + 32; } と set fahrenheit(f) { this.celsius = (f - 32) * 5 / 9; } を書きます。",
+        "static fromFahrenheit(f) { return new Temperature((f - 32) * 5 / 9); } です。"
+      ],
+      "tests": [
+        {
+          "name": "華氏で読める",
+          "code": "assert.equal(new Temperature(100).fahrenheit, 212); assert.equal(new Temperature(0).fahrenheit, 32); assert.equal(new Temperature(-40).fahrenheit, -40);"
+        },
+        {
+          "name": "摂氏を変えると華氏も変わる",
+          "code": "const t = new Temperature(0); t.celsius = 37; assert.ok(Math.abs(t.fahrenheit - 98.6) < 1e-9);"
+        },
+        {
+          "name": "華氏で書きこめる",
+          "code": "const t = new Temperature(0); t.fahrenheit = 212; assert.equal(t.celsius, 100); t.fahrenheit = 50; assert.equal(t.celsius, 10);"
+        },
+        {
+          "name": "華氏から作る",
+          "code": "assert.equal(typeof Temperature.fromFahrenheit, \"function\", \"static fromFahrenheit を作りましょう\"); const t = Temperature.fromFahrenheit(32); assert.ok(t instanceof Temperature); assert.equal(t.celsius, 0); assert.equal(Temperature.fromFahrenheit(-40).celsius, -40);"
+        }
+      ]
+    },
+    {
+      "title": "星の評価",
+      "hints": [
+        "set stars(value) では、!Number.isInteger(value) || value < 1 || value > 5 なら throw します。そうでなければ this._stars = value; です。",
+        "average は、空の配列なら return 0; 。そうでなければ for (const r of ratings) で r.stars を合計し、ratings.length で割ります。"
+      ],
+      "tests": [
+        {
+          "name": "星の数と表示",
+          "code": "const r = new Rating(3); assert.equal(r.stars, 3); assert.equal(r.label, \"★★★☆☆\"); assert.equal(new Rating(5).label, \"★★★★★\"); assert.equal(new Rating(1).label, \"★☆☆☆☆\");"
+        },
+        {
+          "name": "書きかえると表示も変わる",
+          "code": "const r = new Rating(2); r.stars = 4; assert.equal(r.stars, 4); assert.equal(r.label, \"★★★★☆\");"
+        },
+        {
+          "name": "1〜5 の整数でなければエラーで、値は変わらない",
+          "code": "for (const v of [0, 6, 2.5, \"3\"]) { assert.throws(() => new Rating(v), \"new Rating(\" + JSON.stringify(v) + \") はエラーにしましょう\"); } const r = new Rating(4); let err = null; try { r.stars = 9; } catch (e) { err = e; } assert.ok(err, \"r.stars = 9 はエラーにしましょう\"); assert.equal(err.message, \"星は 1〜5 の整数にしてください\"); assert.equal(r.stars, 4);"
+        },
+        {
+          "name": "平均を求める",
+          "code": "assert.equal(typeof Rating.average, \"function\", \"static average を作りましょう\"); assert.equal(Rating.average([new Rating(3), new Rating(4), new Rating(5)]), 4); assert.equal(Rating.average([new Rating(1), new Rating(2)]), 1.5); assert.equal(Rating.average([]), 0);"
+        }
+      ]
+    }
+  ]
+}
