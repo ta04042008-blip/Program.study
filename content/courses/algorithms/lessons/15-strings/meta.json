@@ -1,0 +1,95 @@
+{
+  "id": "15-strings",
+  "title": "文字列のアルゴリズム：回文とアナグラム",
+  "status": "published",
+  "objectives": [
+    "両端から 2 つの位置を動かして、回文かどうかを調べられる",
+    "文字の回数をオブジェクトで数え、アナグラムかどうかを調べられる",
+    "すべての並べ方を試す方法より、数えて比べる方法の手間が少ないことを説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "7 文字の文字列が回文かどうかを両端から調べるとき、文字をくらべるのは最大で何回？",
+      "choices": [
+        "3 回",
+        "7 回",
+        "6 回"
+      ],
+      "answer": 0,
+      "explanation": "1 回で 2 文字ずつ調べるので 3 回です。真ん中の 4 文字目は相手がいないので、くらべません。"
+    },
+    {
+      "question": "\"abc\" と \"abcc\" がアナグラムかどうか、最初に分かる理由は？",
+      "choices": [
+        "長さがちがう",
+        "先頭の文字が同じ",
+        "どちらも小文字だけ"
+      ],
+      "answer": 0,
+      "explanation": "並べかえても文字の数は変わらないので、長さがちがえばアナグラムではありません。"
+    },
+    {
+      "question": "アナグラムの判定で、文字の回数をくらべる方法がすべての並べ方を試す方法より速い理由は？",
+      "choices": [
+        "並べ方は文字数が増えると爆発的に増えるが、数えるのは 1 文字ずつ見るだけで済むから",
+        "オブジェクトは文字列より小さいから",
+        "並べ方を試すと答えがまちがうから"
+      ],
+      "answer": 0,
+      "explanation": "10 文字の並べ方は 362 万通り以上ありますが、数える方法なら 2 つの言葉を 1 回ずつ見るだけです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "回文の判定",
+      "hints": [
+        "while (left < right) の中で、s[left] === \" \" なら left++; 、else if (s[right] === \" \") なら right--; として、空白を飛ばします。",
+        "どちらも空白でなければ、s[left] !== s[right] のときに return false; 。同じなら left++; right--; です。ループを抜けたら return true; です。"
+      ],
+      "tests": [
+        {
+          "name": "回文を見分ける",
+          "code": "assert.equal(isPalindrome(\"しんぶんし\"), true); assert.equal(isPalindrome(\"level\"), true); assert.equal(isPalindrome(\"abba\"), true); assert.equal(isPalindrome(\"hello\"), false); assert.equal(isPalindrome(\"abca\"), false);"
+        },
+        {
+          "name": "大文字と小文字を区別しない",
+          "code": "assert.equal(isPalindrome(\"Level\"), true); assert.equal(isPalindrome(\"RaceCar\"), true);"
+        },
+        {
+          "name": "空白を無視する",
+          "code": "assert.equal(isPalindrome(\"Step on no pets\"), true); assert.equal(isPalindrome(\"  a b  a\"), true); assert.equal(isPalindrome(\"ab  c a\"), false); assert.equal(isPalindrome(\"never odd or even\"), true);"
+        },
+        {
+          "name": "1 文字・空・空白だけ",
+          "code": "assert.equal(isPalindrome(\"a\"), true); assert.equal(isPalindrome(\"\"), true); assert.equal(isPalindrome(\"   \"), true);"
+        }
+      ]
+    },
+    {
+      "title": "アナグラムの判定",
+      "hints": [
+        "最初に if (a.length !== b.length) { return false; } 。次に for (const c of a) で、counts[c] === undefined なら 0 を入れてから counts[c]++; と数えます。",
+        "for (const c of b) の中で、counts[c] === undefined || counts[c] === 0 なら return false; 、そうでなければ counts[c]--; です。最後に return true; です。"
+      ],
+      "tests": [
+        {
+          "name": "アナグラムを見分ける",
+          "code": "assert.equal(isAnagram(\"listen\", \"silent\"), true); assert.equal(isAnagram(\"いきる\", \"きるい\"), true); assert.equal(isAnagram(\"hello\", \"world\"), false);"
+        },
+        {
+          "name": "文字の回数までくらべる",
+          "code": "assert.equal(isAnagram(\"aab\", \"abb\"), false); assert.equal(isAnagram(\"aabb\", \"baba\"), true); assert.equal(isAnagram(\"abc\", \"abd\"), false);"
+        },
+        {
+          "name": "長さがちがえば false",
+          "code": "assert.equal(isAnagram(\"abc\", \"abcc\"), false); assert.equal(isAnagram(\"abcc\", \"abc\"), false); assert.equal(isAnagram(\"\", \"\"), true);"
+        },
+        {
+          "name": "大文字小文字と空白も 1 つの文字",
+          "code": "assert.equal(isAnagram(\"Tea\", \"eat\"), false); assert.equal(isAnagram(\"a b\", \"ba \"), true); assert.equal(isAnagram(\"ab \", \"ab\"), false);"
+        }
+      ]
+    }
+  ]
+}

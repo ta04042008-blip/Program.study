@@ -780,6 +780,15 @@
       "lessons": [
         "js-intermediate/17-date"
       ]
+    },
+    {
+      "id": "two-pointers",
+      "term": "2 つのポインタ（ツーポインタ）",
+      "reading": "つーぽいんた",
+      "description": "配列や文字列の両端などに 2 つの位置を置き、条件に合わせて内側へ動かしながら調べる方法。回文の判定などで、くらべる回数を少なくできる。",
+      "lessons": [
+        "algorithms/15-strings"
+      ]
     }
   ]
 }
