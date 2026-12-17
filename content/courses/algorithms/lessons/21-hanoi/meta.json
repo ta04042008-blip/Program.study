@@ -1,0 +1,95 @@
+{
+  "id": "21-hanoi",
+  "title": "ハノイの塔：再帰で手順を作る",
+  "status": "published",
+  "objectives": [
+    "大きい問題を、同じ形の小さい問題に分けて再帰で解ける",
+    "ハノイの塔の手順を作り、回数が 2ⁿ − 1 になることを説明できる",
+    "スタックで動きをまねて、手順が正しいか確かめられる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "円盤が 5 枚のとき、ハノイの塔の最少の手順は何回？",
+      "choices": [
+        "31 回",
+        "25 回",
+        "10 回"
+      ],
+      "answer": 0,
+      "explanation": "2 の 5 乗 − 1 = 31 回です。1 枚増えるごとに、2 倍して 1 を足した回数になります。"
+    },
+    {
+      "question": "n 枚を A から C へ移すとき、最初にすることは？",
+      "choices": [
+        "上の n − 1 枚を A から B へ移す",
+        "いちばん大きい円盤を C へ動かす",
+        "いちばん小さい円盤を C へ動かす"
+      ],
+      "answer": 0,
+      "explanation": "いちばん大きい円盤を動かすために、まず上の n − 1 枚を仮置きの B へどかします。"
+    },
+    {
+      "question": "再帰の関数 solve(n, ...) が、n が 0 のときに何もしないで戻るのはなぜ？",
+      "choices": [
+        "動かす円盤がないので、そこで再帰を終えるため",
+        "0 枚を動かすとエラーになるから",
+        "C に円盤がそろったことを知らせるため"
+      ],
+      "answer": 0,
+      "explanation": "再帰にはかならず終わりが必要です。0 枚なら何もしなくてよいので、そこで止めます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "手順を作る",
+      "hints": [
+        "solve の最初に if (k === 0) { return; } と書いて、再帰を終わらせます。",
+        "solve(k - 1, a, c, b); moves.push(a + \"→\" + b); solve(k - 1, c, b, a); の順です。"
+      ],
+      "tests": [
+        {
+          "name": "1 枚・2 枚",
+          "code": "assert.deepEqual(hanoi(1, \"A\", \"C\", \"B\"), [\"A→C\"]); assert.deepEqual(hanoi(2, \"A\", \"C\", \"B\"), [\"A→B\", \"A→C\", \"B→C\"]);"
+        },
+        {
+          "name": "3 枚",
+          "code": "assert.deepEqual(hanoi(3, \"A\", \"C\", \"B\"), [\"A→C\", \"A→B\", \"C→B\", \"A→C\", \"B→A\", \"B→C\", \"A→C\"]);"
+        },
+        {
+          "name": "回数は 2ⁿ − 1",
+          "code": "for (const n of [4, 5, 10]) { assert.equal(hanoi(n, \"A\", \"C\", \"B\").length, 2 ** n - 1, n + \" 枚\"); } assert.deepEqual(hanoi(0, \"A\", \"C\", \"B\"), []);"
+        },
+        {
+          "name": "棒の名前を入れかえても",
+          "code": "assert.deepEqual(hanoi(2, \"C\", \"A\", \"B\"), [\"C→B\", \"C→A\", \"B→A\"]);"
+        }
+      ]
+    },
+    {
+      "title": "手順を確かめる",
+      "hints": [
+        "pegs[from].length === 0 なら return false; 。そうでなければ const disk = pegs[from].pop(); で取り出します。",
+        "積む先 target = pegs[to] が空でなく、target[target.length - 1] < disk なら return false; 。問題なければ target.push(disk); です。最後に return pegs.C.length === n; です。"
+      ],
+      "tests": [
+        {
+          "name": "正しい手順",
+          "code": "assert.equal(checkMoves(2, [\"A→B\", \"A→C\", \"B→C\"]), true); assert.equal(checkMoves(1, [\"A→C\"]), true); assert.equal(checkMoves(3, [\"A→C\", \"A→B\", \"C→B\", \"A→C\", \"B→A\", \"B→C\", \"A→C\"]), true);"
+        },
+        {
+          "name": "小さい円盤の上に大きい円盤をのせると false",
+          "code": "assert.equal(checkMoves(2, [\"A→C\", \"A→C\"]), false); assert.equal(checkMoves(3, [\"A→B\", \"A→B\", \"B→C\", \"B→C\", \"A→C\"]), false);"
+        },
+        {
+          "name": "円盤のない棒から動かすと false",
+          "code": "assert.equal(checkMoves(2, [\"B→C\"]), false); assert.equal(checkMoves(1, [\"A→C\", \"A→B\"]), false);"
+        },
+        {
+          "name": "最後に全部 C になければ false",
+          "code": "assert.equal(checkMoves(2, [\"A→B\", \"A→C\"]), false); assert.equal(checkMoves(2, [\"A→C\", \"A→B\", \"C→B\"]), false); assert.equal(checkMoves(0, []), true);"
+        }
+      ]
+    }
+  ]
+}

@@ -861,6 +861,15 @@
       "lessons": [
         "js-intermediate/21-iterators"
       ]
+    },
+    {
+      "id": "hanoi",
+      "term": "ハノイの塔",
+      "reading": "はのいのとう",
+      "description": "3 本の棒と大きさのちがう円盤を使うパズル。小さい円盤の上に大きい円盤をのせずに、すべてを別の棒へ移す。n 枚の最少の手順は 2ⁿ − 1 回で、再帰の例としてよく使われる。",
+      "lessons": [
+        "algorithms/21-hanoi"
+      ]
     }
   ]
 }
