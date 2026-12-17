@@ -1,0 +1,95 @@
+{
+  "id": "24-graph",
+  "title": "グラフと隣接リスト：つながりをたどる",
+  "status": "published",
+  "objectives": [
+    "頂点と辺でできたグラフを、隣接リスト（オブジェクトと配列）で表せる",
+    "グラフで幅優先探索を行い、通る辺の数の最小を求められる",
+    "迷路の幅優先探索とグラフの幅優先探索の共通点を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "向きのない辺 A─B を隣接リストに入れるときは？",
+      "choices": [
+        "A のとなりに B、B のとなりに A の両方を入れる",
+        "A のとなりに B だけを入れる",
+        "A と B を 1 つの配列 [\"A\", \"B\"] にまとめて入れる"
+      ],
+      "answer": 0,
+      "explanation": "どちらからも行けるので、両方のとなりの一覧に追加します。"
+    },
+    {
+      "question": "グラフの幅優先探索で、初めて記録した距離がいちばん短いと言えるのはなぜ？",
+      "choices": [
+        "スタートに近い頂点から順に調べるから",
+        "頂点の名前の順に調べるから",
+        "辺の数が少ないグラフしか扱わないから"
+      ],
+      "answer": 0,
+      "explanation": "キューを使って、距離 0、1、2… の頂点の順に調べます。あとからもっと短い行き方が見つかることはありません。"
+    },
+    {
+      "question": "レッスン 10 の迷路の幅優先探索とくらべて、グラフで変わるのは？",
+      "choices": [
+        "となりの求め方（上下左右を調べる代わりに graph[頂点] を見る）",
+        "キューの代わりにスタックを使う",
+        "距離を記録しなくてよい"
+      ],
+      "answer": 0,
+      "explanation": "キューで近い順に調べ、距離を記録する手順は同じです。となりの頂点を取り出す方法だけが違います。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "隣接リストを作る",
+      "hints": [
+        "if (graph[a] === undefined) { graph[a] = []; } のように、配列がなければ先に作ります（b も同じ）。",
+        "そのあとで graph[a].push(b); と graph[b].push(a); をします。"
+      ],
+      "tests": [
+        {
+          "name": "向きなしで両方に入れる",
+          "code": "assert.deepEqual(buildGraph([[\"A\", \"B\"], [\"B\", \"C\"]]), { A: [\"B\"], B: [\"A\", \"C\"], C: [\"B\"] });"
+        },
+        {
+          "name": "edges に出てくる順",
+          "code": "const g = buildGraph([[\"B\", \"D\"], [\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"D\"]]); assert.deepEqual(g.B, [\"D\", \"A\", \"C\"]); assert.deepEqual(g.D, [\"B\", \"C\"]); assert.deepEqual(g.A, [\"B\"]);"
+        },
+        {
+          "name": "辺がなければ空のオブジェクト",
+          "code": "assert.deepEqual(buildGraph([]), {});"
+        },
+        {
+          "name": "日本語の駅名でも",
+          "code": "const g = buildGraph([[\"東\", \"中央\"], [\"中央\", \"西\"]]); assert.deepEqual(g[\"中央\"], [\"東\", \"西\"]); assert.deepEqual(g[\"西\"], [\"中央\"]);"
+        }
+      ]
+    },
+    {
+      "title": "乗りかえの最少回数",
+      "hints": [
+        "while (queue.length > 0) の中で const now = queue.shift(); とし、for (const next of graph[now]) でとなりを調べます。",
+        "dist[next] === undefined なら dist[next] = dist[now] + 1; queue.push(next); です。最後に dist[to] が undefined なら -1、そうでなければ dist[to] を返します。"
+      ],
+      "tests": [
+        {
+          "name": "最少の辺の数",
+          "code": "const g = buildGraph([[\"A\", \"B\"], [\"B\", \"C\"], [\"B\", \"D\"], [\"C\", \"E\"], [\"D\", \"E\"]]); assert.equal(fewestHops(g, \"A\", \"E\"), 3); assert.equal(fewestHops(g, \"A\", \"C\"), 2); assert.equal(fewestHops(g, \"E\", \"A\"), 3);"
+        },
+        {
+          "name": "近道があればそちら",
+          "code": "const g = buildGraph([[\"S\", \"a\"], [\"a\", \"b\"], [\"b\", \"c\"], [\"c\", \"G\"], [\"S\", \"x\"], [\"x\", \"G\"]]); assert.equal(fewestHops(g, \"S\", \"G\"), 2);"
+        },
+        {
+          "name": "同じ頂点・たどり着けない",
+          "code": "const g = buildGraph([[\"A\", \"B\"], [\"C\", \"D\"]]); assert.equal(fewestHops(g, \"A\", \"A\"), 0); assert.equal(fewestHops(g, \"A\", \"D\"), -1); assert.equal(fewestHops(g, \"D\", \"C\"), 1);"
+        },
+        {
+          "name": "輪になったグラフでも終わる",
+          "code": "const edges = []; for (let i = 0; i < 2000; i++) { edges.push([\"v\" + i, \"v\" + ((i + 1) % 2000)]); } const g = buildGraph(edges); assert.equal(fewestHops(g, \"v0\", \"v1000\"), 1000); assert.equal(fewestHops(g, \"v0\", \"v1999\"), 1);"
+        }
+      ]
+    }
+  ]
+}

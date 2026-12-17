@@ -880,6 +880,24 @@
       "lessons": [
         "algorithms/22-sliding-window"
       ]
+    },
+    {
+      "id": "graph",
+      "term": "グラフ（頂点と辺）",
+      "reading": "ぐらふ",
+      "description": "もの（頂点）と、もののあいだのつながり（辺）でできた形。駅と路線、友だちのつながりなどを表せる。棒グラフなどのグラフとは別のもの。",
+      "lessons": [
+        "algorithms/24-graph"
+      ]
+    },
+    {
+      "id": "adjacency-list",
+      "term": "隣接リスト",
+      "reading": "りんせつりすと",
+      "description": "グラフの表し方の一つ。頂点ごとに、辺でつながっている頂点（となり）の一覧を持たせる。",
+      "lessons": [
+        "algorithms/24-graph"
+      ]
     }
   ]
 }
