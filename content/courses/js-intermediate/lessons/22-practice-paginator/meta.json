@@ -1,0 +1,125 @@
+{
+  "id": "22-practice-paginator",
+  "title": "総合演習 4：ページ送りできる一覧を作る",
+  "status": "published",
+  "objectives": [
+    "クラス・ゲッター・ジェネレータ・クロージャを組み合わせて部品を作れる",
+    "ページの数と各ページの範囲を、切り上げと slice で計算できる",
+    "範囲の外に出ないように値を収められる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "41 件を 1 ページ 20 件ずつに分けると、ページは何ページ？",
+      "choices": [
+        "3 ページ",
+        "2 ページ",
+        "21 ページ"
+      ],
+      "answer": 0,
+      "explanation": "41 ÷ 20 = 2.05 を切り上げて 3 ページです（20 件・20 件・1 件）。"
+    },
+    {
+      "question": "1 ページ 10 件のとき、4 ページ目の最初の項目は items の何番目？",
+      "choices": [
+        "30 番目",
+        "40 番目",
+        "31 番目"
+      ],
+      "answer": 0,
+      "explanation": "(4 − 1) × 10 = 30 番目から始まります（番号は 0 から数えます）。"
+    },
+    {
+      "question": "createPager の current を、返すオブジェクトのプロパティではなく関数の中の変数にする利点は？",
+      "choices": [
+        "外から勝手に範囲外のページへ書きかえられない",
+        "プログラムが速くなる",
+        "ページの数が自動で増える"
+      ],
+      "answer": 0,
+      "explanation": "クロージャに閉じ込めると、next() や prev() を通してしか変えられないので、範囲の外に出ません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "ページに分ける",
+      "hints": [
+        "constructor の最初で !Number.isInteger(pageSize) || pageSize < 1 なら throw します。pageCount は get pageCount() { return Math.ceil(this.items.length / this.pageSize); } です。",
+        "page(n) は、n < 1 || n > this.pageCount なら [] を返し、そうでなければ this.items.slice((n - 1) * this.pageSize, n * this.pageSize) を返します。"
+      ],
+      "tests": [
+        {
+          "name": "ページの数",
+          "code": "assert.equal(new Paginator([1, 2, 3, 4, 5], 2).pageCount, 3); assert.equal(new Paginator([1, 2, 3, 4], 2).pageCount, 2); assert.equal(new Paginator([], 10).pageCount, 0);"
+        },
+        {
+          "name": "n ページ目の項目",
+          "code": "const p = new Paginator([\"a\", \"b\", \"c\", \"d\", \"e\"], 2); assert.deepEqual(p.page(1), [\"a\", \"b\"]); assert.deepEqual(p.page(2), [\"c\", \"d\"]); assert.deepEqual(p.page(3), [\"e\"]);"
+        },
+        {
+          "name": "範囲の外は空の配列",
+          "code": "const p = new Paginator([\"a\", \"b\", \"c\"], 2); assert.deepEqual(p.page(0), []); assert.deepEqual(p.page(3), []); assert.deepEqual(p.page(-1), []);"
+        },
+        {
+          "name": "1 ページの件数を確かめる",
+          "code": "for (const size of [0, -2, 1.5, \"10\"]) { let err = null; try { new Paginator([1, 2], size); } catch (e) { err = e; } assert.ok(err, \"pageSize が \" + JSON.stringify(size) + \" ならエラーにしましょう\"); assert.equal(err.message, \"1 ページの件数は 1 以上の整数にしてください\"); }"
+        },
+        {
+          "name": "項目が増えるとページの数も変わる",
+          "code": "const p = new Paginator([1, 2], 2); assert.equal(p.pageCount, 1); p.items.push(3); assert.equal(p.pageCount, 2, \"pageCount はゲッターで、読むたびに計算しましょう\"); assert.deepEqual(p.page(2), [3]);"
+        }
+      ]
+    },
+    {
+      "title": "ページを順に取り出す",
+      "hints": [
+        "*[Symbol.iterator]() の中で for (let n = 1; n <= this.pageCount; n++) { yield this.page(n); } とします。",
+        "pageOf は let n = 0; として for (const items of this) で回し、n++; してから items.includes(item) なら return n; です。最後に return 0; です。"
+      ],
+      "tests": [
+        {
+          "name": "for...of でページを取り出す",
+          "code": "const out = []; for (const items of new Paginator([1, 2, 3, 4, 5], 2)) { out.push(items); } assert.deepEqual(out, [[1, 2], [3, 4], [5]]);"
+        },
+        {
+          "name": "空ならページはない",
+          "code": "assert.deepEqual([...new Paginator([], 3)], []);"
+        },
+        {
+          "name": "何ページ目にあるか",
+          "code": "const p = new Paginator([\"a\", \"b\", \"c\", \"d\", \"e\"], 2); assert.equal(p.pageOf(\"a\"), 1); assert.equal(p.pageOf(\"d\"), 2); assert.equal(p.pageOf(\"e\"), 3); assert.equal(p.pageOf(\"z\"), 0);"
+        },
+        {
+          "name": "最初に出てくるページ",
+          "code": "const p = new Paginator([\"x\", \"y\", \"y\", \"x\"], 1); assert.equal(p.pageOf(\"y\"), 2); assert.equal(p.pageOf(\"x\"), 1);"
+        }
+      ]
+    },
+    {
+      "title": "前へ・次へ",
+      "hints": [
+        "最後のページの番号を const last = Math.max(1, paginator.pageCount); と求めておくと、ページが 0 のときも 1 のままにできます。",
+        "next() は current < last なら current++; 、prev() は current > 1 なら current--; してから、どちらも return current; です。items() は return paginator.page(current); です。"
+      ],
+      "tests": [
+        {
+          "name": "はじめは 1 ページ目",
+          "code": "const pager = createPager(new Paginator([\"a\", \"b\", \"c\"], 2)); assert.equal(pager.current(), 1); assert.deepEqual(pager.items(), [\"a\", \"b\"]);"
+        },
+        {
+          "name": "次へ進む・最後で止まる",
+          "code": "const pager = createPager(new Paginator([1, 2, 3, 4, 5], 2)); assert.equal(pager.next(), 2); assert.deepEqual(pager.items(), [3, 4]); assert.equal(pager.next(), 3); assert.equal(pager.next(), 3); assert.deepEqual(pager.items(), [5]);"
+        },
+        {
+          "name": "前へ戻る・最初で止まる",
+          "code": "const pager = createPager(new Paginator([1, 2, 3, 4, 5], 2)); pager.next(); pager.next(); assert.equal(pager.prev(), 2); assert.equal(pager.prev(), 1); assert.equal(pager.prev(), 1); assert.equal(pager.current(), 1);"
+        },
+        {
+          "name": "ページがないときと、別々の pager",
+          "code": "const empty = createPager(new Paginator([], 3)); assert.equal(empty.next(), 1); assert.deepEqual(empty.items(), []); const p = new Paginator([1, 2, 3], 1); const a = createPager(p); const b = createPager(p); a.next(); assert.equal(a.current(), 2); assert.equal(b.current(), 1);"
+        }
+      ]
+    }
+  ]
+}
