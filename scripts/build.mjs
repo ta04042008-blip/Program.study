@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { ROOT, loadContent } from './lib/content.mjs';
 import { validateAll } from './lib/validate.mjs';
 import { lessonMinutes } from './lib/estimate.mjs';
+import { plainText, lessonSearchText } from './lib/search-index.mjs';
 
 // Options (used by tests): --content <courses dir> --out <dist dir>
 function option(name) {
@@ -97,18 +98,10 @@ const glossary = {
 };
 fs.writeFileSync(path.join(DIST, 'data', 'glossary.json'), JSON.stringify(glossary));
 
-// Search index: published lessons (body + exercise instructions) and glossary terms.
-function plainText(md) {
-  return String(md || '')
-    .replace(/^```.*$/gm, '')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^>\s?/gm, '')
-    .replace(/^\s*([-*]|\d+\.)\s+/gm, '')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
+// Search index: published lessons (body + exercise instructions; code blocks only as names) and glossary terms.
+function lessonEntry(md) {
+  const { text, keywords } = lessonSearchText(md);
+  return keywords ? { text, keywords } : { text };
 }
 const searchIndex = [];
 for (const c of content.courses) {
@@ -121,7 +114,7 @@ for (const c of content.courses) {
       title: l.meta.title,
       context: courseMeta.title,
       url: `lesson.html?c=${encodeURIComponent(c.course.id)}&l=${encodeURIComponent(l.meta.id)}`,
-      text: plainText([l.body, ...l.exercises.map((ex) => ex.instructions)].join('\n'))
+      ...lessonEntry([l.body, ...l.exercises.map((ex) => ex.instructions)].join('\n'))
     });
   }
 }
