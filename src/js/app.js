@@ -265,6 +265,7 @@
     var list = $('#lesson-list');
     list.innerHTML = '';
     renderCourseComplete(catalog, course, progress, done === course.lessons.length && done > 0);
+    setupCourseReset(catalog, course, progress);
     course.lessons.forEach(function (lesson, idx) {
       var completed = isCompleted(progress, course.id, lesson);
       var stats = PSProgress.lessonStats(progress, course.id, lesson.id, lesson.exercises);
@@ -280,6 +281,26 @@
           el('span', { className: 'status' }, completed ? [el('span', { 'aria-hidden': 'true', text: '✓ ' }), document.createTextNode('完了')] : [])
         ])
       ]));
+    });
+  }
+
+  // "このコースの進捗を消す": removes only this course's entries (other courses, settings and 続きから stay).
+  function setupCourseReset(catalog, course, progress) {
+    var holder = $('#course-reset');
+    var count = PSProgress.removeCourse(progress, course.id).removed;
+    holder.hidden = count === 0;
+    var btn = $('#course-reset-btn');
+    if (btn.getAttribute('data-ready')) return;
+    btn.setAttribute('data-ready', '1');
+    btn.addEventListener('click', function () {
+      var current = loadProgress();
+      var result = PSProgress.removeCourse(current, course.id);
+      if (!result.removed) return;
+      if (!confirm('「' + course.title + '」の完了の記録と保存したコード（' + result.removed + ' 件）を消します。ほかのコースの記録は残ります。元に戻せません。よろしいですか？')) return;
+      saveProgress(result.progress);
+      renderCourse(catalog);
+      $('#course-reset-status').textContent = '「' + course.title + '」の進捗を消しました。';
+      $('#course-title').focus();
     });
   }
 

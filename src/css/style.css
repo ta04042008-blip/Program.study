@@ -170,13 +170,18 @@ code, pre, textarea { font-family: var(--mono); }
   body.course-done #course-prereq,
   body.course-done #lesson-list,
   body.course-done #complete-next,
-  body.course-done .complete-actions { display: none; }
+  body.course-done .complete-actions,
+  body.course-done .course-reset,
+  body.course-done .course-reset-status { display: none; }
   body.course-done main { max-width: none; padding: 0; }
   body.course-done .course-complete { border: 2px solid #000; background: #fff; color: #000; break-inside: avoid; }
   body.course-done .course-complete h2,
   body.course-done .complete-date { color: #000; }
   body.course-done .complete-summary { columns: 2 16em; }
 }
+.course-reset { margin: 24px 0 4px; text-align: right; }
+.course-reset-status { margin: 0; text-align: right; color: var(--muted); font-size: 0.92rem; }
+.course-reset-status:empty { display: none; }
 .prereq { color: var(--muted); font-size: 0.92rem; margin-top: -4px; }
 .meta { flex-wrap: wrap; }
 .crumbs { margin: 0; font-size: 0.9rem; color: var(--muted); }

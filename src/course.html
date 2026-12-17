@@ -20,7 +20,7 @@
   </header>
   <main>
     <p class="crumbs"><a href="index.html">コース一覧</a></p>
-    <h1 id="course-title">読み込み中…</h1>
+    <h1 id="course-title" tabindex="-1">読み込み中…</h1>
     <p id="course-description"></p>
     <p id="course-time" class="prereq" hidden></p>
     <p id="course-prereq" class="prereq" hidden></p>
@@ -36,6 +36,8 @@
       <p class="complete-actions"><button type="button" id="print-btn">修了の記録を印刷する</button></p>
     </section>
     <ol id="lesson-list" class="lesson-list"></ol>
+    <p class="course-reset" id="course-reset" hidden><button type="button" id="course-reset-btn" class="ghost">このコースの進捗を消す</button></p>
+    <p id="course-reset-status" class="course-reset-status" role="status"></p>
   </main>
   <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
   <script src="js/markdown.js"></script>

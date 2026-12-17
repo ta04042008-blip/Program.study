@@ -209,5 +209,20 @@
     return null;
   }
 
-  return { resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  /**
+   * Progress without the entries of one course ("<course>/<lesson>" and "<course>/<lesson>#N").
+   * Returns { progress, removed } and leaves the given object unchanged.
+   */
+  function removeCourse(progress, courseId) {
+    var kept = {};
+    var removed = 0;
+    var prefix = courseId + '/';
+    Object.keys(progress || {}).forEach(function (key) {
+      if (typeof courseId === 'string' && courseId && key.indexOf(prefix) === 0) removed++;
+      else kept[key] = progress[key];
+    });
+    return { progress: kept, removed: removed };
+  }
+
+  return { removeCourse: removeCourse, resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });

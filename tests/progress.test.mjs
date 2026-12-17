@@ -158,3 +158,24 @@ test('resumeTarget points at the last opened lesson unless it is finished or gon
   assert.equal(P.resumeTarget(null, {}, catalog), null);
   assert.equal(P.resumeTarget({ course: 1, lesson: [] }, {}, catalog), null);
 });
+
+test('removeCourse drops only the given course (all exercises), without changing the input', () => {
+  const progress = {
+    'js-basics/01-hello': { completed: true },
+    'js-basics/02-variables#2': { completed: true },
+    'js-basics-extra/01-a': { completed: true },
+    'algorithms/01-linear-search': { completed: true }
+  };
+  const copy = JSON.parse(JSON.stringify(progress));
+  const r = P.removeCourse(progress, 'js-basics');
+  assert.equal(r.removed, 2);
+  assert.deepEqual(Object.keys(r.progress).sort(), ['algorithms/01-linear-search', 'js-basics-extra/01-a']);
+  assert.deepEqual(progress, copy);
+});
+
+test('removeCourse with an unknown or empty course removes nothing', () => {
+  const progress = { 'js-basics/01-hello': { completed: true } };
+  assert.equal(P.removeCourse(progress, 'nope').removed, 0);
+  assert.equal(P.removeCourse(progress, '').removed, 0);
+  assert.deepEqual(P.removeCourse(null, 'js-basics'), { progress: {}, removed: 0 });
+});

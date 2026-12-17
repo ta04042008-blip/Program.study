@@ -266,6 +266,32 @@ try {
     check(!(await page.locator('#resume').isVisible()), 'no link once the lesson is completed');
   }
 
+  console.log('Clear one course\'s progress');
+  {
+    const course = catalog.courses[0];
+    const other = catalog.courses[1];
+    const snapshot = await page.evaluate(() => localStorage.getItem('ps.progress.v1'));
+    const countFor = (id) => page.evaluate((cid) => Object.keys(JSON.parse(localStorage.getItem('ps.progress.v1') || '{}')).filter((k) => k.startsWith(cid + '/')).length, id);
+    const otherBefore = await countFor(other.id);
+    check(await countFor(course.id) > 0 && otherBefore > 0, 'both courses have progress before clearing');
+    await page.goto(base + 'course.html?c=' + course.id);
+    await page.waitForSelector('#lesson-list li');
+    check(await page.locator('#course-reset-btn').isVisible(), 'the clear button is shown when the course has progress');
+    page.removeAllListeners('dialog');
+    page.once('dialog', (d) => d.dismiss());
+    await page.locator('#course-reset-btn').click();
+    page.on('dialog', (d) => d.accept());
+    check(await countFor(course.id) > 0, 'cancelling the dialog keeps the progress');
+    await page.locator('#course-reset-btn').click();
+    await page.waitForFunction(() => document.querySelector('#course-reset-status').textContent.includes('消しました'));
+    check(await countFor(course.id) === 0, 'the course progress is cleared');
+    check(await countFor(other.id) === otherBefore, 'other courses keep their progress');
+    check(await page.locator('#lesson-list li.completed').count() === 0, 'no lesson is shown as completed after clearing');
+    check(!(await page.locator('#course-reset-btn').isVisible()), 'the clear button is hidden when there is nothing to clear');
+    check(await page.evaluate(() => document.activeElement && document.activeElement.id) === 'course-title', 'focus moves to the course title');
+    await page.evaluate((v) => localStorage.setItem('ps.progress.v1', v), snapshot);
+  }
+
   console.log('Text size setting');
   {
     await page.goto(base + 'index.html');
