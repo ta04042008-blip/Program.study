@@ -1,0 +1,95 @@
+{
+  "id": "23-binary-search-answer",
+  "title": "二分探索の応用：境目と、いちばん小さい答えを探す",
+  "status": "published",
+  "objectives": [
+    "並んだ配列で、x 以上の値が初めて出てくる位置を二分探索で求められる",
+    "「条件を満たす最小の値」を、答えの範囲で二分探索して求められる",
+    "二分探索が使える条件（× のあとはずっと ○）を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "[1, 3, 3, 3, 8] で「3 以上の値が初めて出てくる位置」は？",
+      "choices": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "3 は位置 1・2・3 にありますが、初めて出てくるのは位置 1 です。"
+    },
+    {
+      "question": "「容量 c で 5 日以内に運べるか」を二分探索で調べてよい理由は？",
+      "choices": [
+        "容量を大きくすると、運べない（×）から運べる（○）に変わるだけで、○ から × に戻らないから",
+        "荷物の重さが小さい順に並んでいるから",
+        "容量がいつも偶数だから"
+      ],
+      "answer": 0,
+      "explanation": "× と ○ の境目が 1 か所だけなので、真ん中を調べて片方の半分を捨てられます。荷物が並んでいる順番は関係ありません。"
+    },
+    {
+      "question": "答えの範囲が 1 から 1000 のとき、二分探索で調べる回数はおよそ何回？",
+      "choices": [
+        "10 回",
+        "500 回",
+        "1000 回"
+      ],
+      "answer": 0,
+      "explanation": "1 回で範囲が半分になるので、2 を 10 回かけると 1024 ≧ 1000 となり、10 回ほどで 1 つに絞れます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "x 以上が初めて出てくる位置",
+      "hints": [
+        "while (low < high) の中で const mid = Math.floor((low + high) / 2); とします。",
+        "sorted[mid] >= x なら high = mid; 、そうでなければ low = mid + 1; です。ループのあとで return low; します。"
+      ],
+      "tests": [
+        {
+          "name": "x 以上の最初の位置",
+          "code": "assert.equal(lowerBound([2, 4, 4, 7, 9], 5), 3); assert.equal(lowerBound([2, 4, 4, 7, 9], 4), 1); assert.equal(lowerBound([2, 4, 4, 7, 9], 2), 0);"
+        },
+        {
+          "name": "どれも x 以上・どれも x 未満",
+          "code": "assert.equal(lowerBound([2, 4, 4, 7, 9], 1), 0); assert.equal(lowerBound([2, 4, 4, 7, 9], 10), 5); assert.equal(lowerBound([], 3), 0);"
+        },
+        {
+          "name": "同じ値が並んでいても、いちばん左",
+          "code": "assert.equal(lowerBound([5, 5, 5, 5], 5), 0); assert.equal(lowerBound([1, 5, 5, 5, 5, 6], 5), 1); assert.equal(lowerBound([1, 1, 1, 5], 2), 3);"
+        },
+        {
+          "name": "二分探索になっている（読む回数が少ない）",
+          "code": "const arr = []; for (let i = 0; i < 1000; i++) { arr.push(Math.floor(i / 10)); } let reads = 0; const watched = new Proxy(arr, { get(t, k) { if (typeof k === 'string' && /^[0-9]+$/.test(k)) { reads++; } return t[k]; } }); assert.equal(lowerBound(watched, 73), 730); assert.equal(lowerBound(watched, 100), 1000); assert.ok(reads <= 40, '配列の要素を ' + reads + ' 回読んでいます。真ん中を調べて範囲を半分ずつ絞りましょう');"
+        }
+      ]
+    },
+    {
+      "title": "いちばん小さい容量",
+      "hints": [
+        "while (low < high) の中で const mid = Math.floor((low + high) / 2); とし、canShip(weights, mid, days) を調べます。",
+        "運べるなら high = mid; 、運べなければ low = mid + 1; です。ループのあとで return low; します。"
+      ],
+      "tests": [
+        {
+          "name": "5 日以内に運ぶ最小の容量",
+          "code": "assert.equal(minCapacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5), 15); assert.equal(minCapacity([3, 2, 2, 4, 1, 4], 3), 6);"
+        },
+        {
+          "name": "1 日で運ぶ・荷物と同じ日数",
+          "code": "assert.equal(minCapacity([4, 8, 2], 1), 14); assert.equal(minCapacity([4, 8, 2], 3), 8); assert.equal(minCapacity([4, 8, 2], 10), 8);"
+        },
+        {
+          "name": "いろいろな並び",
+          "code": "assert.equal(minCapacity([1, 2, 3, 1, 1], 4), 3); assert.equal(minCapacity([9, 1, 1, 9], 2), 10); assert.equal(minCapacity([7, 2, 5, 10, 8], 2), 18);"
+        },
+        {
+          "name": "二分探索になっている（canShip を呼ぶ回数が少ない）",
+          "code": "const original = canShip; let calls = 0; canShip = function (w, c, d) { calls++; return original(w, c, d); }; try { const weights = []; for (let i = 0; i < 1000; i++) { weights.push(1000); } assert.equal(minCapacity(weights, 1), 1000000); assert.ok(calls <= 40, 'canShip を ' + calls + ' 回呼んでいます。容量の範囲を半分ずつ絞りましょう'); } finally { canShip = original; }"
+        }
+      ]
+    }
+  ]
+}

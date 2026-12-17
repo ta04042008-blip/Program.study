@@ -2,14 +2,14 @@
 
 ## 現在の状態（2026-12-17）
 
-- フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 22・JavaScript 中級 23・DOM 操作入門 11 レッスン（4 コース。DOM 操作入門は H-004 の承認まで非公開）、用語集 94 語。
-- `npm run check`：validate 71/71 合格（本文の出力コメントの照合を含む）、ユニットテスト 231 件合格、ビルド成功。`npm run validate:dom`：DOM 11 レッスン合格。
+- フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 23・JavaScript 中級 23・DOM 操作入門 11 レッスン（4 コース。DOM 操作入門は H-004 の承認まで非公開）、用語集 94 語。
+- `npm run check`：validate 72/72 合格（本文の出力コメントの照合を含む）、ユニットテスト 231 件合格、ビルド成功。`npm run validate:dom`：DOM 11 レッスン合格。
 - `npm run e2e`：全チェック合格（全教材を UI 上で模範解答により合格、DOM コース、複数ファイルの演習、エラーの場所、修了記録の印刷、目次、復習のおすすめ、学習の継続日数、続きから、文字の大きさ・配色の設定、オフライン、375px、アクセシビリティ、コンソールエラーなし）。
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-121 まで完了。T-093・T-097 は既存と重複のため取り下げ）
-- 次の一手：`npm run next` → T-122（二分探索の応用）〜T-124。本文の出力コメントは前後の空白を照合で落とすので、空白を見せたい例は "[" + … + "]" で囲む。読み込み計測（2026-12-17）：検索ページは合計 263 KB（うち search.json 201 KB。上限 300 KB まで約 25 レッスン分の余裕。近づいたら本文のコードブロックを検索対象から外すと約 2 割減る）、ほかのページは 90〜152 KB。ダークの色を変えるときは style.css の 2 か所（OS のダークモードと data-theme="dark"）を同じにする（contrast.test が検査）。用語集の変更は、参照するレッスンと同じコミットに入れる（9ba268e で用語集だけ先にコミットし、存在しないレッスンの参照で CI が赤になった。次のコミットで解消）。新しいページを作るときは <head> に js/settings.js を入れる（文字の大きさの設定）。DOM のタイマー演習のテストは実時間で待つ（1 レッスン 3 秒の上限内。許容幅を広めに、validate:dom を同時 2 本でも合格を確認済み）。教材の検査は 4 つのタイムゾーンでも同じ結果になることを content.test が確かめる。ヒントに `name(` を書くと validate が模範解答・初期コードと照合する（checkHints）。日付の教材は TZ に依存しないよう new Date(年, 月, 日) と get〜 だけで採点し、TZ=America/New_York などでも validate する。進捗の completedAt は sanitize で ISO 形式にそろえ、未来（1 日超）・2020 年より前は捨てる。継続日数は PSProgress.activity（ブラウザの日付で計算。今日まだ学習していなければ昨日までの連続を数える）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 現在のタスク：なし（T-122 まで完了。T-093・T-097 は既存と重複のため取り下げ）
+- 次の一手：`npm run next` → T-123（コースの進捗を消す）→ T-124。本文の出力コメントは前後の空白を照合で落とすので、空白を見せたい例は "[" + … + "]" で囲む。読み込み計測（2026-12-17）：検索ページは合計 263 KB（うち search.json 201 KB。上限 300 KB まで約 25 レッスン分の余裕。近づいたら本文のコードブロックを検索対象から外すと約 2 割減る）、ほかのページは 90〜152 KB。ダークの色を変えるときは style.css の 2 か所（OS のダークモードと data-theme="dark"）を同じにする（contrast.test が検査）。用語集の変更は、参照するレッスンと同じコミットに入れる（9ba268e で用語集だけ先にコミットし、存在しないレッスンの参照で CI が赤になった。次のコミットで解消）。新しいページを作るときは <head> に js/settings.js を入れる（文字の大きさの設定）。DOM のタイマー演習のテストは実時間で待つ（1 レッスン 3 秒の上限内。許容幅を広めに、validate:dom を同時 2 本でも合格を確認済み）。教材の検査は 4 つのタイムゾーンでも同じ結果になることを content.test が確かめる。ヒントに `name(` を書くと validate が模範解答・初期コードと照合する（checkHints）。日付の教材は TZ に依存しないよう new Date(年, 月, 日) と get〜 だけで採点し、TZ=America/New_York などでも validate する。進捗の completedAt は sanitize で ISO 形式にそろえ、未来（1 日超）・2020 年より前は捨てる。継続日数は PSProgress.activity（ブラウザの日付で計算。今日まだ学習していなければ昨日までの連続を数える）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前に `grep -rn` で既存の教材・機能を必ず確認する（T-093・T-097 は既存と重複して取り下げた）。タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -86,7 +86,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-17 12:20 UTC | Claude Code（定期実行） | T-120（アルゴリズム 22 尺取り法）・T-121（JS 中級 23 文字列の整形）完了 |
+| 2026-12-17 12:20 UTC | Claude Code（定期実行） | T-120（アルゴリズム 22 尺取り法）・T-121（JS 中級 23 文字列の整形）・T-122（アルゴリズム 23 二分探索の応用）完了 |
 | 2026-12-17 06:20 UTC | Claude Code（定期実行） | T-117（続きから）・T-118（アルゴリズム 21 ハノイの塔）・T-119（JS 中級 22 総合演習 4）完了、T-120〜T-124 を起票 |
 | 2026-12-17 06:20 UTC | Claude Code（定期実行） | T-117（続きから）完了 |
 | 2026-12-17 00:20 UTC | Claude Code（定期実行） | T-111（アルゴリズム 19 順列と組み合わせ）・T-114（読み込みの計測）・T-112（アルゴリズム 20 総合演習）・T-113（中級 21 イテレータ。文法 ID iterator-protocol）・T-116（クイズの重複・位置に頼る選択肢の検査）完了、T-112〜T-114・T-116〜T-119 を起票（下の段の前後のレッスンへのリンクは既存のため起票しなかった） |
