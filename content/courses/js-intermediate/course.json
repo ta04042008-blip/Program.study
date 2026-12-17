@@ -31,6 +31,7 @@
     "20-generators",
     "21-iterators",
     "22-practice-paginator",
-    "23-string-format"
+    "23-string-format",
+    "24-foreach-arrays"
   ]
 }

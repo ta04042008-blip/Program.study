@@ -42,6 +42,7 @@ export const FEATURES = [
   { id: 'class-static', label: 'static（クラスのメソッド・プロパティ）', re: /^\s*static\s+[A-Za-z_$]/m },
   { id: 'iterator-protocol', label: 'Symbol.iterator（イテレータの仕組み）', re: /\bSymbol\.iterator\b/ },
   { id: 'generator', label: 'ジェネレータ（function* / yield）', re: /\bfunction\s*\*|\byield\b/ },
+  { id: 'array-create', label: 'Array.from / fill / flat（配列の作り方）', re: /\bArray\.from\s*\(|\.(fill|flat)\s*\(/ },
   { id: 'string-pad', label: 'padStart / padEnd / repeat（文字列の整形）', re: /\.(padStart|padEnd|repeat)\s*\(/ },
   { id: 'try-finally', label: 'finally', re: /\bfinally\s*\{/ },
   { id: 'instanceof', label: 'instanceof', re: /\binstanceof\b/ },

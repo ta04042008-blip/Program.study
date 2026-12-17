@@ -120,6 +120,7 @@
 - レッスン「二分探索の応用：境目と、いちばん小さい答えを探す」（algorithms/23-binary-search-answer）。x 以上の最初の位置・運ぶのに必要な最小の容量
 - コースページに「このコースの進捗を消す」：確認のあと、そのコースの完了の記録と保存したコードだけを消す（ほかのコース・設定・続きからは残す。PSProgress.removeCourse）
 - レッスン「グラフと隣接リスト：つながりをたどる」（algorithms/24-graph）。用語集に「グラフ（頂点と辺）」「隣接リスト」
+- レッスン「forEach と配列の作り方」（js-intermediate/24-foreach-arrays）。文法 ID for-each を導入し、array-create（Array.from / fill / flat）を追加
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

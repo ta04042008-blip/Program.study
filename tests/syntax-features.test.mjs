@@ -197,3 +197,10 @@ test('string-pad: padStart / padEnd / repeat', () => {
   assert.ok(detectFeatures('"-".repeat(16)').includes('string-pad'));
   assert.ok(!detectFeatures('const repeat = 3; const padStart = 1;').includes('string-pad'));
 });
+
+test('array-create: Array.from / fill / flat', () => {
+  assert.ok(detectFeatures('const a = Array.from({ length: 3 }, () => 0);').includes('array-create'));
+  assert.ok(detectFeatures('row.fill(0);').includes('array-create'));
+  assert.ok(detectFeatures('const all = grid.flat();').includes('array-create'));
+  assert.ok(!detectFeatures('const fill = 1; const flatten = 2; arr.flatMap').includes('array-create'));
+});
