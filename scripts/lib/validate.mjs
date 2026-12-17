@@ -200,20 +200,29 @@ function validateExercise(ex, files, prefix, errors, warnings, execute = true) {
   checkHints(meta.hints, ex.solution, ex.starter).forEach((w) => warnings.push(prefix + w));
 }
 
+// Choices are shown in a mixed order (src/js/quiz.js), so a choice cannot point at the others by position.
+const POSITIONAL_CHOICE = /上の\s*[0-9０-９一二三四]+\s*つ|上記|以上の(すべて|全て|どれ|いずれ)|(上|下)の選択肢|[A-DＡ-Ｄア-エ]\s*と\s*[A-DＡ-Ｄア-エ]\s*の(両方|どちらも)/;
+
 export function validateQuiz(quiz, errors) {
   if (quiz === undefined) return;
   if (!Array.isArray(quiz) || quiz.length === 0) {
     errors.push('quiz は 1 問以上の配列にしてください');
     return;
   }
+  const questions = new Map();
   quiz.forEach((q, i) => {
     const p = `quiz[${i}]: `;
     if (!q || typeof q !== 'object') return errors.push(p + 'オブジェクトではありません');
     if (!isNonEmptyString(q.question)) errors.push(p + 'question がありません');
+    else if (questions.has(q.question.trim())) errors.push(p + `quiz[${questions.get(q.question.trim())}] と同じ問題文です`);
+    else questions.set(q.question.trim(), i);
     if (!Array.isArray(q.choices) || q.choices.length < 2 || !q.choices.every(isNonEmptyString)) {
       errors.push(p + 'choices は 2 つ以上の文字列にしてください');
     } else {
       if (new Set(q.choices.map((c) => c.trim())).size !== q.choices.length) errors.push(p + '同じ選択肢があります');
+      q.choices.forEach((c, j) => {
+        if (POSITIONAL_CHOICE.test(c)) errors.push(p + `choices[${j}]「${c}」はほかの選択肢の位置に頼っています（選択肢は混ぜて表示されます）`);
+      });
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.choices.length) {
         errors.push(p + `answer は正解の選択肢の番号（0〜${q.choices.length - 1}）にしてください`);
       }

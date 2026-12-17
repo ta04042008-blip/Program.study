@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { validateAll, validateLesson, checkHints } from '../scripts/lib/validate.mjs';
+import { validateAll, validateLesson, checkHints, validateQuiz } from '../scripts/lib/validate.mjs';
 
 test('all repository content is valid', () => {
   const report = validateAll();
@@ -262,4 +262,17 @@ test('content gives the same results in time zones with and without daylight sav
   for (const tz of ['America/New_York', 'Asia/Tokyo', 'Australia/Sydney']) {
     assert.deepEqual(run(tz), base, tz + ' で検査の結果が変わりました（日付や時刻に依存する教材がないか確認してください）');
   }
+});
+
+test('validateQuiz rejects repeated questions and choices that rely on their position', () => {
+  const q = (question, choices) => ({ question, choices, answer: 0, explanation: '解説' });
+  const run = (quiz) => { const errors = []; validateQuiz(quiz, errors); return errors; };
+  assert.deepEqual(run([q('1 + 1 は？', ['2', '3']), q('2 + 2 は？', ['4', '5'])]), []);
+  assert.match(run([q('1 + 1 は？', ['2', '3']), q('1 + 1 は？ ', ['2', '4'])]).join(), /quiz\[1\]: quiz\[0\] と同じ問題文です/);
+  for (const bad of ['上の 2 つ', '上記のすべて', '以上のすべて', 'A と B の両方']) {
+    assert.match(run([q('正しいのは？', ['x', bad])]).join(), /位置に頼っています/, bad);
+  }
+  // Ordinary wording that only looks similar is fine.
+  assert.deepEqual(run([q('どうする？', ['コードを全部消して最初から書き直す', 'まだどれも決まっていない', '上の行から順に読む'])]), []);
+  assert.match(run([q('正しいのは？', ['同じ', '同じ '])]).join(), /同じ選択肢があります/);
 });
