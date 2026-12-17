@@ -118,6 +118,7 @@
 - レッスン「尺取り法：区間をずらしながら調べる」（algorithms/22-sliding-window）。用語集に「尺取り法（スライディングウィンドウ）」
 - レッスン「文字列の整形：桁をそろえて表やレシートを作る」（js-intermediate/23-string-format）。文法 ID string-pad（padStart / padEnd / repeat）を追加
 - レッスン「二分探索の応用：境目と、いちばん小さい答えを探す」（algorithms/23-binary-search-answer）。x 以上の最初の位置・運ぶのに必要な最小の容量
+- コースページに「このコースの進捗を消す」：確認のあと、そのコースの完了の記録と保存したコードだけを消す（ほかのコース・設定・続きからは残す。PSProgress.removeCourse）
 
 ### Changed
 - DOM 演習がオフラインでも動くようにした（同一オリジンの中継ページ sandbox.html の中に、srcdoc で隔離フレームを作る構成に変更）
