@@ -137,3 +137,24 @@ test('sanitize drops future, too old or broken completion times and normalizes t
   const text = JSON.stringify({ app: 'program.study', version: P.VERSION, progress: { 'c/a': { completed: true, completedAt: '2099-01-01T00:00:00Z' } } });
   assert.deepEqual(P.parseImport(text, now).progress, { 'c/a': { completed: true } });
 });
+
+test('resumeTarget points at the last opened lesson unless it is finished or gone', () => {
+  const catalog = { courses: [
+    { id: 'c1', title: 'コース1', lessons: [{ id: 'a', title: 'A', exercises: 1 }, { id: 'b', title: 'B', exercises: 2 }] },
+    { id: 'c2', title: 'コース2', lessons: [{ id: 'x', title: 'X' }] }
+  ] };
+  const last = { course: 'c1', lesson: 'b' };
+  assert.deepEqual(P.resumeTarget(last, {}, catalog), { courseId: 'c1', courseTitle: 'コース1', lessonId: 'b', lessonTitle: 'B', index: 1 });
+  // One of two exercises done: still to continue.
+  assert.equal(P.resumeTarget(last, { 'c1/b': { completed: true } }, catalog).lessonId, 'b');
+  // Both done: nothing to continue.
+  assert.equal(P.resumeTarget(last, { 'c1/b': { completed: true }, 'c1/b#2': { completed: true } }, catalog), null);
+  // Only for its own course page.
+  assert.equal(P.resumeTarget(last, {}, catalog, 'c2'), null);
+  assert.equal(P.resumeTarget(last, {}, catalog, 'c1').lessonTitle, 'B');
+  // Removed lessons, unknown courses and broken values.
+  assert.equal(P.resumeTarget({ course: 'c1', lesson: 'gone' }, {}, catalog), null);
+  assert.equal(P.resumeTarget({ course: 'zz', lesson: 'a' }, {}, catalog), null);
+  assert.equal(P.resumeTarget(null, {}, catalog), null);
+  assert.equal(P.resumeTarget({ course: 1, lesson: [] }, {}, catalog), null);
+});

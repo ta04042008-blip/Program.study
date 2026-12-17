@@ -104,6 +104,7 @@ try {
   check(await page.locator('#course-list .card').count() === catalog.courses.length, 'all courses listed');
   check(!(await page.locator('#review').isVisible()), 'no review suggestions before any progress');
   check(!(await page.locator('#streak').isVisible()), 'no study streak before any progress');
+  check(!(await page.locator('#resume').isVisible()), 'no "continue" link before opening a lesson');
   check((await page.locator('#course-list .card').first().textContent()).includes('目安 約 '), 'course cards show the study time');
 
   for (const course of catalog.courses) {
@@ -224,6 +225,45 @@ try {
     await link.click();
     await page.waitForSelector('#lesson-title');
     check(page.url().includes('l=' + lesson.id), 'review link opens the lesson');
+  }
+
+  console.log('Continue where you left off');
+  {
+    const course = catalog.courses[0];
+    const lesson = course.lessons[1];
+    const key = course.id + '/' + lesson.id;
+    // Take this lesson's progress away (it was solved earlier) and keep it to put back.
+    const saved = await page.evaluate((k) => {
+      const p = JSON.parse(localStorage.getItem('ps.progress.v1'));
+      const out = {};
+      for (const name of Object.keys(p)) if (name === k || name.startsWith(k + '#')) { out[name] = p[name]; delete p[name]; }
+      localStorage.setItem('ps.progress.v1', JSON.stringify(p));
+      return out;
+    }, key);
+    await page.goto(base + 'lesson.html?c=' + course.id + '&l=' + lesson.id);
+    await page.waitForSelector('#lesson-body h2');
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check(await page.locator('#resume').isVisible(), 'the top page offers to continue the unfinished lesson');
+    check((await page.locator('#resume').textContent()).includes(lesson.title) && (await page.locator('#resume').textContent()).includes(course.title), 'the link names the lesson and its course');
+    await page.goto(base + 'course.html?c=' + course.id);
+    await page.waitForSelector('#lesson-list li');
+    check(await page.locator('#course-resume').isVisible(), 'its course page offers to continue too');
+    await page.goto(base + 'course.html?c=' + catalog.courses[1].id);
+    await page.waitForSelector('#lesson-list li');
+    check(!(await page.locator('#course-resume').isVisible()), 'other course pages do not');
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    await page.locator('#resume a').click();
+    await page.waitForSelector('#lesson-title');
+    check(page.url().includes('l=' + lesson.id), 'the link opens the lesson');
+    await page.evaluate((entries) => {
+      const p = JSON.parse(localStorage.getItem('ps.progress.v1'));
+      localStorage.setItem('ps.progress.v1', JSON.stringify(Object.assign(p, entries)));
+    }, saved);
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check(!(await page.locator('#resume').isVisible()), 'no link once the lesson is completed');
   }
 
   console.log('Text size setting');

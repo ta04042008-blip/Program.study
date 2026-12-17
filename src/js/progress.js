@@ -181,5 +181,33 @@
     return { streak: streak, days: week, total: Object.keys(days).length };
   }
 
-  return { activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  /**
+   * The lesson to continue: last = { course, lesson } (the last lesson opened, kept outside the progress data).
+   * Returns { courseId, courseTitle, lessonId, lessonTitle, index } or null when it is gone from the catalog,
+   * already completed, or (with onlyCourse) in another course.
+   */
+  function resumeTarget(last, progress, catalog, onlyCourse) {
+    if (!last || typeof last.course !== 'string' || typeof last.lesson !== 'string') return null;
+    if (onlyCourse && last.course !== onlyCourse) return null;
+    var courses = (catalog && catalog.courses) || [];
+    for (var c = 0; c < courses.length; c++) {
+      if (courses[c].id !== last.course) continue;
+      var lessons = courses[c].lessons || [];
+      for (var i = 0; i < lessons.length; i++) {
+        var lesson = lessons[i];
+        if (lesson.id !== last.lesson) continue;
+        var n = Math.max(1, lesson.exercises || 1);
+        var done = true;
+        for (var x = 0; x < n; x++) {
+          var e = progress[last.course + '/' + lesson.id + (x === 0 ? '' : '#' + (x + 1))];
+          if (!e || !e.completed) done = false;
+        }
+        if (done) return null;
+        return { courseId: courses[c].id, courseTitle: courses[c].title, lessonId: lesson.id, lessonTitle: lesson.title, index: i };
+      }
+    }
+    return null;
+  }
+
+  return { resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });

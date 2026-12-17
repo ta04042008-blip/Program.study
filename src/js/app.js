@@ -18,6 +18,25 @@
   function saveProgress(p) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e) { /* storage full or disabled */ }
   }
+  // The last lesson opened, for the "続きから" link. Kept apart from the progress data (not exported).
+  var LAST_KEY = 'ps.last.v1';
+  function loadLast() {
+    try { return JSON.parse(localStorage.getItem(LAST_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function saveLast(courseId, lessonId) {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ course: courseId, lesson: lessonId })); } catch (e) { /* disabled */ }
+  }
+  function renderResume(holder, target, withCourse) {
+    holder.innerHTML = '';
+    holder.hidden = !target;
+    if (!target) return;
+    holder.appendChild(el('span', { className: 'resume-label', text: '続きから：' }));
+    holder.appendChild(el('a', {
+      href: 'lesson.html?c=' + encodeURIComponent(target.courseId) + '&l=' + encodeURIComponent(target.lessonId),
+      text: 'レッスン ' + (target.index + 1) + '「' + target.lessonTitle + '」'
+    }));
+    if (withCourse) holder.appendChild(el('span', { className: 'muted', text: '（' + target.courseTitle + '）' }));
+  }
   function lessonKey(courseId, lessonId) { return courseId + '/' + lessonId; }
   // The first exercise keeps the historic key so progress saved before multi-exercise lessons still counts.
   function exerciseKey(courseId, lessonId, index) {
@@ -90,6 +109,7 @@
     if (!catalog.courses.length) list.appendChild(el('p', { text: '公開中のコースはまだありません。' }));
     renderReview(catalog, progress);
     renderStreak(progress);
+    renderResume($('#resume'), PSProgress.resumeTarget(loadLast(), progress, catalog), true);
   }
 
   var WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
@@ -241,6 +261,7 @@
     var holder = $('#course-progress');
     holder.innerHTML = '';
     holder.appendChild(progressBar(done, course.lessons.length));
+    renderResume($('#course-resume'), PSProgress.resumeTarget(loadLast(), progress, catalog, course.id), false);
     var list = $('#lesson-list');
     list.innerHTML = '';
     renderCourseComplete(catalog, course, progress, done === course.lessons.length && done > 0);
@@ -335,6 +356,7 @@
       renderQuiz(lesson.quiz || []);
       renderToc(!!(lesson.quiz && lesson.quiz.length));
       renderLessonTerms(course.id, meta.id);
+      saveLast(course.id, meta.id);
       setupNav(course, idx);
       setupExercise(course, lesson);
     }).catch(function (e) { showError(e.message); });

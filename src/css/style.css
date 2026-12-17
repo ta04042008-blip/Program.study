@@ -329,3 +329,6 @@ button small { font-weight: 400; opacity: 0.8; }
 .settings-group { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 16px 12px; display: flex; gap: 20px; flex-wrap: wrap; }
 .settings-group legend { padding: 0 6px; font-weight: 700; }
 .settings-group label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.resume { margin: 12px 0 20px; padding: 12px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.resume a { font-weight: 700; }
+.resume-label { font-weight: 700; margin-right: 4px; }
