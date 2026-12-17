@@ -1,0 +1,113 @@
+{
+  "id": "25-practice-gradebook",
+  "title": "総合演習 5：成績表を作る",
+  "status": "published",
+  "objectives": [
+    "クラス・Map・配列のメソッド・文字列の整形を組み合わせて、小さなアプリを作れる",
+    "比較関数で、2 段階の順番（合計点、同じなら名前）を決められる",
+    "記録がないときなど、端の場合を考えて作れる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "totals.set(name, (totals.get(name) || 0) + score) で、|| 0 があるのはなぜ？",
+      "choices": [
+        "まだ記録のない人は get が undefined を返すので、0 として足し始めるため",
+        "点数が 0 点の人を数えないため",
+        "Map のキーを数値にするため"
+      ],
+      "answer": 0,
+      "explanation": "undefined + 80 は NaN になってしまいます。|| 0 で、最初の 1 回は 0 に足します。"
+    },
+    {
+      "question": "list.sort((a, b) => b.total - a.total) の並び順は？",
+      "choices": [
+        "total の大きい順",
+        "total の小さい順",
+        "名前の順"
+      ],
+      "answer": 0,
+      "explanation": "比較関数が正の値を返すと b が先になります。b.total - a.total は b のほうが大きいとき正なので、大きい順です。"
+    },
+    {
+      "question": "合計点が同じ 2 人の順番を名前で決めたいとき、比較関数の中では？",
+      "choices": [
+        "合計点が違うときは合計点でくらべ、同じときだけ名前でくらべる",
+        "名前でくらべてから、合計点でもう一度 sort する",
+        "合計点と名前を足した値でくらべる"
+      ],
+      "answer": 0,
+      "explanation": "1 つの比較関数の中で、優先する条件から順にくらべます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "点数を記録して平均を出す",
+      "hints": [
+        "add では、!Number.isInteger(score) || score < 0 || score > 100 なら throw します。そうでなければ this.records.push({ name, subject, score }); です。",
+        "average では this.records.filter((r) => r.subject === subject).map((r) => r.score) で点数を取り出し、空なら null、そうでなければ reduce で合計して件数で割ります。"
+      ],
+      "tests": [
+        {
+          "name": "記録する",
+          "code": "const b = new GradeBook(); assert.deepEqual(b.records, []); b.add(\"Aoi\", \"math\", 80); b.add(\"Ren\", \"math\", 0); assert.deepEqual(b.records, [{ name: \"Aoi\", subject: \"math\", score: 80 }, { name: \"Ren\", subject: \"math\", score: 0 }]);"
+        },
+        {
+          "name": "点数を確かめる",
+          "code": "const b = new GradeBook(); for (const bad of [101, -1, 72.5, \"80\"]) { let err = null; try { b.add(\"Aoi\", \"math\", bad); } catch (e) { err = e; } assert.ok(err, JSON.stringify(bad) + ' はエラーにしましょう'); assert.equal(err.message, \"点数は 0〜100 の整数にしてください\"); } assert.equal(b.records.length, 0); b.add(\"Aoi\", \"math\", 100); assert.equal(b.records.length, 1);"
+        },
+        {
+          "name": "科目の平均",
+          "code": "const b = new GradeBook(); b.add(\"Aoi\", \"math\", 80); b.add(\"Aoi\", \"english\", 70); b.add(\"Ren\", \"math\", 95); b.add(\"Mio\", \"math\", 72); assert.equal(b.average(\"math\"), 82.33333333333333); assert.equal(b.average(\"english\"), 70);"
+        },
+        {
+          "name": "記録のない科目は null",
+          "code": "const b = new GradeBook(); assert.equal(b.average(\"math\"), null); b.add(\"Aoi\", \"math\", 80); assert.equal(b.average(\"art\"), null);"
+        }
+      ]
+    },
+    {
+      "title": "合計点の順位",
+      "hints": [
+        "for (const r of this.records) で totals.set(r.name, (totals.get(r.name) || 0) + r.score); とし、for (const [name, total] of totals) で list に { name, total } を push します。",
+        "list.sort((a, b) => { ... }) の中で、a.total !== b.total なら b.total - a.total を返し、同じなら a.name < b.name ? -1 : 1 を返します。"
+      ],
+      "tests": [
+        {
+          "name": "合計点の高い順",
+          "code": "const b = new GradeBook(); b.add(\"Aoi\", \"math\", 80); b.add(\"Aoi\", \"english\", 70); b.add(\"Ren\", \"math\", 95); b.add(\"Ren\", \"english\", 60); b.add(\"Mio\", \"math\", 72); assert.deepEqual(b.ranking(), [{ name: \"Ren\", total: 155 }, { name: \"Aoi\", total: 150 }, { name: \"Mio\", total: 72 }]);"
+        },
+        {
+          "name": "同じ合計点なら名前の順",
+          "code": "const b = new GradeBook(); b.add(\"Sora\", \"math\", 50); b.add(\"Kai\", \"math\", 50); b.add(\"Emi\", \"math\", 90); b.add(\"Aki\", \"math\", 50); assert.deepEqual(b.ranking().map((x) => x.name), [\"Emi\", \"Aki\", \"Kai\", \"Sora\"]);"
+        },
+        {
+          "name": "記録がなければ空",
+          "code": "assert.deepEqual(new GradeBook().ranking(), []);"
+        }
+      ]
+    },
+    {
+      "title": "順位の表",
+      "hints": [
+        "list.forEach((item, i) => { ... }) で、(i + 1) + \". \" + item.name.padEnd(8) + String(item.total).padStart(5) を push し、合計点も足しておきます。",
+        "最後に \"AVERAGE\".padEnd(11) + (合計 / list.length).toFixed(1).padStart(5) を push します。list が空なら、何も入れずに返します。"
+      ],
+      "tests": [
+        {
+          "name": "順位の行と平均の行",
+          "code": "const b = new GradeBook(); b.add(\"Aoi\", \"math\", 80); b.add(\"Aoi\", \"english\", 70); b.add(\"Ren\", \"math\", 95); b.add(\"Ren\", \"english\", 60); b.add(\"Mio\", \"math\", 72); assert.deepEqual(formatRanking(b), [\"1. Ren       155\", \"2. Aoi       150\", \"3. Mio        72\", \"AVERAGE    125.7\"]);"
+        },
+        {
+          "name": "どの行も 16 文字",
+          "code": "const b = new GradeBook(); b.add(\"Hana\", \"math\", 100); b.add(\"Hana\", \"art\", 100); b.add(\"Yu\", \"math\", 5); const lines = formatRanking(b); assert.equal(lines.length, 3); for (const line of lines) { assert.equal(line.length, 16, JSON.stringify(line) + ' は 16 文字にしましょう'); } assert.equal(lines[2], \"AVERAGE    102.5\");"
+        },
+        {
+          "name": "記録がなければ空の配列",
+          "code": "assert.deepEqual(formatRanking(new GradeBook()), []);"
+        }
+      ]
+    }
+  ]
+}

@@ -32,6 +32,7 @@
     "21-iterators",
     "22-practice-paginator",
     "23-string-format",
-    "24-foreach-arrays"
+    "24-foreach-arrays",
+    "25-practice-gradebook"
   ]
 }

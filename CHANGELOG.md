@@ -122,6 +122,7 @@
 - レッスン「グラフと隣接リスト：つながりをたどる」（algorithms/24-graph）。用語集に「グラフ（頂点と辺）」「隣接リスト」
 - レッスン「forEach と配列の作り方」（js-intermediate/24-foreach-arrays）。文法 ID for-each を導入し、array-create（Array.from / fill / flat）を追加
 - レッスン「優先度つきキュー：二分ヒープ」（algorithms/25-heap）。用語集に「二分ヒープ」「優先度つきキュー」
+- レッスン「総合演習 5：成績表を作る」（js-intermediate/25-practice-gradebook）。クラス・Map・sort（2 段階の順番）・文字列の整形を組み合わせる 3 演習
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）
