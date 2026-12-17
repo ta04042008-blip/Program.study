@@ -1,0 +1,91 @@
+{
+  "id": "26-dijkstra",
+  "title": "ダイクストラ法：いちばん早い行き方を探す",
+  "status": "published",
+  "objectives": [
+    "辺に重みのあるグラフを、隣接リストで表せる",
+    "優先度つきキューを使ったダイクストラ法で、最短時間を求められる",
+    "通った駅を記録して、最短の道順を作れる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "重みつきグラフで、幅優先探索では最短時間を求められないのはなぜ？",
+      "choices": [
+        "幅優先探索は通る辺の数が少ない順に調べるので、辺の時間のちがいを考えないから",
+        "幅優先探索はキューを使わないから",
+        "幅優先探索はグラフでは使えないから"
+      ],
+      "answer": 0,
+      "explanation": "辺の数が少なくても、時間の長い辺を通ることがあります。時間の小さい順に調べるには、優先度つきキューを使います。"
+    },
+    {
+      "question": "A─B が 10 分、A─C が 3 分、C─B が 4 分のとき、A から B への最短時間は？",
+      "choices": [
+        "7 分",
+        "10 分",
+        "17 分"
+      ],
+      "answer": 0,
+      "explanation": "C を通ると 3 + 4 = 7 分で、直接の 10 分より早く着きます。"
+    },
+    {
+      "question": "取り出した [時間, 駅] の時間が、dist[駅] より大きいときに飛ばしてよい理由は？",
+      "choices": [
+        "その駅には、もっと早く着ける行き方がすでに見つかっている（古い情報）から",
+        "その駅はたどり着けないから",
+        "時間が大きい駅はゴールではないから"
+      ],
+      "answer": 0,
+      "explanation": "記録を更新するたびにキューに入れるので、同じ駅の古い（遅い）情報が残っています。それは使わずに飛ばします。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "最短時間",
+      "hints": [
+        "if (now === to) { return time; } のあと、for (const edge of graph[now]) で、const next = edge[0]; const nextTime = time + edge[1]; とします。",
+        "dist[next] === undefined || nextTime < dist[next] なら、dist[next] = nextTime; heapPush(heap, [nextTime, next]); です。"
+      ],
+      "tests": [
+        {
+          "name": "遠回りのほうが早い",
+          "code": "const g = buildWeightedGraph([[\"A\", \"B\", 10], [\"A\", \"C\", 3], [\"C\", \"B\", 4], [\"B\", \"D\", 2], [\"C\", \"D\", 9]]); assert.equal(shortestTime(g, \"A\", \"B\"), 7); assert.equal(shortestTime(g, \"A\", \"D\"), 9); assert.equal(shortestTime(g, \"D\", \"C\"), 6);"
+        },
+        {
+          "name": "同じ駅・たどり着けない",
+          "code": "const g = buildWeightedGraph([[\"A\", \"B\", 5], [\"C\", \"D\", 1]]); assert.equal(shortestTime(g, \"A\", \"A\"), 0); assert.equal(shortestTime(g, \"A\", \"D\"), -1); assert.equal(shortestTime(g, \"B\", \"A\"), 5);"
+        },
+        {
+          "name": "辺の数が多くても時間が短い道",
+          "code": "const g = buildWeightedGraph([[\"S\", \"G\", 100], [\"S\", \"a\", 1], [\"a\", \"b\", 1], [\"b\", \"c\", 1], [\"c\", \"G\", 1], [\"S\", \"x\", 50], [\"x\", \"G\", 1]]); assert.equal(shortestTime(g, \"S\", \"G\"), 4);"
+        },
+        {
+          "name": "駅が多くてもすぐに終わる",
+          "code": "const edges = []; for (let i = 0; i < 3000; i++) { edges.push([\"v\" + i, \"v\" + (i + 1), 2]); if (i % 3 === 0) { edges.push([\"v\" + i, \"v\" + (i + 3), 5]); } } const g = buildWeightedGraph(edges); assert.equal(shortestTime(g, \"v0\", \"v3000\"), 5000); assert.equal(shortestTime(g, \"v0\", \"v1\"), 2);"
+        }
+      ]
+    },
+    {
+      "title": "最短の道順",
+      "hints": [
+        "記録を更新するところで、dist[next] = nextTime; と一緒に prev[next] = now; とします（ほかは shortestTime と同じ）。",
+        "now === to なら const path = [to]; とし、while (prev[path[0]] !== undefined) { path.unshift(prev[path[0]]); } のあと return path; です。"
+      ],
+      "tests": [
+        {
+          "name": "通る駅の順番",
+          "code": "const g = buildWeightedGraph([[\"A\", \"B\", 10], [\"A\", \"C\", 3], [\"C\", \"B\", 4], [\"B\", \"D\", 2], [\"C\", \"D\", 9]]); assert.deepEqual(shortestRoute(g, \"A\", \"B\"), [\"A\", \"C\", \"B\"]); assert.deepEqual(shortestRoute(g, \"A\", \"D\"), [\"A\", \"C\", \"B\", \"D\"]); assert.deepEqual(shortestRoute(g, \"D\", \"A\"), [\"D\", \"B\", \"C\", \"A\"]);"
+        },
+        {
+          "name": "同じ駅・たどり着けない",
+          "code": "const g = buildWeightedGraph([[\"A\", \"B\", 5], [\"C\", \"D\", 1]]); assert.deepEqual(shortestRoute(g, \"A\", \"A\"), [\"A\"]); assert.equal(shortestRoute(g, \"A\", \"D\"), null);"
+        },
+        {
+          "name": "辺の数が多い道を選ぶ",
+          "code": "const g = buildWeightedGraph([[\"S\", \"G\", 100], [\"S\", \"a\", 1], [\"a\", \"b\", 1], [\"b\", \"G\", 1], [\"S\", \"x\", 50], [\"x\", \"G\", 1]]); assert.deepEqual(shortestRoute(g, \"S\", \"G\"), [\"S\", \"a\", \"b\", \"G\"]);"
+        }
+      ]
+    }
+  ]
+}

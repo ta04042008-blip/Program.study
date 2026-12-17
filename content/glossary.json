@@ -916,6 +916,24 @@
       "lessons": [
         "algorithms/25-heap"
       ]
+    },
+    {
+      "id": "dijkstra",
+      "term": "ダイクストラ法",
+      "reading": "だいくすとらほう",
+      "description": "重みつきグラフで、スタートからの最短の距離（時間）を求める方法。いちばん早く着ける頂点から順に確定させる。優先度つきキューを使うと速い。重みが負の辺があると使えない。",
+      "lessons": [
+        "algorithms/26-dijkstra"
+      ]
+    },
+    {
+      "id": "weighted-graph",
+      "term": "重みつきグラフ",
+      "reading": "おもみつきぐらふ",
+      "description": "辺ごとに、距離や時間などの数（重み）がついたグラフ。",
+      "lessons": [
+        "algorithms/26-dijkstra"
+      ]
     }
   ]
 }

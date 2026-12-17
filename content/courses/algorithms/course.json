@@ -33,6 +33,7 @@
     "22-sliding-window",
     "23-binary-search-answer",
     "24-graph",
-    "25-heap"
+    "25-heap",
+    "26-dijkstra"
   ]
 }
