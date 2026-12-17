@@ -29,6 +29,7 @@
     "18-prefix-sum",
     "19-permutations",
     "20-practice",
-    "21-hanoi"
+    "21-hanoi",
+    "22-sliding-window"
   ]
 }

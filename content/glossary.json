@@ -870,6 +870,15 @@
       "lessons": [
         "algorithms/21-hanoi"
       ]
+    },
+    {
+      "id": "sliding-window",
+      "term": "尺取り法（スライディングウィンドウ）",
+      "reading": "しゃくとりほう",
+      "description": "配列の連続した区間を、右端を進めて伸ばし、左端を進めて縮めながら調べる方法。区間を動かすたびに、入ってくる数と出ていく数だけを計算するので、手間が配列の長さに比例する。",
+      "lessons": [
+        "algorithms/22-sliding-window"
+      ]
     }
   ]
 }
