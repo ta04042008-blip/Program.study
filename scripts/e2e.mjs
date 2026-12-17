@@ -9,6 +9,7 @@ import path from 'node:path';
 import { ROOT, loadContent } from './lib/content.mjs';
 import { createServer } from './serve.mjs';
 import { validateDom } from './validate-dom.mjs';
+import { LIMITS } from './lib/budget.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -797,6 +798,31 @@ try {
     });
     check(info.type.startsWith('application/manifest+json') && info.name === 'Program.study', 'manifest is served with its MIME type');
     check(info.icons.length >= 3 && info.icons.every(Boolean), 'all manifest icons load');
+  }
+
+  console.log('Page load budget');
+  {
+    // First visit with no cache and no service worker, so every byte is downloaded.
+    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    const lp = await ctx.newPage();
+    const c0 = catalog.courses[0];
+    const pages = ['index.html', 'course.html?c=' + c0.id, 'lesson.html?c=' + c0.id + '&l=' + c0.lessons[0].id, 'glossary.html', 'search.html?q=' + encodeURIComponent('配列')];
+    for (const url of pages) {
+      await lp.goto(base + url, { waitUntil: 'networkidle' });
+      const m = await lp.evaluate(() => {
+        const nav = performance.getEntriesByType('navigation')[0];
+        const all = [nav].concat(performance.getEntriesByType('resource'));
+        return {
+          ms: Math.round(nav.domContentLoadedEventEnd - nav.startTime),
+          bytes: all.reduce((sum, e) => sum + (e.encodedBodySize || 0), 0),
+          files: all.length
+        };
+      });
+      const name = url.split('?')[0];
+      check(m.bytes > 0 && m.bytes <= LIMITS.loadBytes, `${name}: downloads ${(m.bytes / 1024).toFixed(1)} KB in ${m.files} files (limit ${LIMITS.loadBytes / 1024} KB)`);
+      check(m.ms <= LIMITS.loadMs, `${name}: DOMContentLoaded after ${m.ms} ms (limit ${LIMITS.loadMs} ms)`);
+    }
+    await ctx.close();
   }
 
   console.log('Offline support');

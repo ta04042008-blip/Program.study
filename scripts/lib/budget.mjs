@@ -8,7 +8,10 @@ export const LIMITS = {
   css: 25 * 1024, // each stylesheet
   lessonJson: 50 * 1024, // each data/<course>/<lesson>.json
   searchJson: 300 * 1024, // data/search.json
-  page: 150 * 1024 // an HTML page plus the scripts and stylesheets it loads
+  page: 150 * 1024, // an HTML page plus the scripts and stylesheets it loads
+  // Measured in a real browser by scripts/e2e.mjs (first visit, no cache):
+  loadBytes: 450 * 1024, // everything a page downloads until it has settled (incl. data/*.json)
+  loadMs: 3000 // navigation start → DOMContentLoaded, served from localhost
 };
 
 function walk(dir, base = dir, out = []) {

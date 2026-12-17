@@ -37,3 +37,9 @@ test('files and pages over their limits are reported', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('load limits measured by the E2E leave room for the static page budget', () => {
+  assert.ok(LIMITS.loadBytes >= LIMITS.page + LIMITS.lessonJson, 'a lesson page downloads its page budget plus its lesson data');
+  assert.ok(LIMITS.loadBytes >= LIMITS.searchJson, 'the search page downloads search.json');
+  assert.ok(LIMITS.loadMs > 0 && LIMITS.loadMs <= 5000);
+});
