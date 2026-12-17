@@ -30,6 +30,7 @@
     "19-accessors",
     "20-generators",
     "21-iterators",
-    "22-practice-paginator"
+    "22-practice-paginator",
+    "23-string-format"
   ]
 }

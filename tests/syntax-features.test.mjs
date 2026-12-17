@@ -190,3 +190,10 @@ test('iterator-protocol: Symbol.iterator', () => {
   assert.ok(detectFeatures('class A {\n  [Symbol.iterator]() {\n    return { next() { return { done: true }; } };\n  }\n}').includes('iterator-protocol'));
   assert.ok(!detectFeatures('const s = "Symbol.iterator"; const symbolic = 1;').includes('iterator-protocol'));
 });
+
+test('string-pad: padStart / padEnd / repeat', () => {
+  assert.ok(detectFeatures('const s = String(n).padStart(2, "0");').includes('string-pad'));
+  assert.ok(detectFeatures('name.padEnd(10)').includes('string-pad'));
+  assert.ok(detectFeatures('"-".repeat(16)').includes('string-pad'));
+  assert.ok(!detectFeatures('const repeat = 3; const padStart = 1;').includes('string-pad'));
+});

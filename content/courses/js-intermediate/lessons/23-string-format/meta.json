@@ -1,0 +1,108 @@
+{
+  "id": "23-string-format",
+  "title": "文字列の整形：桁をそろえて表やレシートを作る",
+  "status": "published",
+  "objectives": [
+    "padStart / padEnd で文字列の長さをそろえられる",
+    "repeat で同じ文字を並べた区切り線や棒を作れる",
+    "toFixed と組み合わせて、列のそろった表を作れる"
+  ],
+  "introduces": ["string-pad"],
+  "quiz": [
+    {
+      "question": "\"8\".padStart(3, \"0\") の結果は？",
+      "choices": [
+        "\"008\"",
+        "\"800\"",
+        "\"0008\""
+      ],
+      "answer": 0,
+      "explanation": "長さが 3 になるまで、前に \"0\" を足します。"
+    },
+    {
+      "question": "\"Hello\".padStart(3) の結果は？",
+      "choices": [
+        "\"Hello\"（そのまま）",
+        "\"Hel\"",
+        "\"llo\""
+      ],
+      "answer": 0,
+      "explanation": "すでに指定した長さ以上なら、何も足さずにそのまま返します。切り詰めはしません。"
+    },
+    {
+      "question": "表の金額の列を右にそろえるには？",
+      "choices": [
+        "String(金額).padStart(幅)",
+        "String(金額).padEnd(幅)",
+        "String(金額).repeat(幅)"
+      ],
+      "answer": 0,
+      "explanation": "前を空白で埋めると、数の右端（1 の位）がそろいます。名前など左にそろえたいものは padEnd を使います。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "時:分:秒",
+      "hints": [
+        "数は String(h) のように文字列にしてから padStart(2, \"0\") を使います。",
+        "return String(h).padStart(2, \"0\") + \":\" + String(m).padStart(2, \"0\") + \":\" + String(s).padStart(2, \"0\"); です。"
+      ],
+      "tests": [
+        {
+          "name": "時・分・秒を 2 桁にそろえる",
+          "code": "assert.equal(formatClock(3725), \"01:02:05\"); assert.equal(formatClock(45296), \"12:34:56\");"
+        },
+        {
+          "name": "0 秒と、1 日の最後",
+          "code": "assert.equal(formatClock(0), \"00:00:00\"); assert.equal(formatClock(86399), \"23:59:59\");"
+        },
+        {
+          "name": "ちょうどの時刻",
+          "code": "assert.equal(formatClock(60), \"00:01:00\"); assert.equal(formatClock(3600), \"01:00:00\"); assert.equal(formatClock(59), \"00:00:59\");"
+        }
+      ]
+    },
+    {
+      "title": "レシート",
+      "hints": [
+        "for (const item of items) で回し、const subtotal = item.price * item.qty; を total に足して、item.name.padEnd(10) + String(subtotal).padStart(6) を push します。",
+        "ループのあとで \"-\".repeat(16) と \"TOTAL\".padEnd(10) + String(total).padStart(6) を push します。"
+      ],
+      "tests": [
+        {
+          "name": "商品の行・区切り線・合計",
+          "code": "assert.deepEqual(receipt([{ name: \"Coffee\", price: 350, qty: 2 }, { name: \"Bagel\", price: 280, qty: 1 }]), [\"Coffee       700\", \"Bagel        280\", \"----------------\", \"TOTAL        980\"]);"
+        },
+        {
+          "name": "どの行も 16 文字",
+          "code": "const lines = receipt([{ name: \"Tea\", price: 5, qty: 3 }, { name: \"Cake\", price: 1200, qty: 10 }]); assert.equal(lines.length, 4); for (const line of lines) { assert.equal(line.length, 16, JSON.stringify(line) + \" は 16 文字にしましょう\"); } assert.equal(lines[3], \"TOTAL      12015\");"
+        },
+        {
+          "name": "商品がないとき",
+          "code": "assert.deepEqual(receipt([]), [\"----------------\", \"TOTAL          0\"]);"
+        }
+      ]
+    },
+    {
+      "title": "割合の棒グラフ",
+      "hints": [
+        "棒は \"#\".repeat(Math.round(ratio * 10)).padEnd(10, \".\") です。",
+        "割合は (ratio * 100).toFixed(1).padStart(5) です。label.padEnd(6) + 棒 + \" \" + 割合 + \"%\" を返します。"
+      ],
+      "tests": [
+        {
+          "name": "半分",
+          "code": "assert.equal(percentBar(\"JS\", 0.5), \"JS    #####.....  50.0%\");"
+        },
+        {
+          "name": "0 と 1",
+          "code": "assert.equal(percentBar(\"HTML\", 0), \"HTML  ..........   0.0%\"); assert.equal(percentBar(\"CSS\", 1), \"CSS   ########## 100.0%\");"
+        },
+        {
+          "name": "棒の長さは四捨五入",
+          "code": "assert.equal(percentBar(\"Go\", 0.123), \"Go    #.........  12.3%\"); assert.equal(percentBar(\"Ruby\", 0.25), \"Ruby  ###.......  25.0%\"); assert.equal(percentBar(\"Rust\", 0.87), \"Rust  #########.  87.0%\");"
+        }
+      ]
+    }
+  ]
+}
