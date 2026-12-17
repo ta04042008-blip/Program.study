@@ -898,6 +898,24 @@
       "lessons": [
         "algorithms/24-graph"
       ]
+    },
+    {
+      "id": "heap",
+      "term": "二分ヒープ",
+      "reading": "にぶんひーぷ",
+      "description": "親がいつも子以下になるように値を並べた木の形の入れ物。配列 1 つで表せ、いちばん小さい値の取り出しと値の追加を、木の高さ分の手間でできる。優先度つきキューに使う。",
+      "lessons": [
+        "algorithms/25-heap"
+      ]
+    },
+    {
+      "id": "priority-queue",
+      "term": "優先度つきキュー",
+      "reading": "ゆうせんどつききゅー",
+      "description": "値を入れることと、いちばん小さい（優先度の高い）値を取り出すことをくり返す入れ物。二分ヒープで作ることが多い。",
+      "lessons": [
+        "algorithms/25-heap"
+      ]
     }
   ]
 }

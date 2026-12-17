@@ -1,0 +1,95 @@
+{
+  "id": "25-heap",
+  "title": "優先度つきキュー：二分ヒープ",
+  "status": "published",
+  "objectives": [
+    "二分ヒープのきまり（親は子以下）と、配列での親・子の番号を説明できる",
+    "値を入れるとき、下から上へ入れかえてきまりを保てる",
+    "いちばん小さい値を取り出すとき、上から下へ入れかえてきまりを保てる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "配列で表した二分ヒープで、5 番目の要素の親は何番目？",
+      "choices": [
+        "2 番目",
+        "4 番目",
+        "1 番目"
+      ],
+      "answer": 0,
+      "explanation": "親は Math.floor((5 - 1) / 2) = 2 番目です。2 番目の子は 5 番目と 6 番目です。"
+    },
+    {
+      "question": "二分ヒープ [1, 3, 2, 7, 4, 5] について正しいのは？",
+      "choices": [
+        "0 番目がいちばん小さいが、全体が小さい順に並んでいるわけではない",
+        "全体が小さい順に並んでいる",
+        "いちばん大きい値は必ず最後にある"
+      ],
+      "answer": 0,
+      "explanation": "きまりは「親は子以下」だけです。きょうだいの大小や、離れた要素の順番は決まっていません。"
+    },
+    {
+      "question": "要素が 100 万個の二分ヒープから 1 回取り出すとき、入れかえはおよそ何回まで？",
+      "choices": [
+        "20 回くらい",
+        "1000 回くらい",
+        "100 万回くらい"
+      ],
+      "answer": 0,
+      "explanation": "入れかえは木の高さの分だけです。2 を 20 回かけると約 100 万なので、高さは 20 くらいです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "ヒープに入れる",
+      "hints": [
+        "while (i > 0) の中で const parent = Math.floor((i - 1) / 2); とします。",
+        "heap[parent] <= heap[i] なら break、そうでなければ swap(heap, parent, i); i = parent; です。"
+      ],
+      "tests": [
+        {
+          "name": "小さい値が根に上がる",
+          "code": "const h = []; heapPush(h, 5); heapPush(h, 3); assert.equal(h[0], 3); heapPush(h, 8); heapPush(h, 1); assert.equal(h[0], 1); assert.deepEqual(h, [1, 3, 8, 5]);"
+        },
+        {
+          "name": "親はいつも子以下",
+          "code": "const isHeap = (h) => { for (let i = 1; i < h.length; i++) { if (h[Math.floor((i - 1) / 2)] > h[i]) { return false; } } return true; }; const h = []; for (const v of [9, 4, 7, 1, 8, 2, 6, 3, 5, 0]) { heapPush(h, v); assert.ok(isHeap(h), JSON.stringify(h) + ' は親が子より大きいところがあります'); } assert.equal(h.length, 10); assert.equal(h[0], 0);"
+        },
+        {
+          "name": "同じ値があってもよい",
+          "code": "const isHeap = (h) => { for (let i = 1; i < h.length; i++) { if (h[Math.floor((i - 1) / 2)] > h[i]) { return false; } } return true; }; const h = []; for (const v of [2, 2, 1, 2, 1]) { heapPush(h, v); } assert.ok(isHeap(h)); assert.equal(h[0], 1); assert.equal(h.length, 5);"
+        },
+        {
+          "name": "要素を読む回数が少ない",
+          "code": "const arr = []; for (let i = 0; i < 1023; i++) { arr.push(i); } let reads = 0; const watched = new Proxy(arr, { get(t, k) { if (typeof k === 'string' && /^[0-9]+$/.test(k)) { reads++; } return t[k]; } }); heapPush(watched, -1); assert.equal(arr[0], -1); assert.ok(reads <= 60, '配列の要素を ' + reads + ' 回読んでいます。親とだけくらべて上へ進みましょう');"
+        }
+      ]
+    },
+    {
+      "title": "いちばん小さい値を取り出す",
+      "hints": [
+        "子の left が heap.length 未満で、heap[left] < heap[smallest] なら smallest = left; とします（right も同じ）。",
+        "smallest === i なら break; 、そうでなければ swap(heap, i, smallest); i = smallest; です。初期コードの最後の break は消しましょう。"
+      ],
+      "tests": [
+        {
+          "name": "小さい順に取り出せる",
+          "code": "const h = []; for (const v of [5, 3, 8, 1, 9, 2]) { heapPush(h, v); } const out = []; for (let k = 0; k < 6; k++) { out.push(heapPop(h)); } assert.deepEqual(out, [1, 2, 3, 5, 8, 9]); assert.equal(h.length, 0);"
+        },
+        {
+          "name": "空なら undefined・1 個なら空になる",
+          "code": "assert.equal(heapPop([]), undefined); const h = [7]; assert.equal(heapPop(h), 7); assert.deepEqual(h, []); assert.equal(heapPop(h), undefined);"
+        },
+        {
+          "name": "入れると取り出すをまぜても",
+          "code": "const isHeap = (h) => { for (let i = 1; i < h.length; i++) { if (h[Math.floor((i - 1) / 2)] > h[i]) { return false; } } return true; }; const h = []; heapPush(h, 4); heapPush(h, 6); heapPush(h, 2); assert.equal(heapPop(h), 2); heapPush(h, 1); heapPush(h, 5); assert.equal(heapPop(h), 1); assert.ok(isHeap(h), JSON.stringify(h) + ' は親が子より大きいところがあります'); assert.equal(heapPop(h), 4); assert.equal(heapPop(h), 5); assert.equal(heapPop(h), 6);"
+        },
+        {
+          "name": "要素を読む回数が少ない",
+          "code": "const arr = []; for (let i = 0; i < 1023; i++) { heapPush(arr, (i * 37) % 1023); } let reads = 0; const watched = new Proxy(arr, { get(t, k) { if (typeof k === 'string' && /^[0-9]+$/.test(k)) { reads++; } return t[k]; } }); assert.equal(heapPop(watched), 0); assert.equal(heapPop(watched), 1); assert.ok(reads <= 120, '配列の要素を ' + reads + ' 回読んでいます。子とだけくらべて下へ進みましょう');"
+        }
+      ]
+    }
+  ]
+}

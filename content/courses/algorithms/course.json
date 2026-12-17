@@ -32,6 +32,7 @@
     "21-hanoi",
     "22-sliding-window",
     "23-binary-search-answer",
-    "24-graph"
+    "24-graph",
+    "25-heap"
   ]
 }
