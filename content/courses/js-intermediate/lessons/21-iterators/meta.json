@@ -1,0 +1,93 @@
+{
+  "id": "21-iterators",
+  "title": "イテレータの仕組み：自分のクラスを for...of で回す",
+  "status": "published",
+  "objectives": [
+    "for...of が [Symbol.iterator]() と next() を使っていることを説明できる",
+    "next() を自分で書いて、クラスを for...of で回せるようにできる",
+    "ジェネレータで [Symbol.iterator] を短く書ける"
+  ],
+  "introduces": [
+    "iterator-protocol"
+  ],
+  "quiz": [
+    {
+      "question": "next() が値をもう返さないことを伝えるには、何を返す？",
+      "choices": [
+        "{ value: undefined, done: true }",
+        "null",
+        "{ value: false }"
+      ],
+      "answer": 0,
+      "explanation": "done が true のオブジェクトを返すと、for...of はそこで止まります。"
+    },
+    {
+      "question": "クラスに [Symbol.iterator]() がないとき、for (const x of new MyClass()) を実行すると？",
+      "choices": [
+        "TypeError（回せない）になる",
+        "何も回さずに終わる",
+        "プロパティを順に回す"
+      ],
+      "answer": 0,
+      "explanation": "for...of は [Symbol.iterator] を呼ぼうとします。ないと「is not iterable」という TypeError になります。"
+    },
+    {
+      "question": "[Symbol.iterator] をジェネレータ（*[Symbol.iterator]() { yield ... }）にすると、何を書かずに済む？",
+      "choices": [
+        "next() と { value, done } のオブジェクト",
+        "for...of",
+        "constructor"
+      ],
+      "answer": 0,
+      "explanation": "ジェネレータは呼ぶとイテレータを返すので、next() を自分で書く必要がありません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "カウントダウンを回す",
+      "hints": [
+        "[Symbol.iterator]() の最初で let current = this.from; とし、next() の中から使います。",
+        "next() では current < 0 なら { value: undefined, done: true } を返します。そうでなければ const value = current; current--; return { value, done: false }; です。"
+      ],
+      "tests": [
+        {
+          "name": "for...of で回せる",
+          "code": "const out = []; for (const x of new Countdown(3)) { out.push(x); } assert.deepEqual(out, [3, 2, 1, 0]);"
+        },
+        {
+          "name": "next() を自分で呼べる",
+          "code": "const it = new Countdown(1)[Symbol.iterator](); assert.deepEqual(it.next(), { value: 1, done: false }); assert.deepEqual(it.next(), { value: 0, done: false }); assert.deepEqual(it.next(), { value: undefined, done: true }); assert.deepEqual(it.next(), { value: undefined, done: true });"
+        },
+        {
+          "name": "何度回しても from から",
+          "code": "const c = new Countdown(2); assert.deepEqual([...c], [2, 1, 0]); assert.deepEqual([...c], [2, 1, 0]); assert.deepEqual([...new Countdown(0)], [0]);"
+        }
+      ]
+    },
+    {
+      "title": "表のマスを回す",
+      "hints": [
+        "*[Symbol.iterator]() の中で、for (const row of this.rows) と for (const cell of row) を重ねて yield cell; します。",
+        "count では for (const cell of this) で回し、cell === value なら n++; です。"
+      ],
+      "tests": [
+        {
+          "name": "上の行から、左から順に",
+          "code": "assert.deepEqual([...new Grid([[1, 2], [3, 4]])], [1, 2, 3, 4]); assert.deepEqual([...new Grid([[\"a\"], [], [\"b\", \"c\"]])], [\"a\", \"b\", \"c\"]);"
+        },
+        {
+          "name": "空の表",
+          "code": "assert.deepEqual([...new Grid([])], []); assert.equal(new Grid([]).count(1), 0);"
+        },
+        {
+          "name": "同じ値のマスを数える",
+          "code": "const g = new Grid([[\"#\", \".\", \"#\"], [\".\", \"#\", \".\"]]); assert.equal(g.count(\"#\"), 3); assert.equal(g.count(\".\"), 3); assert.equal(g.count(\"x\"), 0);"
+        },
+        {
+          "name": "count は for...of で自分を回す",
+          "code": "const g = new Grid([[1, 1], [1]]); assert.equal(g.count(1), 3); g.rows.push([1, 2]); assert.equal(g.count(1), 4);"
+        }
+      ]
+    }
+  ]
+}

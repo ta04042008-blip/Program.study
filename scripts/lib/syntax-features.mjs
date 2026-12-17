@@ -40,6 +40,7 @@ export const FEATURES = [
   { id: 'class-extends', label: 'extends / super（クラスの継承）', re: /\bclass\s+\w+\s+extends\b|\bsuper\s*[(.]/ },
   { id: 'class-accessor', label: 'get / set（ゲッター・セッター）', re: /^\s*(get|set)\s+[A-Za-z_$][\w$]*\s*\(/m },
   { id: 'class-static', label: 'static（クラスのメソッド・プロパティ）', re: /^\s*static\s+[A-Za-z_$]/m },
+  { id: 'iterator-protocol', label: 'Symbol.iterator（イテレータの仕組み）', re: /\bSymbol\.iterator\b/ },
   { id: 'generator', label: 'ジェネレータ（function* / yield）', re: /\bfunction\s*\*|\byield\b/ },
   { id: 'try-finally', label: 'finally', re: /\bfinally\s*\{/ },
   { id: 'instanceof', label: 'instanceof', re: /\binstanceof\b/ },

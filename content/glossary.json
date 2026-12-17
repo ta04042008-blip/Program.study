@@ -852,6 +852,15 @@
       "lessons": [
         "algorithms/19-permutations"
       ]
+    },
+    {
+      "id": "iterator",
+      "term": "イテレータ",
+      "reading": "いてれーた",
+      "description": "next() を呼ぶたびに { value, done } を返し、値を 1 つずつ取り出せるオブジェクト。for...of やスプレッド構文は、[Symbol.iterator]() が返すイテレータを使って値を取り出している。",
+      "lessons": [
+        "js-intermediate/21-iterators"
+      ]
     }
   ]
 }

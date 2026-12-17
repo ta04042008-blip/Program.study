@@ -185,3 +185,8 @@ test('generator: function* and yield', () => {
   assert.ok(detectFeatures('const g = function *() { yield 2; };').includes('generator'));
   assert.ok(!detectFeatures('const fieldYield = 3; const s = "yield";').includes('generator'));
 });
+
+test('iterator-protocol: Symbol.iterator', () => {
+  assert.ok(detectFeatures('class A {\n  [Symbol.iterator]() {\n    return { next() { return { done: true }; } };\n  }\n}').includes('iterator-protocol'));
+  assert.ok(!detectFeatures('const s = "Symbol.iterator"; const symbolic = 1;').includes('iterator-protocol'));
+});

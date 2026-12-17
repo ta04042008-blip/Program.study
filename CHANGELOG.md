@@ -50,6 +50,7 @@
 - レッスン「順列と組み合わせ：選んで、戻して、次を選ぶ」（algorithms/19-permutations）。再帰とバックトラック・n! の増え方。用語集に「バックトラック」
 - E2E：主なページの初回の読み込み（バイト数と DOMContentLoaded までの時間）を計測し、上限（budget.mjs の loadBytes / loadMs）を超えたら失敗にする
 - レッスン「総合演習：問題に合う方法を選ぶ」（algorithms/20-practice）。問題の特徴と方法の対応表、10 万個のデータで速さが必要な演習 3 つ（オブジェクト・累積和・二分探索）
+- レッスン「イテレータの仕組み：自分のクラスを for...of で回す」（js-intermediate/21-iterators）。文法 ID iterator-protocol を追加。用語集に「イテレータ」
 - レッスン「ジェネレータ：値を 1 つずつ作る」（js-intermediate/20-generators）。文法 ID generator を追加。用語集に「ジェネレータ」
 - レッスン「累積和：区間の合計をすぐに求める」（algorithms/18-prefix-sum）。10 万個の質問でもすぐに終わることをテストで確かめる。用語集に「累積和」
 - DOM 操作入門 06「表示の切り替え：アコーディオンとタブ」、07「総合演習：クイズアプリを作る」
