@@ -1,0 +1,117 @@
+{
+  "id": "20-practice",
+  "title": "総合演習：問題に合う方法を選ぶ",
+  "status": "published",
+  "objectives": [
+    "問題の特徴から、合うアルゴリズムを選べる",
+    "データの数が増えたときの手間を見積もれる",
+    "オブジェクト・累積和・二分探索を使い分けられる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "小さい順に並んだ 100 万個の数から、ある数を何度も探す。合う方法は？",
+      "choices": [
+        "二分探索",
+        "線形探索",
+        "バックトラック"
+      ],
+      "answer": 0,
+      "explanation": "並んでいるデータを何度も探すなら、1 回 20 回ほどくらべるだけの二分探索が向いています。"
+    },
+    {
+      "question": "10 万個の数で、二重ループですべての組をくらべると、何回くらいくらべる？",
+      "choices": [
+        "約 50 億回",
+        "約 10 万回",
+        "約 17 回"
+      ],
+      "answer": 0,
+      "explanation": "10 万 × 10 万 ÷ 2 で約 50 億回です。数が大きいときは、二重ループを避ける方法を考えます。"
+    },
+    {
+      "question": "同じ配列に「i 番目から j 番目までの合計は？」と何万回も聞かれる。合う方法は？",
+      "choices": [
+        "累積和",
+        "バブルソート",
+        "幅優先探索"
+      ],
+      "answer": 0,
+      "explanation": "先に累積和を作っておけば、どの区間の合計も引き算 1 回で答えられます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "最初にくり返す単語",
+      "hints": [
+        "見た単語をオブジェクトに覚えます（アルゴリズム入門 14）。const seen = {}; を用意します。",
+        "for (const w of words) の中で、seen[w] === true なら return w; 。そうでなければ seen[w] = true; です。最後に return null; です。"
+      ],
+      "tests": [
+        {
+          "name": "2 回目が最初に出てくる単語",
+          "code": "assert.equal(firstRepeated([\"red\", \"blue\", \"green\", \"blue\", \"red\"]), \"blue\"); assert.equal(firstRepeated([\"a\", \"b\", \"a\"]), \"a\");"
+        },
+        {
+          "name": "くり返しがなければ null",
+          "code": "assert.equal(firstRepeated([\"x\", \"y\", \"z\"]), null); assert.equal(firstRepeated([]), null);"
+        },
+        {
+          "name": "10 万個でもすぐに終わる",
+          "code": "const words = []; for (let i = 0; i < 100000; i++) { words.push(\"w\" + i); } words.push(\"w99999\"); assert.equal(firstRepeated(words), \"w99999\");"
+        }
+      ]
+    },
+    {
+      "title": "となり合う k 個の合計の最大",
+      "hints": [
+        "累積和（アルゴリズム入門 18）を作ると、start 番目から k 個の合計は sums[start + k] - sums[start] です。",
+        "最初の区間の合計を best に入れ、for (let start = 1; start + k <= nums.length; start++) で、それより大きい合計があれば best を書きかえます。"
+      ],
+      "tests": [
+        {
+          "name": "合計がいちばん大きい区間",
+          "code": "assert.equal(maxWindowSum([1, 4, 2, 10, 2, 3], 3), 16); assert.equal(maxWindowSum([5, 1, 1, 1, 9], 2), 10);"
+        },
+        {
+          "name": "k が 1 と全体",
+          "code": "assert.equal(maxWindowSum([3, 8, 2], 1), 8); assert.equal(maxWindowSum([3, 8, 2], 3), 13);"
+        },
+        {
+          "name": "負の数があっても",
+          "code": "assert.equal(maxWindowSum([-5, -2, -8, -1], 2), -7); assert.equal(maxWindowSum([-3, -1, -2], 1), -1);"
+        },
+        {
+          "name": "10 万個でもすぐに終わる",
+          "code": "const nums = []; for (let i = 0; i < 100000; i++) { nums.push((i * 37) % 101 - 50); } let best = -Infinity; let sum = 0; for (let i = 0; i < nums.length; i++) { sum += nums[i]; if (i >= 50000) { sum -= nums[i - 50000]; } if (i >= 49999 && sum > best) { best = sum; } } assert.equal(maxWindowSum(nums, 50000), best);"
+        }
+      ]
+    },
+    {
+      "title": "並んだデータから何度も探す",
+      "hints": [
+        "二分探索（アルゴリズム入門 05）で「sorted の中に target があるか」を調べる関数 contains(sorted, target) を作ると、countFound がすっきり書けます。",
+        "countFound では for (const q of queries) で、contains(sorted, q) が true なら count++; です。"
+      ],
+      "tests": [
+        {
+          "name": "見つかった数を数える",
+          "code": "assert.equal(countFound([2, 5, 8, 12, 16], [5, 6, 16]), 2); assert.equal(countFound([1, 3, 5], [1, 3, 5, 7]), 3);"
+        },
+        {
+          "name": "端の数と、範囲の外の数",
+          "code": "assert.equal(countFound([10, 20, 30], [10, 30, 0, 40]), 2); assert.equal(countFound([], [1, 2]), 0); assert.equal(countFound([4], []), 0);"
+        },
+        {
+          "name": "同じ数を何度聞かれても数える",
+          "code": "assert.equal(countFound([1, 2, 3], [2, 2, 2]), 3);"
+        },
+        {
+          "name": "10 万個のデータと 10 万個の質問",
+          "code": "const sorted = []; for (let i = 0; i < 100000; i++) { sorted.push(i * 3); } const queries = []; for (let i = 0; i < 100000; i++) { queries.push(299997 - i * 2); } let expected = 0; for (const q of queries) { if (q >= 0 && q % 3 === 0) { expected++; } } assert.equal(countFound(sorted, queries), expected);"
+        }
+      ]
+    }
+  ]
+}
