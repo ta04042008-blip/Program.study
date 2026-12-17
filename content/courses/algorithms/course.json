@@ -26,6 +26,7 @@
     "15-strings",
     "16-primes",
     "17-gcd",
-    "18-prefix-sum"
+    "18-prefix-sum",
+    "19-permutations"
   ]
 }

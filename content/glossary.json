@@ -843,6 +843,15 @@
       "lessons": [
         "algorithms/18-prefix-sum"
       ]
+    },
+    {
+      "id": "backtracking",
+      "term": "バックトラック",
+      "reading": "ばっくとらっく",
+      "description": "選んで先へ進み、行き詰まったり調べ終わったりしたら、選んだものを戻して次を試す方法。順列や組み合わせをすべて作るときなどに、再帰と組み合わせて使う。",
+      "lessons": [
+        "algorithms/19-permutations"
+      ]
     }
   ]
 }

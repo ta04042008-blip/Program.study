@@ -1,0 +1,95 @@
+{
+  "id": "19-permutations",
+  "title": "順列と組み合わせ：選んで、戻して、次を選ぶ",
+  "status": "published",
+  "objectives": [
+    "再帰とバックトラックで、すべての並べ方（順列）を作れる",
+    "前に選んだものより後ろからだけ選んで、組み合わせを作れる",
+    "並べ方の数が n! で爆発的に増えることを説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "4 人が 1 列に並ぶ並び方は何通り？",
+      "choices": [
+        "24 通り",
+        "16 通り",
+        "12 通り"
+      ],
+      "answer": 0,
+      "explanation": "4 × 3 × 2 × 1 = 24 通り（4 の階乗）です。"
+    },
+    {
+      "question": "結果に current.slice() ではなく current そのものを加えると、どうなる？",
+      "choices": [
+        "あとで pop() したときに、結果の中身まで変わってしまう",
+        "エラーになる",
+        "同じ結果になる"
+      ],
+      "answer": 0,
+      "explanation": "current は 1 つの配列を使い回しているので、コピーを加えないと、結果の中身がすべて同じ配列（最後は空）になってしまいます。"
+    },
+    {
+      "question": "5 人から 2 人を選ぶ組み合わせは何通り？",
+      "choices": [
+        "10 通り",
+        "20 通り",
+        "25 通り"
+      ],
+      "answer": 0,
+      "explanation": "並べ方は 5 × 4 = 20 通りですが、AB と BA は同じ選び方なので、2 で割って 10 通りです。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "すべての並べ方",
+      "hints": [
+        "build の最初に、current.length === items.length なら result.push(current.slice()); して return; します。",
+        "for (let i = 0; i < items.length; i++) で、!used[i] のときだけ used[i] = true; current.push(items[i]); build(); current.pop(); used[i] = false; とします。"
+      ],
+      "tests": [
+        {
+          "name": "3 つの並べ方",
+          "code": "assert.deepEqual(permutations([\"a\", \"b\", \"c\"]), [[\"a\", \"b\", \"c\"], [\"a\", \"c\", \"b\"], [\"b\", \"a\", \"c\"], [\"b\", \"c\", \"a\"], [\"c\", \"a\", \"b\"], [\"c\", \"b\", \"a\"]]);"
+        },
+        {
+          "name": "1 つ・2 つ・空",
+          "code": "assert.deepEqual(permutations([1]), [[1]]); assert.deepEqual(permutations([1, 2]), [[1, 2], [2, 1]]); assert.deepEqual(permutations([]), [[]]);"
+        },
+        {
+          "name": "並べ方の数は n!",
+          "code": "assert.equal(permutations([1, 2, 3, 4]).length, 24); const p = permutations([1, 2, 3, 4, 5, 6]); assert.equal(p.length, 720); assert.deepEqual(p[719], [6, 5, 4, 3, 2, 1]);"
+        },
+        {
+          "name": "結果はそれぞれ別の配列（コピー）",
+          "code": "const p = permutations([\"x\", \"y\"]); assert.deepEqual(p, [[\"x\", \"y\"], [\"y\", \"x\"]], \"current.slice() でコピーを加えましょう\"); assert.ok(p[0] !== p[1]);"
+        }
+      ]
+    },
+    {
+      "title": "組み合わせ",
+      "hints": [
+        "build(start) の最初に、current.length === k なら result.push(current.slice()); して return; します。",
+        "for (let i = start; i < items.length; i++) で、current.push(items[i]); build(i + 1); current.pop(); とします。"
+      ],
+      "tests": [
+        {
+          "name": "4 つから 2 つ",
+          "code": "assert.deepEqual(combinations([\"a\", \"b\", \"c\", \"d\"], 2), [[\"a\", \"b\"], [\"a\", \"c\"], [\"a\", \"d\"], [\"b\", \"c\"], [\"b\", \"d\"], [\"c\", \"d\"]]);"
+        },
+        {
+          "name": "選ぶ数がいろいろ",
+          "code": "assert.deepEqual(combinations([1, 2, 3], 3), [[1, 2, 3]]); assert.deepEqual(combinations([1, 2, 3], 1), [[1], [2], [3]]); assert.equal(combinations([1, 2, 3, 4, 5], 2).length, 10); assert.equal(combinations([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5).length, 252);"
+        },
+        {
+          "name": "0 個なら [[]]、多すぎれば []",
+          "code": "assert.deepEqual(combinations([1, 2], 0), [[]]); assert.deepEqual(combinations([1, 2], 3), []);"
+        },
+        {
+          "name": "同じ選び方を 2 回入れない",
+          "code": "const c = combinations([\"p\", \"q\", \"r\"], 2); assert.deepEqual(c, [[\"p\", \"q\"], [\"p\", \"r\"], [\"q\", \"r\"]]); assert.ok(c[0] !== c[1], \"current.slice() でコピーを加えましょう\");"
+        }
+      ]
+    }
+  ]
+}
