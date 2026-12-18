@@ -411,6 +411,21 @@ try {
 
   const first = catalog.courses[0];
   const lessonUrl = base + `lesson.html?c=${first.id}&l=${first.lessons[0].id}`;
+  console.log('Last grading result');
+  {
+    await page.goto(lessonUrl);
+    await page.waitForSelector('#lesson-body p');
+    const text = async () => ((await page.locator('#output .last-result').count()) ? await page.locator('#output .last-result').textContent() : '');
+    const solved = (await text()).match(/^前回の採点：(\d+) \/ (\d+) 合格$/);
+    check(!!solved && solved[1] === solved[2], 'a solved exercise shows its last result as all passed (' + (await text()) + ')');
+    await page.fill('#editor', '');
+    await page.click('#check-btn');
+    await page.waitForSelector('#output .result-fail');
+    await page.reload();
+    await page.waitForSelector('#lesson-body p');
+    check((await text()) === '前回の採点：0 / ' + (solved ? solved[2] : '?') + ' 合格', 'after a failed grading, the page shows 0 passed (' + (await text()) + ')');
+  }
+
   console.log('Error handling');
   await page.goto(lessonUrl);
   await page.waitForSelector('#lesson-body p');

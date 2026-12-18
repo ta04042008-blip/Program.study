@@ -36,6 +36,22 @@
     return new Date(t).toISOString();
   }
 
+  // The last grading result of an exercise: { passed, total } with 0 <= passed <= total <= 1000.
+  function cleanLast(last) {
+    if (!last || typeof last !== 'object') return null;
+    var passed = last.passed;
+    var total = last.total;
+    if (!isCount(passed) || !isCount(total) || total < 1 || total > 1000 || passed > total) return null;
+    return { passed: passed, total: total };
+  }
+
+  /** Text for the last grading result of an entry, e.g. "前回の採点：3 / 4 合格", or null. */
+  function lastResultText(entry) {
+    var last = entry && cleanLast(entry.last);
+    if (!last) return null;
+    return '前回の採点：' + last.passed + ' / ' + last.total + ' 合格';
+  }
+
   function sanitizeEntry(e, nowMs) {
     if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
     var out = {};
@@ -45,6 +61,8 @@
     if (typeof e.code === 'string' && e.code.length <= MAX_CODE) out.code = e.code;
     if (isCount(e.attempts) && e.attempts > 0) out.attempts = e.attempts;
     if (isCount(e.hints) && e.hints > 0) out.hints = e.hints;
+    var last = cleanLast(e.last);
+    if (last) out.last = last;
     return Object.keys(out).length ? out : null;
   }
 
@@ -106,6 +124,7 @@
       var dates = [a.completedAt, b.completedAt].filter(Boolean).sort();
       if (dates.length) m.completedAt = dates[0];
       if (typeof b.code === 'string') m.code = b.code;
+      if (b.last) m.last = b.last;
       ['attempts', 'hints'].forEach(function (f) {
         var v = Math.max(a[f] || 0, b[f] || 0);
         if (v > 0) m[f] = v;
@@ -224,5 +243,5 @@
     return { progress: kept, removed: removed };
   }
 
-  return { removeCourse: removeCourse, resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  return { lastResultText: lastResultText, removeCourse: removeCourse, resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });

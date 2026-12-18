@@ -179,3 +179,29 @@ test('removeCourse with an unknown or empty course removes nothing', () => {
   assert.equal(P.removeCourse(progress, '').removed, 0);
   assert.deepEqual(P.removeCourse(null, 'js-basics'), { progress: {}, removed: 0 });
 });
+
+test('lastResultText shows the last grading result', () => {
+  assert.equal(P.lastResultText({ last: { passed: 3, total: 4 } }), '前回の採点：3 / 4 合格');
+  assert.equal(P.lastResultText({ last: { passed: 0, total: 2 } }), '前回の採点：0 / 2 合格');
+  assert.equal(P.lastResultText({}), null);
+  assert.equal(P.lastResultText(undefined), null);
+  assert.equal(P.lastResultText({ last: { passed: 5, total: 4 } }), null);
+  assert.equal(P.lastResultText({ last: { passed: 1, total: 0 } }), null);
+});
+
+test('sanitize keeps a well-formed last result and drops a broken one', () => {
+  const r = P.sanitize({
+    'js-basics/01-hello': { last: { passed: 2, total: 3, extra: 'x' } },
+    'js-basics/02-variables': { completed: true, last: { passed: '2', total: 3 } },
+    'js-basics/03-functions': { last: { passed: -1, total: 3 } }
+  });
+  assert.deepEqual(r.progress['js-basics/01-hello'], { last: { passed: 2, total: 3 } });
+  assert.deepEqual(r.progress['js-basics/02-variables'], { completed: true });
+  assert.equal(r.progress['js-basics/03-functions'], undefined);
+});
+
+test('merge takes the incoming last result', () => {
+  const m = P.merge({ 'a/b': { last: { passed: 1, total: 3 } }, 'a/c': { last: { passed: 2, total: 2 } } }, { 'a/b': { last: { passed: 3, total: 3 } }, 'a/c': { completed: true } });
+  assert.deepEqual(m['a/b'].last, { passed: 3, total: 3 });
+  assert.deepEqual(m['a/c'].last, { passed: 2, total: 2 });
+});

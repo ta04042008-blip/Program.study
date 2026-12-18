@@ -658,6 +658,8 @@
       hintBtn.hidden = (ex().hints || []).length === 0;
       hintBtn.disabled = false;
       $('#output').innerHTML = '';
+      var lastText = PSProgress.lastResultText(p[key()]);
+      if (lastText) $('#output').appendChild(el('p', { className: 'last-result muted', text: lastText }));
       if (isDom) runCode('', [], true); // show the lesson's page before any code runs
       if (exercises.length > 1) $('#exercise-panel').setAttribute('aria-labelledby', 'exercise-tab-' + (current + 1));
       refreshTabs();
@@ -750,6 +752,7 @@
       announce(withTests ? '採点中…' : '実行中…');
       var draft = draftValue();
       var prog = program();
+      var gradedKey = key();
       if (withTests) {
         // Learning record: count grading runs until the exercise is first passed.
         var rec = loadProgress();
@@ -767,6 +770,13 @@
         res.errorWhere = locationText(prog, res.errorLine);
         (res.results || []).forEach(function (r) { r.where = locationText(prog, r.line); });
         buttons.forEach(function (b) { b.disabled = false; });
+        if (withTests && tests.length) {
+          // Remember the last grading result, shown when the exercise is opened again.
+          var saved = loadProgress();
+          var passedCount = (res.results || []).filter(function (r) { return r.passed; }).length;
+          saved[gradedKey] = Object.assign({}, saved[gradedKey], { last: { passed: res.passed ? tests.length : Math.min(passedCount, tests.length), total: tests.length } });
+          saveProgress(saved);
+        }
         if (index !== current) return; // the learner switched exercises while this was running
         renderResult(res, withTests);
         announce(resultSummary(res, withTests));
