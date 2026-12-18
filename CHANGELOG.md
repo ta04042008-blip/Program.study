@@ -133,6 +133,7 @@
 - 検索ページでコースごとに絞り込み：結果の上に「すべて・各コース・用語集」の切り替えと件数を表示し、選んだものを URL の &c= に保存（search.json の各項目に group を追加。PSSearch.groups / inGroup）
 - レッスン「非同期のくり返し：for await...of」（js-intermediate/27-async-iteration）。文法 ID async-iteration を追加。用語集に「非同期ジェネレータ」
 - レッスン「オブジェクトのコピー：浅いコピーと深いコピー」（js-intermediate/28-copy）。用語集に「浅いコピー・深いコピー」
+- レッスン「総合演習 2：グラフ・ヒープ・グループ分けを選ぶ」（algorithms/30-practice-2）。島のつながり（Union-Find）・最後に残る石（ヒープ）・+1 と ×2（状態の幅優先探索）
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

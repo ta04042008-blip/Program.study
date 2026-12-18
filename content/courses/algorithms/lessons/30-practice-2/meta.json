@@ -1,0 +1,117 @@
+{
+  "id": "30-practice-2",
+  "title": "総合演習 2：グラフ・ヒープ・グループ分けを選ぶ",
+  "status": "published",
+  "objectives": [
+    "問題の特徴から、Union-Find・優先度つきキュー・幅優先探索などの合う方法を選べる",
+    "数などの「状態」を頂点と考えて、幅優先探索を使える",
+    "符号を反対にして、小さい順のヒープで大きいものを取り出せる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "「10 万人の友だちの組から、全員がつながっているか」を調べるのに合う方法は？",
+      "choices": [
+        "Union-Find（または幅優先探索）",
+        "二分探索",
+        "累積和"
+      ],
+      "answer": 0,
+      "explanation": "つながり・グループ分けの問題です。Union-Find で組をつなぎ、グループが 1 つになるかを調べます。"
+    },
+    {
+      "question": "いちばん大きい値を何度も取り出したいとき、小さい値を取り出す二分ヒープを使うには？",
+      "choices": [
+        "値に −1 をかけて入れ、取り出したら −1 をかけて戻す",
+        "値を 2 倍にして入れる",
+        "ヒープは使えないので、毎回全部を調べる"
+      ],
+      "answer": 0,
+      "explanation": "符号を反対にすると、大きい値ほど小さくなるので、いちばん大きい値が根に来ます。"
+    },
+    {
+      "question": "「1 手で +1 か ×2」で目標の数まで最少何手かを求めるとき、幅優先探索が使えるのはなぜ？",
+      "choices": [
+        "どの操作も 1 手で、手数の少ない数から順に調べられるから",
+        "数が小さい順に並んでいるから",
+        "答えが必ず 2 の何乗かになるから"
+      ],
+      "answer": 0,
+      "explanation": "数を頂点、操作を辺と考えると、辺の重さがすべて 1 のグラフです。幅優先探索で、初めて着いた手数が最少です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "すべての島はつながっている？",
+      "hints": [
+        "つながり・グループ分けの問題です。Union-Find（レッスン 28）の find を書き、橋ごとに 2 つの島の代表をつなぎます。",
+        "グループの数を n から始め、代表が違う 2 つをつなぐたびに 1 減らします。最後にグループが 1 以下なら true です。"
+      ],
+      "tests": [
+        {
+          "name": "つながっている・いない",
+          "code": "assert.equal(allConnected(4, [[0, 1], [1, 2], [2, 3]]), true); assert.equal(allConnected(4, [[0, 1], [2, 3]]), false); assert.equal(allConnected(3, [[2, 0], [0, 1]]), true);"
+        },
+        {
+          "name": "島が少ない・橋がない",
+          "code": "assert.equal(allConnected(1, []), true); assert.equal(allConnected(0, []), true); assert.equal(allConnected(2, []), false); assert.equal(allConnected(3, [[0, 1], [1, 0], [0, 1]]), false);"
+        },
+        {
+          "name": "10 万の島でもすぐに終わる",
+          "code": "const bridges = []; for (let i = 1; i < 100000; i++) { bridges.push([i, Math.floor(i / 2)]); } assert.equal(allConnected(100000, bridges), true); bridges.pop(); assert.equal(allConnected(100000, bridges), false);"
+        }
+      ]
+    },
+    {
+      "title": "最後に残る石",
+      "hints": [
+        "いちばん重いものを何度も取り出す問題です。石の重さに −1 をかけて heapPush すると、heapPop でいちばん重い石（に −1 をかけたもの）が取り出せます。",
+        "while (heap.length > 1) で 2 つ取り出し（x = -heapPop(heap) など）、x !== y なら heapPush(heap, -(x - y)); です。最後に残りがあれば -heap[0]、なければ 0 を返します。"
+      ],
+      "tests": [
+        {
+          "name": "残る石の重さ",
+          "code": "assert.equal(lastStone([2, 7, 4, 1, 8, 1]), 1); assert.equal(lastStone([10, 4]), 6); assert.equal(lastStone([5]), 5);"
+        },
+        {
+          "name": "何も残らない",
+          "code": "assert.equal(lastStone([3, 3]), 0); assert.equal(lastStone([]), 0); assert.equal(lastStone([1, 1, 2]), 0);"
+        },
+        {
+          "name": "stones は変えない",
+          "code": "const stones = [2, 7, 4]; lastStone(stones); assert.deepEqual(stones, [2, 7, 4]);"
+        },
+        {
+          "name": "5 万個でもすぐに終わる",
+          "code": "const stones = []; for (let i = 0; i < 50000; i++) { stones.push(3); } assert.equal(lastStone(stones), 0); stones.push(200000); assert.equal(lastStone(stones), 50000); stones.pop(); stones.push(5); assert.equal(lastStone(stones), 1);"
+        }
+      ]
+    },
+    {
+      "title": "+1 と ×2 で目標の数へ",
+      "hints": [
+        "数を頂点、1 手の操作を辺と考えて、幅優先探索（レッスン 10・24）を使います。dist を target + 1 個の -1 で作り、dist[start] = 0 から始めます。",
+        "キューから取り出した now について、now + 1 と now * 2 のうち target 以下で dist がまだ -1 のものに dist[now] + 1 を記録してキューに入れます。target を取り出したら dist[target] を返します。"
+      ],
+      "tests": [
+        {
+          "name": "最少の手数",
+          "code": "assert.equal(fewestMoves(1, 10), 4); assert.equal(fewestMoves(3, 12), 2); assert.equal(fewestMoves(5, 8), 3);"
+        },
+        {
+          "name": "同じ数・1 つ違い",
+          "code": "assert.equal(fewestMoves(7, 7), 0); assert.equal(fewestMoves(7, 8), 1);"
+        },
+        {
+          "name": "×2 を先に使えばよいとは限らない",
+          "code": "assert.equal(fewestMoves(3, 8), 2); assert.equal(fewestMoves(3, 7), 2); assert.equal(fewestMoves(2, 9), 3);"
+        },
+        {
+          "name": "大きな数でもすぐに終わる",
+          "code": "assert.equal(fewestMoves(1, 100000), 21); assert.equal(fewestMoves(99999, 100000), 1);"
+        }
+      ]
+    }
+  ]
+}
