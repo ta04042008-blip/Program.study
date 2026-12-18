@@ -261,6 +261,8 @@
     var holder = $('#course-progress');
     holder.innerHTML = '';
     holder.appendChild(progressBar(done, course.lessons.length));
+    var left = PSProgress.remainingMinutes(progress, course);
+    if (done > 0 && left > 0) holder.appendChild(el('p', { id: 'course-remaining', className: 'remaining', text: '残りの目安 ' + formatMinutes(left) }));
     renderResume($('#course-resume'), PSProgress.resumeTarget(loadLast(), progress, catalog, course.id), false);
     var list = $('#lesson-list');
     list.innerHTML = '';

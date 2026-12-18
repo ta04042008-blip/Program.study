@@ -292,6 +292,31 @@ try {
     await page.evaluate((v) => localStorage.setItem('ps.progress.v1', v), snapshot);
   }
 
+  console.log('Remaining study time on the course page');
+  {
+    const course = catalog.courses[0];
+    const snapshot = await page.evaluate(() => localStorage.getItem('ps.progress.v1'));
+    const fmt = (m) => { const h = Math.floor(m / 60); const r = m % 60; return '約 ' + (h ? h + ' 時間' + (r ? ' ' + r + ' 分' : '') : r + ' 分'); };
+    const first = course.lessons[0];
+    const partial = {};
+    for (let x = 0; x < Math.max(1, first.exercises || 1); x++) partial[course.id + '/' + first.id + (x === 0 ? '' : '#' + (x + 1))] = { completed: true };
+    const left = course.lessons.slice(1).reduce((sum, l) => sum + (l.minutes || 0), 0);
+    const show = async (progress) => {
+      await page.evaluate((v) => localStorage.setItem('ps.progress.v1', v), JSON.stringify(progress));
+      await page.goto(base + 'course.html?c=' + course.id);
+      await page.waitForSelector('#lesson-list li');
+    };
+    await show(partial);
+    check((await page.locator('#course-remaining').textContent()) === '残りの目安 ' + fmt(left), 'the remaining time is the sum of the incomplete lessons (' + fmt(left) + ')');
+    await show({});
+    check(await page.locator('#course-remaining').count() === 0, 'no remaining time before any lesson is done (the total is already shown)');
+    const all = {};
+    for (const l of course.lessons) for (let x = 0; x < Math.max(1, l.exercises || 1); x++) all[course.id + '/' + l.id + (x === 0 ? '' : '#' + (x + 1))] = { completed: true };
+    await show(all);
+    check(await page.locator('#course-remaining').count() === 0, 'no remaining time when the course is complete');
+    await page.evaluate((v) => localStorage.setItem('ps.progress.v1', v), snapshot);
+  }
+
   console.log('Text size setting');
   {
     await page.goto(base + 'index.html');

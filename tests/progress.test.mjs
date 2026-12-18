@@ -205,3 +205,26 @@ test('merge takes the incoming last result', () => {
   assert.deepEqual(m['a/b'].last, { passed: 3, total: 3 });
   assert.deepEqual(m['a/c'].last, { passed: 2, total: 2 });
 });
+
+test('remainingMinutes sums the minutes of incomplete lessons', () => {
+  const course = { id: 'c', lessons: [
+    { id: 'a', minutes: 10, exercises: 1 },
+    { id: 'b', minutes: 20, exercises: 2 },
+    { id: 'd', minutes: 5 },
+    { id: 'e' }
+  ] };
+  assert.equal(P.remainingMinutes({}, course), 35);
+  assert.equal(P.remainingMinutes({ 'c/a': { completed: true } }, course), 25);
+  // half of a two-exercise lesson still counts the whole lesson
+  assert.equal(P.remainingMinutes({ 'c/a': { completed: true }, 'c/b': { completed: true } }, course), 25);
+  const all = { 'c/a': { completed: true }, 'c/b': { completed: true }, 'c/b#2': { completed: true }, 'c/d': { completed: true }, 'c/e': { completed: true } };
+  assert.equal(P.remainingMinutes(all, course), 0);
+  // other courses and failed attempts do not count as complete
+  assert.equal(P.remainingMinutes({ 'x/a': { completed: true }, 'c/d': { completed: false } }, course), 35);
+});
+
+test('remainingMinutes ignores broken input', () => {
+  assert.equal(P.remainingMinutes(null, null), 0);
+  assert.equal(P.remainingMinutes({}, { id: 'c' }), 0);
+  assert.equal(P.remainingMinutes(null, { id: 'c', lessons: [{ id: 'a', minutes: -3 }, { id: 'b', minutes: '7' }, { id: 'd', minutes: 4 }] }), 4);
+});

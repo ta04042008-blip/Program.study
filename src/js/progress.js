@@ -243,5 +243,25 @@
     return { progress: kept, removed: removed };
   }
 
-  return { lastResultText: lastResultText, removeCourse: removeCourse, resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
+  /**
+   * Study minutes left in a course: the sum of `minutes` of its lessons that are not complete
+   * (a lesson is complete when every exercise is). Returns 0 when everything is done or nothing is known.
+   */
+  function remainingMinutes(progress, course) {
+    var total = 0;
+    var p = progress || {};
+    ((course && course.lessons) || []).forEach(function (lesson) {
+      var n = Math.max(1, lesson.exercises || 1);
+      for (var x = 0; x < n; x++) {
+        var e = p[course.id + '/' + lesson.id + (x === 0 ? '' : '#' + (x + 1))];
+        if (!e || !e.completed) {
+          if (isCount(lesson.minutes)) total += lesson.minutes;
+          return;
+        }
+      }
+    });
+    return total;
+  }
+
+  return { remainingMinutes: remainingMinutes, lastResultText: lastResultText, removeCourse: removeCourse, resumeTarget: resumeTarget, activity: activity, reviewCandidates: reviewCandidates, lessonStats: lessonStats, sanitize: sanitize, exportData: exportData, parseImport: parseImport, merge: merge, VERSION: VERSION };
 });
