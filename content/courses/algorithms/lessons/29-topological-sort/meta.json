@@ -1,0 +1,91 @@
+{
+  "id": "29-topological-sort",
+  "title": "トポロジカルソート：作業の順番を決める",
+  "status": "published",
+  "objectives": [
+    "「A は B より前」という条件を、向きのあるグラフで表せる",
+    "入ってくる辺の数を数え、0 になった作業から順に並べられる",
+    "条件が輪になっていて順番を決められないことを判定できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "条件が「A → B」「A → C」「B → C」のとき、C に入ってくる辺の数は？",
+      "choices": [
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "C の前にやるべき作業は A と B の 2 つです。"
+    },
+    {
+      "question": "最初にキューに入れるのは、どんな作業？",
+      "choices": [
+        "入ってくる辺の数が 0 の作業（前にやるべき作業がない）",
+        "出ていく辺の数がいちばん多い作業",
+        "名前の順でいちばん前の作業"
+      ],
+      "answer": 0,
+      "explanation": "前にやるべき作業がなければ、すぐに始められます。"
+    },
+    {
+      "question": "条件が「A → B」「B → C」「C → A」のとき、どうなる？",
+      "choices": [
+        "どの作業も入ってくる辺の数が 0 にならず、順番を決められない",
+        "A・B・C の順に決まる",
+        "C・B・A の順に決まる"
+      ],
+      "answer": 0,
+      "explanation": "条件が輪になっていて、どの作業も始められません。順番の長さが作業の数より短くなるので、決められないと分かります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "入ってくる辺の数",
+      "hints": [
+        "for (const task of tasks) { count[task] = 0; } で、まず全部を 0 にします。",
+        "for (const rule of rules) { count[rule[1]]++; } で、後の作業の数を増やします。"
+      ],
+      "tests": [
+        {
+          "name": "前にやるべき作業の数",
+          "code": "assert.deepEqual(countIncoming([\"A\", \"B\", \"C\"], [[\"A\", \"B\"], [\"A\", \"C\"], [\"B\", \"C\"]]), { A: 0, B: 1, C: 2 });"
+        },
+        {
+          "name": "条件がない作業も 0 で入れる",
+          "code": "assert.deepEqual(countIncoming([\"x\", \"y\"], []), { x: 0, y: 0 }); assert.deepEqual(countIncoming([], []), {});"
+        },
+        {
+          "name": "日本語の作業名",
+          "code": "const c = countIncoming([\"切る\", \"炒める\", \"煮こむ\", \"炊く\", \"盛りつける\"], [[\"切る\", \"炒める\"], [\"炒める\", \"煮こむ\"], [\"煮こむ\", \"盛りつける\"], [\"炊く\", \"盛りつける\"]]); assert.equal(c[\"盛りつける\"], 2); assert.equal(c[\"炊く\"], 0); assert.equal(c[\"炒める\"], 1);"
+        }
+      ]
+    },
+    {
+      "title": "作業の順番",
+      "hints": [
+        "while (queue.length > 0) の中で const task = queue.shift(); order.push(task); とします。",
+        "for (const after of next[task]) で count[after]--; し、0 になったら queue.push(after); です。最後に order.length < tasks.length なら null を返します。"
+      ],
+      "tests": [
+        {
+          "name": "一列の条件",
+          "code": "assert.deepEqual(taskOrder([\"盛りつける\", \"煮こむ\", \"炒める\", \"切る\"], [[\"切る\", \"炒める\"], [\"炒める\", \"煮こむ\"], [\"煮こむ\", \"盛りつける\"]]), [\"切る\", \"炒める\", \"煮こむ\", \"盛りつける\"]);"
+        },
+        {
+          "name": "条件をすべて守る",
+          "code": "const valid = (order, rules) => rules.every((r) => order.indexOf(r[0]) < order.indexOf(r[1])); const tasks = [\"切る\", \"米を洗う\", \"炒める\", \"炊く\", \"煮こむ\", \"盛りつける\"]; const rules = [[\"切る\", \"炒める\"], [\"米を洗う\", \"炊く\"], [\"炒める\", \"煮こむ\"], [\"炊く\", \"盛りつける\"], [\"煮こむ\", \"盛りつける\"]]; const order = taskOrder(tasks, rules); assert.equal(order.length, 6); assert.ok(valid(order, rules), JSON.stringify(order) + ' は条件を守っていません'); assert.deepEqual(order, [\"切る\", \"米を洗う\", \"炒める\", \"炊く\", \"煮こむ\", \"盛りつける\"]);"
+        },
+        {
+          "name": "条件がなければ tasks の順",
+          "code": "assert.deepEqual(taskOrder([\"c\", \"a\", \"b\"], []), [\"c\", \"a\", \"b\"]); assert.deepEqual(taskOrder([], []), []);"
+        },
+        {
+          "name": "輪があれば null",
+          "code": "assert.equal(taskOrder([\"A\", \"B\", \"C\"], [[\"A\", \"B\"], [\"B\", \"C\"], [\"C\", \"A\"]]), null); assert.equal(taskOrder([\"X\", \"A\", \"B\"], [[\"A\", \"B\"], [\"B\", \"A\"]]), null);"
+        }
+      ]
+    }
+  ]
+}

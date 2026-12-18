@@ -128,6 +128,7 @@
 - レッスン「ビット全探索：選ぶ・選ばないを全部ためす」（algorithms/27-bit-search）。文法 ID bitwise（<< / >> / & / |）を追加。用語集に「ビット全探索」
 - 演習を開き直したとき「前回の採点：3 / 4 合格」のように最後の採点結果を表示（進捗エントリの last に保存。書き出し・読み込み・統合にも対応。PSProgress.lastResultText）
 - レッスン「Union-Find：グループに分ける」（algorithms/28-union-find）。経路の圧縮つき。用語集に「Union-Find」
+- レッスン「トポロジカルソート：作業の順番を決める」（algorithms/29-topological-sort）。用語集に「トポロジカルソート」
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

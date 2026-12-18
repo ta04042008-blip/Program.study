@@ -961,6 +961,15 @@
       "lessons": [
         "algorithms/28-union-find"
       ]
+    },
+    {
+      "id": "topological-sort",
+      "term": "トポロジカルソート",
+      "reading": "とぽろじかるそーと",
+      "description": "「A は B より前」という順番の条件をすべて守るように、ものを並べること。入ってくる辺の数が 0 のものから順に取り出して求める。条件が輪になっていると並べられない。",
+      "lessons": [
+        "algorithms/29-topological-sort"
+      ]
     }
   ]
 }
