@@ -212,3 +212,10 @@ test('bitwise: shifts, & and |, but not && or ||', () => {
   assert.ok(detectFeatures('const both = a | b;').includes('bitwise'));
   assert.ok(!detectFeatures('if (a && b || c) {} const s = "x & y | z";').includes('bitwise'));
 });
+
+test('async-iteration: for await and async generators', () => {
+  assert.ok(detectFeatures('for await (const x of source) {}').includes('async-iteration'));
+  assert.ok(detectFeatures('async function* ticks() { yield 1; }').includes('async-iteration'));
+  assert.ok(detectFeatures('const o = { async *items() { yield 1; } };').includes('async-iteration'));
+  assert.ok(!detectFeatures('async function f() { await g(); for (const x of xs) {} }').includes('async-iteration'));
+});

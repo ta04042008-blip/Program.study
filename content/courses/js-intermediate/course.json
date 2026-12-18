@@ -34,6 +34,7 @@
     "23-string-format",
     "24-foreach-arrays",
     "25-practice-gradebook",
-    "26-set-operations"
+    "26-set-operations",
+    "27-async-iteration"
   ]
 }

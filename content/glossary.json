@@ -970,6 +970,15 @@
       "lessons": [
         "algorithms/29-topological-sort"
       ]
+    },
+    {
+      "id": "async-generator",
+      "term": "非同期ジェネレータ",
+      "reading": "ひどうきじぇねれーた",
+      "description": "async function* で作る関数。中で await で待ってから yield で値を渡せる。for await...of で、届いた値を 1 つずつ取り出す。",
+      "lessons": [
+        "js-intermediate/27-async-iteration"
+      ]
     }
   ]
 }
