@@ -937,14 +937,40 @@
     var input = $('#search-input');
     var list = $('#search-results');
     var count = $('#search-count');
+    var filterBox = $('#search-filter');
+    var group = params().get('c') || '';
+    function filterButton(id, label, n, pressed) {
+      var b = el('button', { type: 'button', className: 'filter', 'aria-pressed': pressed ? 'true' : 'false', text: label + '（' + n + '）' });
+      b.addEventListener('click', function () { group = id; update(true); });
+      return b;
+    }
     function update(pushHistory) {
       var q = input.value.trim();
       list.innerHTML = '';
-      if (pushHistory) history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
+      filterBox.innerHTML = '';
+      filterBox.hidden = true;
       document.title = (q ? q + ' の検索結果 | ' : '検索 | ') + 'Program.study';
-      if (!q) { count.textContent = 'キーワードを入力してください。'; return; }
-      var results = PSSearch.search(index, q, 50);
-      count.textContent = results.length ? results.length + ' 件見つかりました' : '「' + q + '」に一致するページは見つかりませんでした。';
+      if (!q) {
+        if (pushHistory) history.replaceState(null, '', location.pathname);
+        count.textContent = 'キーワードを入力してください。';
+        return;
+      }
+      var all = PSSearch.search(index, q, index.length);
+      var found = PSSearch.groups(index, all);
+      // A group with no match for this query (or an unknown one from the URL) falls back to all results.
+      if (group && !found.some(function (g) { return g.id === group; })) group = '';
+      if (pushHistory) history.replaceState(null, '', '?q=' + encodeURIComponent(q) + (group ? '&c=' + encodeURIComponent(group) : ''));
+      if (found.length > 1) {
+        filterBox.hidden = false;
+        filterBox.appendChild(filterButton('', 'すべて', all.length, !group));
+        found.forEach(function (g) { filterBox.appendChild(filterButton(g.id, g.label, g.count, g.id === group)); });
+      }
+      var shown = PSSearch.inGroup(all, group);
+      var results = shown.slice(0, 50);
+      var label = group ? found.filter(function (g) { return g.id === group; })[0].label + 'で ' : '';
+      count.textContent = all.length
+        ? label + shown.length + ' 件見つかりました' + (shown.length > results.length ? '（上位 ' + results.length + ' 件を表示）' : '')
+        : '「' + q + '」に一致するページは見つかりませんでした。';
       results.forEach(function (r) {
         var e = r.entry;
         var snip = null;

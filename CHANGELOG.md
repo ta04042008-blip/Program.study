@@ -130,6 +130,7 @@
 - レッスン「Union-Find：グループに分ける」（algorithms/28-union-find）。経路の圧縮つき。用語集に「Union-Find」
 - レッスン「トポロジカルソート：作業の順番を決める」（algorithms/29-topological-sort）。用語集に「トポロジカルソート」
 - 用語集ページに頭文字の索引：あ行・か行…ごとに見出しを付け、上部の索引から移動できる。検索で該当のない行は隠す（PSSearch.kanaRow）
+- 検索ページでコースごとに絞り込み：結果の上に「すべて・各コース・用語集」の切り替えと件数を表示し、選んだものを URL の &c= に保存（search.json の各項目に group を追加。PSSearch.groups / inGroup）
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

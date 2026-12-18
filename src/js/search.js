@@ -113,5 +113,32 @@
     return { id: OTHER_ROW.id, label: OTHER_ROW.label };
   }
 
-  return { kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
+  /**
+   * Groups of search results for filtering: [{ id, label, count }] in the order the groups first appear
+   * in the index (courses, then the glossary). Entries without a group are counted under their context.
+   */
+  function groups(index, results) {
+    var counts = {};
+    results.forEach(function (r) {
+      var id = r.entry.group || r.entry.context;
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    var out = [];
+    var seen = {};
+    index.forEach(function (e) {
+      var id = e.group || e.context;
+      if (seen[id] || !counts[id]) return;
+      seen[id] = true;
+      out.push({ id: id, label: e.context, count: counts[id] });
+    });
+    return out;
+  }
+
+  /** Results of one group (all results when id is empty). */
+  function inGroup(results, id) {
+    if (!id) return results;
+    return results.filter(function (r) { return (r.entry.group || r.entry.context) === id; });
+  }
+
+  return { groups: groups, inGroup: inGroup, kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
 });

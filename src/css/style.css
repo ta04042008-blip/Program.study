@@ -135,6 +135,9 @@ code, pre, textarea { font-family: var(--mono); }
 .search-results .context { font-size: 0.85rem; margin-left: 6px; }
 .search-results .snippet { margin: 4px 0 0; font-size: 0.92rem; color: var(--muted); }
 .search-results mark { background: var(--mark-bg); color: var(--text); border-radius: 3px; padding: 0 2px; }
+.search-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.search-filter .filter { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.search-filter .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .glossary-index { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0 4px; }
 .glossary-index a { display: inline-block; min-width: 2.4em; padding: 4px 8px; text-align: center; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); text-decoration: none; }
 .glossary-row { margin: 28px 0 0; padding-bottom: 4px; border-bottom: 2px solid var(--accent); font-size: 1.15rem; scroll-margin-top: 12px; }

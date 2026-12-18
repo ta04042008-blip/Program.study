@@ -111,6 +111,7 @@ for (const c of content.courses) {
     if (!published.has(`${c.dir}/${l.dir}`)) continue;
     searchIndex.push({
       type: 'lesson',
+      group: c.course.id,
       title: l.meta.title,
       context: courseMeta.title,
       url: `lesson.html?c=${encodeURIComponent(c.course.id)}&l=${encodeURIComponent(l.meta.id)}`,
@@ -119,7 +120,7 @@ for (const c of content.courses) {
   }
 }
 for (const t of glossary.terms) {
-  searchIndex.push({ type: 'term', title: t.term, context: '用語集', url: `glossary.html#${encodeURIComponent(t.id)}`, text: plainText(t.description), keywords: t.reading });
+  searchIndex.push({ type: 'term', group: 'glossary', title: t.term, context: '用語集', url: `glossary.html#${encodeURIComponent(t.id)}`, text: plainText(t.description), keywords: t.reading });
 }
 fs.writeFileSync(path.join(DIST, 'data', 'search.json'), JSON.stringify(searchIndex));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');

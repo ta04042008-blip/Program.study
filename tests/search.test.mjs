@@ -79,3 +79,22 @@ test('every glossary reading falls in a kana row', async () => {
   const g = JSON.parse(fs.readFileSync(new URL('../content/glossary.json', import.meta.url), 'utf8'));
   for (const t of g.terms) assert.notEqual(S.kanaRow(t.reading).id, 'other', t.id + ' (' + t.reading + ')');
 });
+
+test('groups counts results per course in index order, and inGroup filters them', () => {
+  const idx = [
+    { type: 'lesson', group: 'js-basics', context: 'JS 入門', title: 'ループ', text: 'ループ', url: '1' },
+    { type: 'lesson', group: 'algorithms', context: 'アルゴリズム', title: '探索', text: 'ループで探す', url: '2' },
+    { type: 'lesson', group: 'js-basics', context: 'JS 入門', title: '配列', text: '配列をループ', url: '3' },
+    { type: 'term', group: 'glossary', context: '用語集', title: '無限ループ', text: '', url: '4' },
+    { type: 'term', group: 'glossary', context: '用語集', title: '変数', text: '', url: '5' }
+  ];
+  const results = S.search(idx, 'ループ', 50);
+  assert.deepEqual(S.groups(idx, results), [
+    { id: 'js-basics', label: 'JS 入門', count: 2 },
+    { id: 'algorithms', label: 'アルゴリズム', count: 1 },
+    { id: 'glossary', label: '用語集', count: 1 }
+  ]);
+  assert.deepEqual(S.inGroup(results, 'js-basics').map((r) => r.entry.url).sort(), ['1', '3']);
+  assert.equal(S.inGroup(results, '').length, 4);
+  assert.deepEqual(S.groups(idx, []), []);
+});
