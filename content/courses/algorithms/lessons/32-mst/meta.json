@@ -1,0 +1,95 @@
+{
+  "id": "32-mst",
+  "title": "最小全域木：クラスカル法",
+  "status": "published",
+  "objectives": [
+    "最小全域木が何か（全部の点を輪のない辺で最小の費用でつなぐ）を説明できる",
+    "クラスカル法で、辺を安い順に見て輪にならない辺だけを選べる",
+    "Union-Find で、辺が輪を作るかどうかを判定できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "島が 5 つのとき、最小全域木の橋は何本？",
+      "choices": [
+        "4 本",
+        "5 本",
+        "10 本"
+      ],
+      "answer": 0,
+      "explanation": "輪のない橋で n 個の島をつなぐと、橋はちょうど n − 1 本です。"
+    },
+    {
+      "question": "クラスカル法で、ある橋を飛ばすのはどんなとき？",
+      "choices": [
+        "橋の両端の島が、すでにつながっているとき",
+        "橋の費用が、前の橋より高いとき",
+        "橋の両端の島が、まだどこともつながっていないとき"
+      ],
+      "answer": 0,
+      "explanation": "すでにつながっている島どうしに橋をかけると輪ができるだけで、行ける島は増えません。"
+    },
+    {
+      "question": "クラスカル法で、輪になるかどうかを調べるのに使うものは？",
+      "choices": [
+        "Union-Find の union の戻り値",
+        "ヒープ",
+        "幅優先探索の訪問済みの印"
+      ],
+      "answer": 0,
+      "explanation": "union は、2 つの島がすでに同じグループなら false を返します。false なら輪になるので飛ばします。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "かける橋を選ぶ",
+      "hints": [
+        "for (const edge of edges) { ... } で、候補を前から順に見ます。",
+        "if (union(parent, edge[0], edge[1])) { chosen.push(edge); } で、輪にならない橋だけを入れます。"
+      ],
+      "tests": [
+        {
+          "name": "4 つの島",
+          "code": "assert.deepEqual(kruskal(4, [[0, 1, 1], [1, 2, 2], [0, 2, 3], [2, 3, 4], [1, 3, 5]]), [[0, 1, 1], [1, 2, 2], [2, 3, 4]]);"
+        },
+        {
+          "name": "6 つの島",
+          "code": "assert.deepEqual(kruskal(6, [[0, 1, 2], [2, 3, 2], [4, 5, 3], [1, 2, 4], [0, 2, 5], [3, 4, 6], [1, 5, 8], [0, 5, 9]]), [[0, 1, 2], [2, 3, 2], [4, 5, 3], [1, 2, 4], [3, 4, 6]]);"
+        },
+        {
+          "name": "同じ島どうしの橋が何本もある",
+          "code": "assert.deepEqual(kruskal(3, [[0, 1, 5], [1, 2, 5], [0, 2, 5], [0, 1, 7]]), [[0, 1, 5], [1, 2, 5]]);"
+        },
+        {
+          "name": "候補がない",
+          "code": "assert.deepEqual(kruskal(3, []), []); assert.deepEqual(kruskal(4, [[0, 1, 1], [2, 3, 1]]), [[0, 1, 1], [2, 3, 1]]);"
+        }
+      ]
+    },
+    {
+      "title": "最小の費用",
+      "hints": [
+        "union が true を返したら、total += edge[2]; と count++; をします。",
+        "最後に、n > 0 で count が n − 1 でなければ -1、そうでなければ total を返します。"
+      ],
+      "tests": [
+        {
+          "name": "費用の合計",
+          "code": "assert.equal(minCost(4, [[0, 1, 1], [1, 2, 2], [0, 2, 3], [2, 3, 4], [1, 3, 5]]), 7); assert.equal(minCost(6, [[0, 1, 2], [2, 3, 2], [4, 5, 3], [1, 2, 4], [0, 2, 5], [3, 4, 6], [1, 5, 8], [0, 5, 9]]), 17); assert.equal(minCost(3, [[0, 1, 5], [1, 2, 5], [0, 2, 5], [0, 1, 7]]), 10);"
+        },
+        {
+          "name": "全部はつながらない",
+          "code": "assert.equal(minCost(4, [[0, 1, 1], [2, 3, 1]]), -1); assert.equal(minCost(5, [[0, 1, 1], [1, 2, 1], [3, 4, 1]]), -1); assert.equal(minCost(2, []), -1);"
+        },
+        {
+          "name": "島が 1 つ以下",
+          "code": "assert.equal(minCost(1, []), 0); assert.equal(minCost(0, []), 0);"
+        },
+        {
+          "name": "5 万の島でもすぐに終わる",
+          "code": "const edges = []; for (let i = 0; i + 1 < 50000; i++) { edges.push([i, i + 1, 1]); } edges.push([0, 49999, 2]); assert.equal(minCost(50000, edges), 49999);"
+        }
+      ]
+    }
+  ]
+}

@@ -138,6 +138,7 @@
 - レッスン「総合演習 6：届く注文を集計する」（js-intermediate/29-practice-orders）。クラス・Map・try...catch・for await...of・2 段階の並べ替えを組み合わせる 3 演習
 - エラーの日本語解説を追加：「is not iterable」（for...of・スプレッド・分割代入）、new なしのクラス呼び出し、undefined へのプロパティの書きこみ、JSON.parse の失敗、配列の長さ・repeat・toFixed の範囲外（V8・Firefox・Safari の文言に対応）
 - レッスン「編集距離：文字列の違いを数える」（algorithms/31-edit-distance）。用語集に「編集距離」
+- レッスン「最小全域木：クラスカル法」（algorithms/32-mst）。用語集に「最小全域木」「クラスカル法」
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

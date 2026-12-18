@@ -959,7 +959,8 @@
       "reading": "ゆにおんふぁいんど",
       "description": "ものをグループに分けて管理する仕組み。親をたどる配列で各グループの代表を表し、find（代表を探す）と union（2 つのグループをつなぐ）で、同じグループかをすばやく調べられる。",
       "lessons": [
-        "algorithms/28-union-find"
+        "algorithms/28-union-find",
+        "algorithms/32-mst"
       ]
     },
     {
@@ -996,6 +997,24 @@
       "description": "文字列 a を b にするのに必要な、1 文字の追加・削除・置きかえの最少の回数。2 つの文字列がどれくらい違うかを表す。2 次元の表を使った動的計画法で求められる。",
       "lessons": [
         "algorithms/31-edit-distance"
+      ]
+    },
+    {
+      "id": "minimum-spanning-tree",
+      "term": "最小全域木",
+      "reading": "さいしょうぜんいきぎ",
+      "description": "グラフの全部の点を、輪のない辺で、費用の合計が最小になるようにつないだもの。点が n 個なら辺は n − 1 本。",
+      "lessons": [
+        "algorithms/32-mst"
+      ]
+    },
+    {
+      "id": "kruskal",
+      "term": "クラスカル法",
+      "reading": "くらすかるほう",
+      "description": "最小全域木を作る方法の 1 つ。辺を費用の安い順に見て、輪にならない辺だけを選ぶ。輪になるかは Union-Find で調べる。",
+      "lessons": [
+        "algorithms/32-mst"
       ]
     }
   ]

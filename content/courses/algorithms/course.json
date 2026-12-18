@@ -39,6 +39,7 @@
     "28-union-find",
     "29-topological-sort",
     "30-practice-2",
-    "31-edit-distance"
+    "31-edit-distance",
+    "32-mst"
   ]
 }
