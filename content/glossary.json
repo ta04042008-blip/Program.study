@@ -716,7 +716,8 @@
       "description": "小さな問題の答えを表などに記録しておき、それを組み合わせて大きな問題の答えを求める方法。同じ計算をくり返さないので速い。DP とも呼ぶ。",
       "lessons": [
         "algorithms/11-dp",
-        "algorithms/13-greedy"
+        "algorithms/13-greedy",
+        "algorithms/33-knapsack"
       ]
     },
     {
@@ -1015,6 +1016,15 @@
       "description": "最小全域木を作る方法の 1 つ。辺を費用の安い順に見て、輪にならない辺だけを選ぶ。輪になるかは Union-Find で調べる。",
       "lessons": [
         "algorithms/32-mst"
+      ]
+    },
+    {
+      "id": "knapsack",
+      "term": "ナップサック問題",
+      "reading": "なっぷさっくもんだい",
+      "description": "重さの上限の中で、品物の価値の合計が最大になる選び方を求める問題。重さごとの最大の価値を表に覚える動的計画法で解ける。",
+      "lessons": [
+        "algorithms/33-knapsack"
       ]
     }
   ]
