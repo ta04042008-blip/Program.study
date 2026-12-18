@@ -1,0 +1,109 @@
+{
+  "id": "29-practice-orders",
+  "title": "総合演習 6：届く注文を集計する",
+  "status": "published",
+  "objectives": [
+    "クラス・Map・エラー処理・非同期のくり返しを組み合わせて、データを集計できる",
+    "おかしなデータを try...catch で飛ばし、件数を数えながら処理を続けられる",
+    "Map の中身を配列にして、2 段階の順番で並べられる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "届く注文の 1 件がおかしいとき、集計を止めずに続けるには？",
+      "choices": [
+        "for await の中で try...catch し、エラーになった注文を飛ばす",
+        "for await の外側全体を try...catch で囲む",
+        "エラーを無視するため throw を消す"
+      ],
+      "answer": 0,
+      "explanation": "ループの外で catch すると、そこでループが終わってしまいます。1 件ごとに try...catch すれば、次の注文に進めます。"
+    },
+    {
+      "question": "for (const [item, amount] of amounts) の amounts が Map のとき、item と amount に入るのは？",
+      "choices": [
+        "キーと値",
+        "番号と値",
+        "値と番号"
+      ],
+      "answer": 0,
+      "explanation": "Map を for...of で回すと [キー, 値] の組が順に取り出せます。それを分割代入で受け取っています。"
+    },
+    {
+      "question": "数量のチェックを collectOrders ではなく OrderStats の add に書く利点は？",
+      "choices": [
+        "どこから add を呼んでも、同じチェックがかかる",
+        "プログラムが速くなる",
+        "エラーが起きなくなる"
+      ],
+      "answer": 0,
+      "explanation": "チェックを 1 か所にまとめると、ほかの場所から add を呼んだときも、おかしな注文が入りません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "注文を集計するクラス",
+      "hints": [
+        "add の最初で !Number.isInteger(order.qty) || order.qty < 1 なら throw します。",
+        "this.amounts.set(order.item, (this.amounts.get(order.item) || 0) + order.qty * order.price); と this.count++; です。amountOf は return this.amounts.get(item) || 0; です。"
+      ],
+      "tests": [
+        {
+          "name": "売り上げを足す",
+          "code": "const s = new OrderStats(); s.add({ item: \"coffee\", qty: 2, price: 350 }); s.add({ item: \"coffee\", qty: 1, price: 350 }); s.add({ item: \"tea\", qty: 3, price: 300 }); assert.equal(s.amountOf(\"coffee\"), 1050); assert.equal(s.amountOf(\"tea\"), 900); assert.equal(s.count, 3); assert.ok(s.amounts instanceof Map, 'amounts は Map にしましょう');"
+        },
+        {
+          "name": "注文のない商品は 0",
+          "code": "const s = new OrderStats(); assert.equal(s.amountOf(\"cake\"), 0); assert.equal(s.count, 0);"
+        },
+        {
+          "name": "おかしな数量はエラーで、何も足さない",
+          "code": "const s = new OrderStats(); for (const qty of [0, -1, 1.5, \"2\"]) { let err = null; try { s.add({ item: \"tea\", qty, price: 300 }); } catch (e) { err = e; } assert.ok(err, '数量 ' + JSON.stringify(qty) + ' はエラーにしましょう'); assert.equal(err.message, \"数量は 1 以上の整数にしてください\"); } assert.equal(s.count, 0); assert.equal(s.amountOf(\"tea\"), 0);"
+        }
+      ]
+    },
+    {
+      "title": "届く注文を集計する",
+      "hints": [
+        "for await (const order of source) の中で、try { stats.add(order); } catch (e) { skipped++; } とします。",
+        "ループのあとで return { stats, skipped }; です。"
+      ],
+      "tests": [
+        {
+          "name": "集計と飛ばした件数",
+          "code": "const r = await collectOrders(orderFeed()); assert.equal(r.stats.count, 3); assert.equal(r.skipped, 1); assert.equal(r.stats.amountOf(\"coffee\"), 700); assert.equal(r.stats.amountOf(\"tea\"), 900);"
+        },
+        {
+          "name": "注文がない",
+          "code": "async function* none() {} const r = await collectOrders(none()); assert.equal(r.stats.count, 0); assert.equal(r.skipped, 0); assert.ok(r.stats instanceof OrderStats);"
+        },
+        {
+          "name": "おかしな注文のあとも続ける",
+          "code": "async function* feed() { yield { item: \"a\", qty: 0, price: 1 }; yield { item: \"a\", qty: -3, price: 1 }; yield { item: \"b\", qty: 2, price: 50 }; } const r = await collectOrders(feed()); assert.equal(r.skipped, 2); assert.equal(r.stats.amountOf(\"b\"), 100); assert.equal(r.stats.count, 1);"
+        }
+      ]
+    },
+    {
+      "title": "売り上げのランキング",
+      "hints": [
+        "for (const [item, amount] of this.amounts) で list.push({ item, amount }); とします。",
+        "list.sort((a, b) => ...) で、amount が違えば b.amount - a.amount、同じなら a.item < b.item ? -1 : 1 を返し、return list.slice(0, n); です。"
+      ],
+      "tests": [
+        {
+          "name": "売り上げの多い順",
+          "code": "const r = await collectOrders(orderFeed()); assert.deepEqual(r.stats.top(2), [{ item: \"tea\", amount: 900 }, { item: \"coffee\", amount: 700 }]); assert.deepEqual(r.stats.top(5).map((x) => x.item), [\"tea\", \"coffee\", \"bagel\"]);"
+        },
+        {
+          "name": "同じ売り上げなら商品名の順",
+          "code": "const s = new OrderStats(); s.add({ item: \"tea\", qty: 1, price: 300 }); s.add({ item: \"cake\", qty: 1, price: 300 }); s.add({ item: \"juice\", qty: 2, price: 150 }); s.add({ item: \"water\", qty: 1, price: 500 }); assert.deepEqual(s.top(4).map((x) => x.item), [\"water\", \"cake\", \"juice\", \"tea\"]);"
+        },
+        {
+          "name": "注文がない・0 件",
+          "code": "assert.deepEqual(new OrderStats().top(3), []); const s = new OrderStats(); s.add({ item: \"a\", qty: 1, price: 1 }); assert.deepEqual(s.top(0), []);"
+        }
+      ]
+    }
+  ]
+}

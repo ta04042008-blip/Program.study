@@ -135,6 +135,7 @@
 - レッスン「オブジェクトのコピー：浅いコピーと深いコピー」（js-intermediate/28-copy）。用語集に「浅いコピー・深いコピー」
 - レッスン「総合演習 2：グラフ・ヒープ・グループ分けを選ぶ」（algorithms/30-practice-2）。島のつながり（Union-Find）・最後に残る石（ヒープ）・+1 と ×2（状態の幅優先探索）
 - レッスン本文の JavaScript のコード例に「エディタに写す」ボタン：押すとエディタの最後に追加し、下書きとして保存（読み取り専用のファイルには写さない。PSEditing.appendCode）
+- レッスン「総合演習 6：届く注文を集計する」（js-intermediate/29-practice-orders）。クラス・Map・try...catch・for await...of・2 段階の並べ替えを組み合わせる 3 演習
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）
