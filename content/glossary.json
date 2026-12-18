@@ -988,6 +988,15 @@
       "lessons": [
         "js-intermediate/28-copy"
       ]
+    },
+    {
+      "id": "edit-distance",
+      "term": "編集距離",
+      "reading": "へんしゅうきょり",
+      "description": "文字列 a を b にするのに必要な、1 文字の追加・削除・置きかえの最少の回数。2 つの文字列がどれくらい違うかを表す。2 次元の表を使った動的計画法で求められる。",
+      "lessons": [
+        "algorithms/31-edit-distance"
+      ]
     }
   ]
 }

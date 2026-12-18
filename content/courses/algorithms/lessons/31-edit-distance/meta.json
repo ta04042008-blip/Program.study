@@ -1,0 +1,91 @@
+{
+  "id": "31-edit-distance",
+  "title": "編集距離：文字列の違いを数える",
+  "status": "published",
+  "objectives": [
+    "編集距離（追加・削除・置きかえの最少の回数）の意味を説明できる",
+    "2 次元の表を使った動的計画法で、編集距離を求められる",
+    "編集距離を使って、いちばん近い単語を選べる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "「cat」と「cut」の編集距離は？",
+      "choices": [
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "a を u に置きかえる 1 回で同じになります。"
+    },
+    {
+      "question": "table[i][0] が i になるのはなぜ？",
+      "choices": [
+        "a の最初の i 文字を空の文字列にするには、i 文字を全部削除するから",
+        "i 文字を全部追加するから",
+        "表の大きさが i だから"
+      ],
+      "answer": 0,
+      "explanation": "b の最初の 0 文字（空の文字列）にするには、a の i 文字を 1 文字ずつ削除するしかありません。"
+    },
+    {
+      "question": "長さ 100 の文字列どうしの編集距離を表で求めるとき、うめるマスはおよそいくつ？",
+      "choices": [
+        "約 1 万（101 × 101）",
+        "約 200",
+        "2 の 100 乗"
+      ],
+      "answer": 0,
+      "explanation": "表は (a の長さ + 1) × (b の長さ + 1) マスです。すべての操作を試す方法とちがい、長い文字列でもすぐに計算できます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "編集距離",
+      "hints": [
+        "for (let i = 0; i <= a.length; i++) { table[i][0] = i; } と、同じように table[0][j] = j; をうめます。",
+        "i と j を 1 から回し、cost を 1 にして a[i - 1] === b[j - 1] なら 0 にし、table[i][j] = Math.min(table[i - 1][j] + 1, table[i][j - 1] + 1, table[i - 1][j - 1] + cost); です。"
+      ],
+      "tests": [
+        {
+          "name": "よく知られた例",
+          "code": "assert.equal(editDistance(\"kitten\", \"sitting\"), 3); assert.equal(editDistance(\"cat\", \"cut\"), 1); assert.equal(editDistance(\"flaw\", \"lawn\"), 2); assert.equal(editDistance(\"intention\", \"execution\"), 5);"
+        },
+        {
+          "name": "空の文字列・同じ文字列",
+          "code": "assert.equal(editDistance(\"abc\", \"\"), 3); assert.equal(editDistance(\"\", \"abc\"), 3); assert.equal(editDistance(\"\", \"\"), 0); assert.equal(editDistance(\"same\", \"same\"), 0);"
+        },
+        {
+          "name": "日本語でも",
+          "code": "assert.equal(editDistance(\"ねこ\", \"ねっこ\"), 1); assert.equal(editDistance(\"いぬ\", \"ねこ\"), 2);"
+        },
+        {
+          "name": "長い文字列でもすぐに終わる",
+          "code": "let a = \"\"; let b = \"\"; for (let i = 0; i < 100; i++) { a += \"ab\"; b += \"ba\"; } assert.equal(editDistance(a, b), 2); let x = \"\"; let y = \"\"; for (let i = 0; i < 300; i++) { x += \"a\"; y += \"b\"; } assert.equal(editDistance(x, y), 300);"
+        }
+      ]
+    },
+    {
+      "title": "もしかして",
+      "hints": [
+        "for (const candidate of words) で、const d = editDistance(word, candidate); とします。",
+        "d < bestDistance のときだけ best = candidate; bestDistance = d; とします（同じ距離なら前のものが残ります）。"
+      ],
+      "tests": [
+        {
+          "name": "いちばん近い単語",
+          "code": "assert.equal(closestWord(\"bananna\", [\"bandana\", \"banana\", \"cabana\"]), \"banana\"); assert.equal(closestWord(\"kitten\", [\"mitten\", \"sitting\"]), \"mitten\");"
+        },
+        {
+          "name": "同じ距離なら前にあるもの",
+          "code": "assert.equal(closestWord(\"aple\", [\"maple\", \"apple\", \"ample\"]), \"maple\"); assert.equal(closestWord(\"aple\", [\"apple\", \"maple\"]), \"apple\");"
+        },
+        {
+          "name": "空の候補・ぴったりの単語",
+          "code": "assert.equal(closestWord(\"x\", []), null); assert.equal(closestWord(\"tea\", [\"team\", \"tea\", \"ten\"]), \"tea\");"
+        }
+      ]
+    }
+  ]
+}
