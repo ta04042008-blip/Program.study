@@ -35,6 +35,7 @@
     "24-graph",
     "25-heap",
     "26-dijkstra",
-    "27-bit-search"
+    "27-bit-search",
+    "28-union-find"
   ]
 }

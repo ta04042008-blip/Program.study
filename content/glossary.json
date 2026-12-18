@@ -952,6 +952,15 @@
       "lessons": [
         "algorithms/27-bit-search"
       ]
+    },
+    {
+      "id": "union-find",
+      "term": "Union-Find",
+      "reading": "ゆにおんふぁいんど",
+      "description": "ものをグループに分けて管理する仕組み。親をたどる配列で各グループの代表を表し、find（代表を探す）と union（2 つのグループをつなぐ）で、同じグループかをすばやく調べられる。",
+      "lessons": [
+        "algorithms/28-union-find"
+      ]
     }
   ]
 }

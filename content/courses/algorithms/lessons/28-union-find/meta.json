@@ -1,0 +1,91 @@
+{
+  "id": "28-union-find",
+  "title": "Union-Find：グループに分ける",
+  "status": "published",
+  "objectives": [
+    "親をたどる配列で、グループとその代表を表せる",
+    "find と union で、同じグループかの判定とグループのつなぎ合わせができる",
+    "経路の圧縮で find が速くなる理由を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "parent = [1, 2, 2, 4, 4] のとき、0 番の人の代表は？",
+      "choices": [
+        "2",
+        "1",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "0 → 1 → 2 とたどり、parent[2] === 2 なので代表は 2 です。"
+    },
+    {
+      "question": "union(parent, a, b) で、a の親ではなく a の「代表」の親を書きかえるのはなぜ？",
+      "choices": [
+        "a のグループ全体を、b のグループにまとめてつなぐため",
+        "a だけをグループから外すため",
+        "代表の数を増やすため"
+      ],
+      "answer": 0,
+      "explanation": "a のグループの人は全員、親をたどると a の代表に着きます。代表をつなげば、グループ全員がつながります。"
+    },
+    {
+      "question": "経路の圧縮をすると、何がよくなる？",
+      "choices": [
+        "次に同じ人の find をするとき、すぐに代表に着く",
+        "グループの数が減る",
+        "union を呼ばなくてもグループがつながる"
+      ],
+      "answer": 0,
+      "explanation": "たどった人の親を代表に書きかえるので、次からは 1 回で代表に着きます。グループの分け方は変わりません。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "find と union",
+      "hints": [
+        "find では、while (parent[x] !== root) { const next = parent[x]; parent[x] = root; x = next; } で、たどった人の親を root にします。",
+        "union では const rootA = find(parent, a); const rootB = find(parent, b); とし、同じなら false、違えば parent[rootA] = rootB; として true を返します。"
+      ],
+      "tests": [
+        {
+          "name": "代表を探す",
+          "code": "const p = [1, 2, 2, 4, 4, 5]; assert.equal(find(p, 0), 2); assert.equal(find(p, 3), 4); assert.equal(find(p, 5), 5);"
+        },
+        {
+          "name": "経路の圧縮",
+          "code": "const p = [1, 2, 3, 4, 4, 5]; assert.equal(find(p, 0), 4); assert.deepEqual(p, [4, 4, 4, 4, 4, 5], 'たどった人の親を代表に書きかえましょう');"
+        },
+        {
+          "name": "つなぐ・すでに同じ",
+          "code": "const p = [0, 1, 2, 3, 4, 5]; assert.equal(union(p, 0, 1), true); assert.equal(union(p, 1, 2), true); assert.equal(union(p, 3, 4), true); assert.equal(find(p, 0), find(p, 2)); assert.ok(find(p, 0) !== find(p, 3), 'つないでいないグループは別のまま'); assert.equal(union(p, 2, 0), false); assert.equal(find(p, 5), 5);"
+        },
+        {
+          "name": "長い一列でも、何度でもすぐに調べられる",
+          "code": "const p = []; for (let i = 0; i < 3000; i++) { p.push(i + 1); } p.push(3000); for (let k = 0; k < 200000; k++) { assert.equal(find(p, k % 3000), 3000); } assert.equal(p[0], 3000);"
+        }
+      ]
+    },
+    {
+      "title": "グループの数",
+      "hints": [
+        "for (const pair of pairs) { union(parent, pair[0], pair[1]); } でつなぎます。",
+        "最後に for で i を 0 から n − 1 まで回し、find(parent, i) === i なら count++; とします。"
+      ],
+      "tests": [
+        {
+          "name": "グループの数",
+          "code": "assert.equal(countGroups(6, [[0, 1], [1, 2], [3, 4]]), 3); assert.equal(countGroups(4, [[0, 1], [2, 3], [1, 2]]), 1);"
+        },
+        {
+          "name": "友だちがいない・同じ組がくり返される",
+          "code": "assert.equal(countGroups(5, []), 5); assert.equal(countGroups(3, [[0, 1], [1, 0], [0, 1]]), 2); assert.equal(countGroups(0, []), 0);"
+        },
+        {
+          "name": "10 万人でもすぐに終わる",
+          "code": "const pairs = []; for (let i = 0; i + 1 < 100000; i++) { if (i % 10 !== 9) { pairs.push([i, i + 1]); } } assert.equal(countGroups(100000, pairs), 10000);"
+        }
+      ]
+    }
+  ]
+}
