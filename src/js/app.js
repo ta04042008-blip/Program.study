@@ -959,6 +959,13 @@
   }
 
   // ---------- search ----------
+  // Text nodes with every query term wrapped in <mark> (built with text nodes only, never innerHTML).
+  function marked(text, query) {
+    return PSSearch.highlight(text, query).map(function (part) {
+      return part.match ? el('mark', { text: part.text }) : document.createTextNode(part.text);
+    });
+  }
+
   function renderSearch(index) {
     var input = $('#search-input');
     var list = $('#search-results');
@@ -1001,14 +1008,10 @@
         var e = r.entry;
         var snip = null;
         if (r.snippet) {
-          snip = el('p', { className: 'snippet' }, [
-            document.createTextNode(r.snippet.before),
-            r.snippet.match ? el('mark', { text: r.snippet.match }) : null,
-            document.createTextNode(r.snippet.after)
-          ]);
+          snip = el('p', { className: 'snippet' }, marked(r.snippet.before + r.snippet.match + r.snippet.after, q));
         }
         list.appendChild(el('li', {}, [
-          el('a', { href: e.url, text: e.title }),
+          el('a', { href: e.url }, marked(e.title, q)),
           el('span', { className: 'badge', text: e.type === 'term' ? '用語' : 'レッスン' }),
           el('span', { className: 'muted context', text: e.context }),
           snip

@@ -98,3 +98,25 @@ test('groups counts results per course in index order, and inGroup filters them'
   assert.equal(S.inGroup(results, '').length, 4);
   assert.deepEqual(S.groups(idx, []), []);
 });
+
+test('highlight marks every term, ignoring kana, width and case', () => {
+  const show = (parts) => parts.map((p) => (p.match ? '[' + p.text + ']' : p.text)).join('');
+  assert.equal(show(S.highlight('配列の forEach と配列', '配列')), '[配列]の forEach と[配列]');
+  assert.equal(show(S.highlight('ＦｏｒＥａｃｈ で回す', 'foreach')), '[ＦｏｒＥａｃｈ] で回す');
+  assert.equal(show(S.highlight('クラスとくらす', 'くらす')), '[クラス]と[くらす]');
+  assert.equal(show(S.highlight('Map と Set', 'set map')), '[Map] と [Set]');
+  // overlapping and adjacent hits merge into one mark
+  assert.equal(show(S.highlight('abcd', 'abc bcd')), '[abcd]');
+  assert.equal(show(S.highlight('aaa', 'a')), '[aaa]');
+});
+
+test('highlight keeps the text when nothing matches', () => {
+  assert.deepEqual(S.highlight('配列', ''), [{ text: '配列', match: false }]);
+  assert.deepEqual(S.highlight('配列', 'xyz'), [{ text: '配列', match: false }]);
+  assert.deepEqual(S.highlight('', 'a'), []);
+  assert.deepEqual(S.highlight(null, 'a'), []);
+  // the original characters are returned, never the normalized ones
+  const parts = S.highlight('<b>ｶﾀｶﾅ</b>', 'かたかな');
+  assert.equal(parts.map((p) => p.text).join(''), '<b>ｶﾀｶﾅ</b>');
+  assert.equal(parts.filter((p) => p.match)[0].text, 'ｶﾀｶﾅ');
+});

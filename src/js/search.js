@@ -140,5 +140,42 @@
     return results.filter(function (r) { return (r.entry.group || r.entry.context) === id; });
   }
 
-  return { groups: groups, inGroup: inGroup, kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
+  /**
+   * Split text into [{ text, match }] parts, marking every place where a query term appears
+   * (matched the same way as search: kana / width / case are ignored). Overlapping hits are merged.
+   */
+  function highlight(text, query) {
+    text = String(text == null ? '' : text);
+    var qs = terms(query || '');
+    var m = normalizeWithMap(text);
+    var ranges = [];
+    qs.forEach(function (q) {
+      var at = m.norm.indexOf(q);
+      while (at !== -1) {
+        ranges.push([m.map[at], m.map[at + q.length]]);
+        at = m.norm.indexOf(q, at + 1);
+      }
+    });
+    ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var parts = [];
+    var pos = 0;
+    ranges.forEach(function (r) {
+      if (r[1] <= pos) return;
+      var start = Math.max(r[0], pos);
+      if (start > pos) parts.push({ text: text.slice(pos, start), match: false });
+      parts.push({ text: text.slice(start, r[1]), match: true });
+      pos = r[1];
+    });
+    if (pos < text.length) parts.push({ text: text.slice(pos), match: false });
+    // Adjacent marked parts read as one word.
+    var merged = [];
+    parts.forEach(function (part) {
+      var last = merged[merged.length - 1];
+      if (last && last.match === part.match) last.text += part.text;
+      else merged.push(part);
+    });
+    return merged;
+  }
+
+  return { highlight: highlight, groups: groups, inGroup: inGroup, kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
 });

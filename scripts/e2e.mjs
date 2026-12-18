@@ -544,6 +544,14 @@ try {
     const n = await page.locator('#search-results li').count();
     check(n > 0, `search from the URL finds results (${n})`);
     check(await page.locator('#search-results mark').count() > 0, 'matches are highlighted in snippets');
+    check(await page.locator('#search-results li > a mark').count() > 0, 'matches are highlighted in titles');
+    check(await page.evaluate(() => [...document.querySelectorAll('#search-results mark')].every((m) => m.children.length === 0)), 'marks hold plain text only');
+    await page.goto(base + 'search.html?q=' + encodeURIComponent('配列 ループ'));
+    await page.waitForSelector('#search-results li');
+    const markTexts = await page.locator('#search-results mark').allTextContents();
+    check(markTexts.some((t) => t.includes('配列')) && markTexts.some((t) => t.includes('ループ')), 'every search term is highlighted');
+    await page.goto(base + 'search.html?q=' + encodeURIComponent('ループ'));
+    await page.waitForSelector('#search-results li');
     const filters = page.locator('#search-filter .filter');
     check(await filters.count() >= 3, 'results can be filtered by course (' + await filters.count() + ' buttons)');
     check((await filters.first().getAttribute('aria-pressed')) === 'true', '「すべて」 is selected first');
