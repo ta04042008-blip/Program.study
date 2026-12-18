@@ -89,5 +89,29 @@
     return results.slice(0, limit || 50);
   }
 
-  return { normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
+  // Rows of the Japanese syllabary (あ行, か行, …) for the glossary index.
+  var KANA_ROWS = [
+    { id: 'a', label: 'あ', chars: 'あいうえおぁぃぅぇぉゔ' },
+    { id: 'ka', label: 'か', chars: 'かきくけこがぎぐげごゕゖ' },
+    { id: 'sa', label: 'さ', chars: 'さしすせそざじずぜぞ' },
+    { id: 'ta', label: 'た', chars: 'たちつてとだぢづでどっ' },
+    { id: 'na', label: 'な', chars: 'なにぬねの' },
+    { id: 'ha', label: 'は', chars: 'はひふへほばびぶべぼぱぴぷぺぽ' },
+    { id: 'ma', label: 'ま', chars: 'まみむめも' },
+    { id: 'ya', label: 'や', chars: 'やゆよゃゅょ' },
+    { id: 'ra', label: 'ら', chars: 'らりるれろ' },
+    { id: 'wa', label: 'わ', chars: 'わゐゑをんゎ' }
+  ];
+  var OTHER_ROW = { id: 'other', label: 'その他', chars: '' };
+
+  /** The syllabary row ({ id, label }) of a reading, by its first character (katakana counts as hiragana). */
+  function kanaRow(reading) {
+    var first = normalize(String(reading || '').trim()).charAt(0);
+    for (var i = 0; first && i < KANA_ROWS.length; i++) {
+      if (KANA_ROWS[i].chars.indexOf(first) !== -1) return { id: KANA_ROWS[i].id, label: KANA_ROWS[i].label };
+    }
+    return { id: OTHER_ROW.id, label: OTHER_ROW.label };
+  }
+
+  return { kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
 });

@@ -61,3 +61,21 @@ test('keywords are searchable but not used for snippets', () => {
   assert.equal(r.length, 1);
   assert.ok(!JSON.stringify(r[0].snippet).includes('はいれつ'));
 });
+
+test('kanaRow groups readings by the row of their first kana', () => {
+  assert.deepEqual(S.kanaRow('はいれつ'), { id: 'ha', label: 'は' });
+  assert.equal(S.kanaRow('ばぐ').id, 'ha');
+  assert.equal(S.kanaRow('ぷろぐらむ').id, 'ha');
+  assert.equal(S.kanaRow('ゆにおんふぁいんど').id, 'ya');
+  assert.equal(S.kanaRow('アルゴリズム').id, 'a');
+  assert.equal(S.kanaRow('じぇねれーた').id, 'sa');
+  assert.equal(S.kanaRow('わ').id, 'wa');
+  assert.deepEqual(S.kanaRow('json'), { id: 'other', label: 'その他' });
+  assert.equal(S.kanaRow('').id, 'other');
+});
+
+test('every glossary reading falls in a kana row', async () => {
+  const fs = await import('node:fs');
+  const g = JSON.parse(fs.readFileSync(new URL('../content/glossary.json', import.meta.url), 'utf8'));
+  for (const t of g.terms) assert.notEqual(S.kanaRow(t.reading).id, 'other', t.id + ' (' + t.reading + ')');
+});

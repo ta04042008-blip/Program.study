@@ -860,6 +860,24 @@
     var list = $('#glossary-list');
     var search = $('#glossary-search');
     var count = $('#glossary-count');
+    var index = $('#glossary-index');
+    // One section per syllabary row (あ行, か行, …), with a link to it in the index.
+    var rows = [];
+    var rowById = {};
+    function rowFor(reading) {
+      var r = PSSearch.kanaRow(reading);
+      if (!rowById[r.id]) {
+        var heading = el('h2', { id: 'row-' + r.id, className: 'glossary-row', text: r.label === 'その他' ? r.label : r.label + '行' });
+        var dl = el('dl');
+        var section = el('section', { 'aria-labelledby': 'row-' + r.id }, [heading, dl]);
+        list.appendChild(section);
+        var link = el('a', { href: '#row-' + r.id, text: r.label });
+        index.appendChild(el('li', {}, [link]));
+        rowById[r.id] = { section: section, dl: dl, item: link.parentNode, shown: 0 };
+        rows.push(rowById[r.id]);
+      }
+      return rowById[r.id];
+    }
     var entries = glossary.terms.map(function (t) {
       var dt = el('dt', { id: t.id }, [el('span', { text: t.term }), el('small', { className: 'muted', text: '（' + t.reading + '）' })]);
       var desc = el('p');
@@ -870,18 +888,25 @@
         links.appendChild(el('a', { href: lessonHref(ref), text: ref.title }));
       });
       var dd = el('dd', {}, [desc, links]);
-      list.appendChild(dt);
-      list.appendChild(dd);
-      return { dt: dt, dd: dd, text: (t.term + ' ' + t.reading + ' ' + t.description).toLowerCase() };
+      var row = rowFor(t.reading);
+      row.dl.appendChild(dt);
+      row.dl.appendChild(dd);
+      return { row: row, dt: dt, dd: dd, text: (t.term + ' ' + t.reading + ' ' + t.description).toLowerCase() };
     });
     function filter() {
       var q = search.value.trim().toLowerCase();
       var shown = 0;
+      rows.forEach(function (r) { r.shown = 0; });
       entries.forEach(function (e) {
         var hit = !q || e.text.indexOf(q) !== -1;
         e.dt.hidden = !hit;
         e.dd.hidden = !hit;
-        if (hit) shown++;
+        if (hit) { shown++; e.row.shown++; }
+      });
+      // Rows without a matching term are hidden, in the list and in the index.
+      rows.forEach(function (r) {
+        r.section.hidden = r.shown === 0;
+        r.item.hidden = r.shown === 0;
       });
       count.textContent = q ? shown + ' 件見つかりました' : glossary.terms.length + ' 語';
     }
