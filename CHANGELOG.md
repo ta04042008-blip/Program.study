@@ -145,6 +145,7 @@
 - 検索結果のタイトルと抜粋で、すべての検索語を <mark> で強調（かな・全半角・大小文字を同一視。PSSearch.highlight）
 - レッスン「文字列と Unicode：絵文字も 1 文字ずつ」（js-intermediate/30-unicode）。用語集に「コードポイント」「サロゲートペア」
 - レッスン「最長共通部分列：共通する部分を順番どおりに」（algorithms/34-lcs）。用語集に「最長共通部分列」
+- 用語集に「関連する用語」（glossary.json の related。80 語に設定）。リンクを押すとその用語を強調し、絞り込みで隠れていれば解除する。validate が存在しない ID・自分自身・重複を検出
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

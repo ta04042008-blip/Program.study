@@ -91,9 +91,10 @@ fs.writeFileSync(path.join(DIST, 'data', 'catalog.json'), JSON.stringify(catalog
 // Glossary: only keep references to lessons that are actually published.
 const published = new Map();
 for (const c of catalog.courses) for (const l of c.lessons) published.set(`${c.id}/${l.id}`, { course: c.id, lesson: l.id, title: l.title });
+const termNames = new Map((content.glossary ? content.glossary.terms : []).map((t) => [t.id, t.term]));
 const glossary = {
   terms: (content.glossary ? content.glossary.terms : [])
-    .map((t) => ({ id: t.id, term: t.term, reading: t.reading, description: t.description, lessons: t.lessons.filter((l) => published.has(l)).map((l) => published.get(l)) }))
+    .map((t) => ({ id: t.id, term: t.term, reading: t.reading, description: t.description, lessons: t.lessons.filter((l) => published.has(l)).map((l) => published.get(l)), related: (t.related || []).map((r) => ({ id: r, term: termNames.get(r) })) }))
     .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
 };
 fs.writeFileSync(path.join(DIST, 'data', 'glossary.json'), JSON.stringify(glossary));

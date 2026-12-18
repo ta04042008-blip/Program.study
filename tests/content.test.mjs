@@ -128,6 +128,13 @@ test('glossary validation', async () => {
   assert.ok(errs.some((e) => e.includes('同じ用語')));
   assert.ok(errs.some((e) => e.includes('ひらがな')));
   assert.ok(errs.some((e) => e.includes('c/missing')));
+  const b = { ...ok, id: 'term-b', term: '用語 B' };
+  assert.deepEqual(validateGlossary({ terms: [{ ...ok, related: ['term-b'] }, b] }, labels), []);
+  const rel = validateGlossary({ terms: [{ ...ok, related: ['term-a', 'nope', 'term-b', 'term-b'] }, b, { ...ok, id: 'c', term: 'C', related: 'term-a' }] }, labels);
+  assert.ok(rel.some((e) => e.includes('自分自身')));
+  assert.ok(rel.some((e) => e.includes('存在しない用語 nope')));
+  assert.ok(rel.some((e) => e.includes('term-b が重複')));
+  assert.ok(rel.some((e) => e.includes('related は用語 ID の配列')));
 });
 
 test('difficulty steps: warns on steep jumps, honors allowDifficultyStep', async () => {

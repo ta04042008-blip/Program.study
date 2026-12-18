@@ -301,6 +301,19 @@ export function validateGlossary(glossary, lessonLabels) {
     if (!isNonEmptyString(t.description)) errors.push(p + 'description がありません');
     if (!Array.isArray(t.lessons)) errors.push(p + 'lessons は配列にしてください');
     else t.lessons.forEach((l) => { if (!lessonLabels.has(l)) errors.push(p + `存在しないレッスン ${l} を参照しています`); });
+    if (t.related !== undefined && !Array.isArray(t.related)) errors.push(p + 'related は用語 ID の配列にしてください');
+  });
+  // related: other term IDs (checked after all IDs are known).
+  glossary.terms.forEach((t, i) => {
+    if (!t || !Array.isArray(t.related)) return;
+    const p = `glossary.json terms[${i}] (${t.id}): `;
+    const seen = new Set();
+    t.related.forEach((r) => {
+      if (r === t.id) errors.push(p + 'related に自分自身は書けません');
+      else if (!ids.has(r)) errors.push(p + `related に存在しない用語 ${r} があります`);
+      else if (seen.has(r)) errors.push(p + `related の ${r} が重複しています`);
+      seen.add(r);
+    });
   });
   return errors;
 }

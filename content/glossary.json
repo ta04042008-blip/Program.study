@@ -44,6 +44,10 @@
       "description": "値に名前をつけて保存しておく箱。`let` で宣言すると、あとから中身を入れ替えられる。",
       "lessons": [
         "js-basics/02-variables"
+      ],
+      "related": [
+        "constant",
+        "scope"
       ]
     },
     {
@@ -53,6 +57,9 @@
       "description": "`const` で宣言した、別の値を代入し直せない変数。変更しない値には基本的に `const` を使う。",
       "lessons": [
         "js-basics/02-variables"
+      ],
+      "related": [
+        "variable"
       ]
     },
     {
@@ -71,6 +78,11 @@
       "description": "処理をひとまとめにして名前をつけたもの。`関数名()` で何度でも呼び出せる。",
       "lessons": [
         "js-basics/03-functions"
+      ],
+      "related": [
+        "argument",
+        "return-value",
+        "arrow-function"
       ]
     },
     {
@@ -80,6 +92,11 @@
       "description": "関数を呼び出すときに `( )` の中で渡す値。関数の中では引数の名前で使える。",
       "lessons": [
         "js-basics/03-functions"
+      ],
+      "related": [
+        "function",
+        "default-parameter",
+        "rest-parameter"
       ]
     },
     {
@@ -89,6 +106,9 @@
       "description": "関数が `return` で呼び出し元に返す値。`console.log` は表示するだけで値を返さない。",
       "lessons": [
         "js-basics/03-functions"
+      ],
+      "related": [
+        "function"
       ]
     },
     {
@@ -126,6 +146,11 @@
       "description": "同じ処理を何度も実行すること。`for` 文は「初期化; 条件; 更新」の3つで回数を制御する。",
       "lessons": [
         "js-basics/05-loops"
+      ],
+      "related": [
+        "infinite-loop",
+        "while",
+        "break"
       ]
     },
     {
@@ -135,6 +160,10 @@
       "description": "条件がいつまでも true のままで終わらない繰り返し。このサイトでは一定時間で実行を打ち切る。",
       "lessons": [
         "js-basics/05-loops"
+      ],
+      "related": [
+        "loop",
+        "while"
       ]
     },
     {
@@ -145,6 +174,11 @@
       "lessons": [
         "js-basics/06-arrays",
         "js-basics/09-array-methods"
+      ],
+      "related": [
+        "index",
+        "2d-array",
+        "spread-syntax"
       ]
     },
     {
@@ -155,6 +189,9 @@
       "lessons": [
         "js-basics/06-arrays",
         "js-basics/08-strings"
+      ],
+      "related": [
+        "array"
       ]
     },
     {
@@ -166,6 +203,11 @@
         "js-basics/07-objects",
         "js-intermediate/01-destructuring",
         "js-intermediate/05-array-methods"
+      ],
+      "related": [
+        "property",
+        "method",
+        "json"
       ]
     },
     {
@@ -175,6 +217,9 @@
       "description": "オブジェクトが持つ値。`オブジェクト.キー` で読み書きできる。",
       "lessons": [
         "js-basics/07-objects"
+      ],
+      "related": [
+        "object"
       ]
     },
     {
@@ -187,6 +232,10 @@
         "js-basics/09-array-methods",
         "js-intermediate/03-classes",
         "js-intermediate/05-array-methods"
+      ],
+      "related": [
+        "object",
+        "method-chain"
       ]
     },
     {
@@ -232,6 +281,10 @@
       "description": "`while (条件) { }` の形で、条件が true の間だけ繰り返す文。回数が前もってわからない繰り返しに使う。",
       "lessons": [
         "js-basics/11-while"
+      ],
+      "related": [
+        "loop",
+        "break"
       ]
     },
     {
@@ -241,6 +294,9 @@
       "description": "繰り返しをその場で終了する命令。探しものが見つかったときなどに使う。似たものに、今回だけ飛ばして次の回へ進む `continue` がある。",
       "lessons": [
         "js-basics/11-while"
+      ],
+      "related": [
+        "loop"
       ]
     },
     {
@@ -259,6 +315,10 @@
       "description": "`throw new Error(\"メッセージ\")` の形で、自分でエラーを発生させる命令。投げられた時点で関数の残りの処理は実行されない。",
       "lessons": [
         "js-basics/12-errors"
+      ],
+      "related": [
+        "try-catch",
+        "finally"
       ]
     },
     {
@@ -269,6 +329,10 @@
       "lessons": [
         "js-basics/12-errors",
         "js-intermediate/09-error-classes"
+      ],
+      "related": [
+        "throw",
+        "finally"
       ]
     },
     {
@@ -279,6 +343,9 @@
       "lessons": [
         "js-basics/10-scope",
         "js-basics/13-practice"
+      ],
+      "related": [
+        "debug"
       ]
     },
     {
@@ -288,6 +355,9 @@
       "description": "バグを見つけて直す作業。`console.log` で途中の値を表示して確かめるのが基本の方法。",
       "lessons": [
         "js-basics/13-practice"
+      ],
+      "related": [
+        "bug"
       ]
     },
     {
@@ -344,6 +414,9 @@
       "lessons": [
         "algorithms/01-linear-search",
         "algorithms/10-bfs"
+      ],
+      "related": [
+        "complexity"
       ]
     },
     {
@@ -353,6 +426,9 @@
       "description": "配列の先頭から順番に1つずつ比べて、目的の値を探すアルゴリズム。",
       "lessons": [
         "algorithms/01-linear-search"
+      ],
+      "related": [
+        "binary-search"
       ]
     },
     {
@@ -368,6 +444,9 @@
         "algorithms/08-selection-sort",
         "algorithms/09-merge-sort",
         "algorithms/11-dp"
+      ],
+      "related": [
+        "algorithm"
       ]
     },
     {
@@ -391,6 +470,13 @@
         "js-intermediate/05-array-methods",
         "algorithms/08-selection-sort",
         "algorithms/09-merge-sort"
+      ],
+      "related": [
+        "compare-function",
+        "bubble-sort",
+        "insertion-sort",
+        "selection-sort",
+        "merge-sort"
       ]
     },
     {
@@ -400,6 +486,9 @@
       "description": "となり同士を比べて順番が逆なら入れ替える、をくり返して並べ替えるソートのアルゴリズム。",
       "lessons": [
         "algorithms/03-bubble-sort"
+      ],
+      "related": [
+        "sort"
       ]
     },
     {
@@ -412,6 +501,12 @@
         "algorithms/09-merge-sort",
         "algorithms/11-dp",
         "algorithms/12-dfs"
+      ],
+      "related": [
+        "base-case",
+        "memoization",
+        "backtracking",
+        "hanoi"
       ]
     },
     {
@@ -421,6 +516,9 @@
       "description": "再帰で、それ以上自分自身を呼び出さずに答えを返す条件。これがないと関数が止まらなくなる。",
       "lessons": [
         "algorithms/04-recursion"
+      ],
+      "related": [
+        "recursion"
       ]
     },
     {
@@ -431,6 +529,10 @@
       "lessons": [
         "algorithms/05-binary-search",
         "algorithms/23-binary-search-answer"
+      ],
+      "related": [
+        "linear-search",
+        "complexity"
       ]
     },
     {
@@ -440,6 +542,9 @@
       "description": "並べ終わった部分の正しい位置に、次の値を 1 つずつ差し込んでいくソートのアルゴリズム。ほとんど並んでいるデータに強い。",
       "lessons": [
         "algorithms/06-insertion-sort"
+      ],
+      "related": [
+        "sort"
       ]
     },
     {
@@ -449,6 +554,9 @@
       "description": "オブジェクトのプロパティや配列の要素を、まとめて取り出して変数に入れる書き方。const { name } = user; や const [a, b] = list; のように書く。",
       "lessons": [
         "js-intermediate/01-destructuring"
+      ],
+      "related": [
+        "spread-syntax"
       ]
     },
     {
@@ -458,6 +566,10 @@
       "description": "配列やオブジェクトの前に ... を付けて、中身を 1 つずつ広げる書き方。元を変えずにコピーやつなげた新しい配列・オブジェクトを作れる。",
       "lessons": [
         "js-intermediate/02-spread"
+      ],
+      "related": [
+        "rest-parameter",
+        "shallow-copy"
       ]
     },
     {
@@ -467,6 +579,9 @@
       "description": "関数の引数の最後に ...名前 と書き、渡された残りの引数を配列にまとめて受け取るしくみ。",
       "lessons": [
         "js-intermediate/02-spread"
+      ],
+      "related": [
+        "spread-syntax"
       ]
     },
     {
@@ -477,6 +592,12 @@
       "lessons": [
         "js-intermediate/03-classes",
         "js-intermediate/11-inheritance"
+      ],
+      "related": [
+        "instance",
+        "constructor",
+        "inheritance",
+        "accessor"
       ]
     },
     {
@@ -486,6 +607,9 @@
       "description": "クラスから new で作られた、実際のオブジェクト。同じクラスのインスタンスでも、プロパティの値はそれぞれ別々に持つ。",
       "lessons": [
         "js-intermediate/03-classes"
+      ],
+      "related": [
+        "class"
       ]
     },
     {
@@ -495,6 +619,9 @@
       "description": "new でインスタンスを作るときに自動で呼ばれる特別なメソッド（constructor）。最初の状態を準備するのに使う。",
       "lessons": [
         "js-intermediate/03-classes"
+      ],
+      "related": [
+        "class"
       ]
     },
     {
@@ -504,6 +631,11 @@
       "description": "結果が出るまで時間のかかる処理を、終わるのを待たずに先へ進め、終わったときに続きを実行するしくみ。setTimeout やデータの読み込みなど。",
       "lessons": [
         "js-intermediate/04-async"
+      ],
+      "related": [
+        "promise",
+        "async-await",
+        "callback"
       ]
     },
     {
@@ -513,6 +645,10 @@
       "description": "「処理が終わったら結果を渡す」という約束を表すオブジェクト。成功すると resolve、失敗すると reject され、then や await で結果を受け取る。",
       "lessons": [
         "js-intermediate/04-async"
+      ],
+      "related": [
+        "async-await",
+        "asynchronous"
       ]
     },
     {
@@ -522,6 +658,10 @@
       "description": "async を付けた関数の中で await を使うと、Promise が解決するまで待ってから結果を受け取れる。非同期処理を上から順番に読める形で書ける。",
       "lessons": [
         "js-intermediate/04-async"
+      ],
+      "related": [
+        "promise",
+        "async-generator"
       ]
     },
     {
@@ -540,6 +680,9 @@
       "description": "条件 ? A : B の形で、条件が true なら A、false なら B の値になる演算子。三項演算子とも呼ぶ。",
       "lessons": [
         "js-intermediate/06-conditional-operators"
+      ],
+      "related": [
+        "conditional"
       ]
     },
     {
@@ -549,6 +692,9 @@
       "description": "a ?? b の形で、a が null か undefined のときだけ b になる演算子。0 や空文字はそのまま残る。",
       "lessons": [
         "js-intermediate/06-conditional-operators"
+      ],
+      "related": [
+        "optional-chaining"
       ]
     },
     {
@@ -558,6 +704,9 @@
       "description": "a?.b の形で、a が null か undefined ならエラーにせず undefined を返してたどるのをやめる書き方。",
       "lessons": [
         "js-intermediate/06-conditional-operators"
+      ],
+      "related": [
+        "nullish-coalescing"
       ]
     },
     {
@@ -567,6 +716,11 @@
       "description": "Document Object Model の略。ブラウザが HTML を読み込んで作る、JavaScript から操作できるページの姿。DOM を書き換えると画面の表示が変わる。",
       "lessons": [
         "dom-basics/01-select"
+      ],
+      "related": [
+        "element",
+        "selector",
+        "event"
       ]
     },
     {
@@ -577,6 +731,9 @@
       "lessons": [
         "dom-basics/01-select",
         "dom-basics/03-create"
+      ],
+      "related": [
+        "dom"
       ]
     },
     {
@@ -586,6 +743,9 @@
       "description": "どの要素を選ぶかを表す書き方。`#title` は id、`.item` は class、`button` はタグ名で選ぶ。CSS と同じ書き方。",
       "lessons": [
         "dom-basics/01-select"
+      ],
+      "related": [
+        "dom"
       ]
     },
     {
@@ -595,6 +755,10 @@
       "description": "クリックや入力など、ページで起きる出来事。`addEventListener` で、イベントが起きたときに実行する関数を登録する。",
       "lessons": [
         "dom-basics/02-events"
+      ],
+      "related": [
+        "dom",
+        "callback"
       ]
     },
     {
@@ -623,6 +787,10 @@
       "lessons": [
         "js-intermediate/09-error-classes",
         "js-intermediate/11-inheritance"
+      ],
+      "related": [
+        "class",
+        "override"
       ]
     },
     {
@@ -632,6 +800,9 @@
       "description": "`try...catch` のあとに付けるブロック。エラーが起きても起きなくても、return したときも、必ず最後に実行される。後片付けに使う。",
       "lessons": [
         "js-intermediate/09-error-classes"
+      ],
+      "related": [
+        "try-catch"
       ]
     },
     {
@@ -641,6 +812,9 @@
       "description": "残りの中から最小値を探して先頭と入れかえる、をくり返すソートのアルゴリズム。比べる回数は並びによらず一定だが、入れかえは少ない。",
       "lessons": [
         "algorithms/08-selection-sort"
+      ],
+      "related": [
+        "sort"
       ]
     },
     {
@@ -650,6 +824,10 @@
       "description": "配列を半分に分けてそれぞれを並べ替え、並んだ 2 つを合わせる（マージ）ことをくり返すソートのアルゴリズム。比べる回数は多くても約 n × log₂ n 回で、データが多くても速い。",
       "lessons": [
         "algorithms/09-merge-sort"
+      ],
+      "related": [
+        "sort",
+        "divide-and-conquer"
       ]
     },
     {
@@ -660,6 +838,10 @@
       "lessons": [
         "algorithms/09-merge-sort",
         "algorithms/05-binary-search"
+      ],
+      "related": [
+        "merge-sort",
+        "recursion"
       ]
     },
     {
@@ -669,6 +851,10 @@
       "description": "キーと値の組を集める入れ物。`set` で追加、`get` で取り出し、`has` であるか調べる。キーには文字列以外の値も使え、追加した順を保つ。",
       "lessons": [
         "js-intermediate/10-map-set"
+      ],
+      "related": [
+        "set",
+        "hash-table"
       ]
     },
     {
@@ -678,6 +864,10 @@
       "description": "同じ値を 1 つしか持たない入れ物。`[...new Set(配列)]` で重複を取り除ける。`has` で含まれているかを速く調べられる。",
       "lessons": [
         "js-intermediate/10-map-set"
+      ],
+      "related": [
+        "map",
+        "set-operations"
       ]
     },
     {
@@ -687,6 +877,9 @@
       "description": "子クラスで、親クラスと同じ名前のメソッドを書き直すこと。親のメソッドは `super.メソッド名()` で呼び出せる。",
       "lessons": [
         "js-intermediate/11-inheritance"
+      ],
+      "related": [
+        "inheritance"
       ]
     },
     {
@@ -697,6 +890,10 @@
       "lessons": [
         "algorithms/10-bfs",
         "algorithms/12-dfs"
+      ],
+      "related": [
+        "dfs",
+        "graph"
       ]
     },
     {
@@ -719,6 +916,12 @@
         "algorithms/13-greedy",
         "algorithms/33-knapsack",
         "algorithms/34-lcs"
+      ],
+      "related": [
+        "memoization",
+        "knapsack",
+        "edit-distance",
+        "lcs"
       ]
     },
     {
@@ -728,6 +931,10 @@
       "description": "関数が一度計算した答えを覚えておき、同じ引数で呼ばれたら計算せずに覚えた答えを返す工夫。",
       "lessons": [
         "algorithms/11-dp"
+      ],
+      "related": [
+        "dynamic-programming",
+        "recursion"
       ]
     },
     {
@@ -746,6 +953,11 @@
       "description": "1 つの方向に行けるところまで進み、行き止まりになったら戻って別の方向を調べる探索の方法。再帰で短く書け、つながっている範囲をすべてたどるのに向いている。",
       "lessons": [
         "algorithms/12-dfs"
+      ],
+      "related": [
+        "bfs",
+        "graph",
+        "backtracking"
       ]
     },
     {
@@ -764,6 +976,9 @@
       "description": "その時点でいちばん良さそうなものを選び続けるアルゴリズムの考え方。単純で速いが、問題によっては最善の答えにならない。",
       "lessons": [
         "algorithms/13-greedy"
+      ],
+      "related": [
+        "dynamic-programming"
       ]
     },
     {
@@ -791,6 +1006,9 @@
       "description": "配列や文字列の両端などに 2 つの位置を置き、条件に合わせて内側へ動かしながら調べる方法。回文の判定などで、くらべる回数を少なくできる。",
       "lessons": [
         "algorithms/15-strings"
+      ],
+      "related": [
+        "sliding-window"
       ]
     },
     {
@@ -800,6 +1018,9 @@
       "description": "ある数までの素数をまとめて求める方法。小さい素数から順に、その倍数を「素数ではない」と消していき、残った数が素数になる。",
       "lessons": [
         "algorithms/16-primes"
+      ],
+      "related": [
+        "euclid"
       ]
     },
     {
@@ -818,6 +1039,9 @@
       "description": "2 つの数の最大公約数を求める方法。「a と b の最大公約数は、b と a を b で割った余りの最大公約数と同じ」をくり返し、余りが 0 になったときの割る数が答えになる。",
       "lessons": [
         "algorithms/17-gcd"
+      ],
+      "related": [
+        "sieve"
       ]
     },
     {
@@ -836,6 +1060,10 @@
       "description": "function* で作る、値を 1 つずつ作って渡せる関数。yield で値を渡して止まり、次の値を求められると続きから動く。終わりのない並びも表せる。",
       "lessons": [
         "js-intermediate/20-generators"
+      ],
+      "related": [
+        "iterator",
+        "async-generator"
       ]
     },
     {
@@ -845,6 +1073,9 @@
       "description": "配列の先頭から i 個目までの合計を並べたもの。先に作っておくと、どの区間の合計も引き算 1 回で求められる。",
       "lessons": [
         "algorithms/18-prefix-sum"
+      ],
+      "related": [
+        "sliding-window"
       ]
     },
     {
@@ -863,6 +1094,9 @@
       "description": "next() を呼ぶたびに { value, done } を返し、値を 1 つずつ取り出せるオブジェクト。for...of やスプレッド構文は、[Symbol.iterator]() が返すイテレータを使って値を取り出している。",
       "lessons": [
         "js-intermediate/21-iterators"
+      ],
+      "related": [
+        "generator"
       ]
     },
     {
@@ -881,6 +1115,10 @@
       "description": "配列の連続した区間を、右端を進めて伸ばし、左端を進めて縮めながら調べる方法。区間を動かすたびに、入ってくる数と出ていく数だけを計算するので、手間が配列の長さに比例する。",
       "lessons": [
         "algorithms/22-sliding-window"
+      ],
+      "related": [
+        "two-pointers",
+        "prefix-sum"
       ]
     },
     {
@@ -890,6 +1128,12 @@
       "description": "もの（頂点）と、もののあいだのつながり（辺）でできた形。駅と路線、友だちのつながりなどを表せる。棒グラフなどのグラフとは別のもの。",
       "lessons": [
         "algorithms/24-graph"
+      ],
+      "related": [
+        "adjacency-list",
+        "weighted-graph",
+        "bfs",
+        "dfs"
       ]
     },
     {
@@ -899,6 +1143,9 @@
       "description": "グラフの表し方の一つ。頂点ごとに、辺でつながっている頂点（となり）の一覧を持たせる。",
       "lessons": [
         "algorithms/24-graph"
+      ],
+      "related": [
+        "graph"
       ]
     },
     {
@@ -908,6 +1155,9 @@
       "description": "親がいつも子以下になるように値を並べた木の形の入れ物。配列 1 つで表せ、いちばん小さい値の取り出しと値の追加を、木の高さ分の手間でできる。優先度つきキューに使う。",
       "lessons": [
         "algorithms/25-heap"
+      ],
+      "related": [
+        "priority-queue"
       ]
     },
     {
@@ -917,6 +1167,10 @@
       "description": "値を入れることと、いちばん小さい（優先度の高い）値を取り出すことをくり返す入れ物。二分ヒープで作ることが多い。",
       "lessons": [
         "algorithms/25-heap"
+      ],
+      "related": [
+        "heap",
+        "dijkstra"
       ]
     },
     {
@@ -926,6 +1180,10 @@
       "description": "重みつきグラフで、スタートからの最短の距離（時間）を求める方法。いちばん早く着ける頂点から順に確定させる。優先度つきキューを使うと速い。重みが負の辺があると使えない。",
       "lessons": [
         "algorithms/26-dijkstra"
+      ],
+      "related": [
+        "weighted-graph",
+        "priority-queue"
       ]
     },
     {
@@ -935,6 +1193,10 @@
       "description": "辺ごとに、距離や時間などの数（重み）がついたグラフ。",
       "lessons": [
         "algorithms/26-dijkstra"
+      ],
+      "related": [
+        "dijkstra",
+        "minimum-spanning-tree"
       ]
     },
     {
@@ -944,6 +1206,9 @@
       "description": "2 つの集まりから、両方にあるもの（共通部分）、どちらかにあるもの（和）、片方にだけあるもの（差）などを求める計算。JavaScript では Set と has を使うと速く書ける。",
       "lessons": [
         "js-intermediate/26-set-operations"
+      ],
+      "related": [
+        "set"
       ]
     },
     {
@@ -963,6 +1228,9 @@
       "lessons": [
         "algorithms/28-union-find",
         "algorithms/32-mst"
+      ],
+      "related": [
+        "kruskal"
       ]
     },
     {
@@ -981,6 +1249,10 @@
       "description": "async function* で作る関数。中で await で待ってから yield で値を渡せる。for await...of で、届いた値を 1 つずつ取り出す。",
       "lessons": [
         "js-intermediate/27-async-iteration"
+      ],
+      "related": [
+        "generator",
+        "async-await"
       ]
     },
     {
@@ -990,6 +1262,9 @@
       "description": "浅いコピーは、いちばん外側のオブジェクトや配列だけを新しく作るコピー（中のオブジェクトは元と同じものを指す）。深いコピーは、中の中まですべて新しく作るコピー。",
       "lessons": [
         "js-intermediate/28-copy"
+      ],
+      "related": [
+        "spread-syntax"
       ]
     },
     {
@@ -999,6 +1274,10 @@
       "description": "文字列 a を b にするのに必要な、1 文字の追加・削除・置きかえの最少の回数。2 つの文字列がどれくらい違うかを表す。2 次元の表を使った動的計画法で求められる。",
       "lessons": [
         "algorithms/31-edit-distance"
+      ],
+      "related": [
+        "lcs",
+        "dynamic-programming"
       ]
     },
     {
@@ -1008,6 +1287,10 @@
       "description": "グラフの全部の点を、輪のない辺で、費用の合計が最小になるようにつないだもの。点が n 個なら辺は n − 1 本。",
       "lessons": [
         "algorithms/32-mst"
+      ],
+      "related": [
+        "kruskal",
+        "weighted-graph"
       ]
     },
     {
@@ -1017,6 +1300,11 @@
       "description": "最小全域木を作る方法の 1 つ。辺を費用の安い順に見て、輪にならない辺だけを選ぶ。輪になるかは Union-Find で調べる。",
       "lessons": [
         "algorithms/32-mst"
+      ],
+      "related": [
+        "minimum-spanning-tree",
+        "union-find",
+        "greedy"
       ]
     },
     {
@@ -1026,6 +1314,9 @@
       "description": "重さの上限の中で、品物の価値の合計が最大になる選び方を求める問題。重さごとの最大の価値を表に覚える動的計画法で解ける。",
       "lessons": [
         "algorithms/33-knapsack"
+      ],
+      "related": [
+        "dynamic-programming"
       ]
     },
     {
@@ -1035,6 +1326,10 @@
       "description": "Unicode で 1 つ 1 つの文字に決められた番号。'A' は 65、'あ' は 12354。codePointAt で文字から番号を、String.fromCodePoint で番号から文字を得られる。",
       "lessons": [
         "js-intermediate/30-unicode"
+      ],
+      "related": [
+        "surrogate-pair",
+        "string"
       ]
     },
     {
@@ -1044,6 +1339,9 @@
       "description": "UTF-16 で、絵文字など番号の大きい文字を 2 つの単位の組で表したもの。そのため length では 2 文字と数えられる。for...of やスプレッドを使うと 1 文字として扱える。",
       "lessons": [
         "js-intermediate/30-unicode"
+      ],
+      "related": [
+        "code-point"
       ]
     },
     {
@@ -1053,6 +1351,10 @@
       "description": "2 つの文字列から、順番を変えずに文字を消して作れる共通の文字列のうち、一番長いもの。LCS とも呼ぶ。2 次元の表を使う動的計画法で求められる。",
       "lessons": [
         "algorithms/34-lcs"
+      ],
+      "related": [
+        "edit-distance",
+        "dynamic-programming"
       ]
     }
   ]

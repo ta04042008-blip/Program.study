@@ -913,7 +913,12 @@
         if (i) links.appendChild(document.createTextNode('、'));
         links.appendChild(el('a', { href: lessonHref(ref), text: ref.title }));
       });
-      var dd = el('dd', {}, [desc, links]);
+      var related = (t.related || []).length ? el('p', { className: 'term-related' }, [el('span', { className: 'muted', text: '関連する用語: ' })]) : null;
+      (t.related || []).forEach(function (r, i) {
+        if (i) related.appendChild(document.createTextNode('、'));
+        related.appendChild(el('a', { href: '#' + encodeURIComponent(r.id), text: r.term }));
+      });
+      var dd = el('dd', {}, [desc, links, related]);
       var row = rowFor(t.reading);
       row.dl.appendChild(dt);
       row.dl.appendChild(dd);
@@ -938,10 +943,18 @@
     }
     search.addEventListener('input', filter);
     filter();
-    if (location.hash) {
+    // #term-id (from lessons, search and 関連する用語) highlights that term; a filter hiding it is cleared.
+    function showHash() {
+      if (!location.hash) return;
       var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) { target.classList.add('highlight'); target.scrollIntoView(); }
+      if (!target || target.tagName !== 'DT') return;
+      if (target.hidden) { search.value = ''; filter(); }
+      Array.prototype.forEach.call(list.querySelectorAll('dt.highlight'), function (d) { d.classList.remove('highlight'); });
+      target.classList.add('highlight');
+      target.scrollIntoView();
     }
+    window.addEventListener('hashchange', showHash);
+    showHash();
   }
 
   function renderLessonTerms(courseId, lessonId) {

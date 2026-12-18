@@ -81,7 +81,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/app.js          画面ロジック（進捗は localStorage に保存）
   manifest.webmanifest / icons/  ホーム画面に追加するための設定とアイコン
   sw.js              Service Worker（オフライン対応。build.mjs がバージョンと事前キャッシュ一覧を埋め込む）
-content/glossary.json                           用語集（lessons で関連レッスンを "<course>/<lesson>" 形式で参照）
+content/glossary.json                           用語集（lessons で関連レッスンを "<course>/<lesson>" 形式で、related で関連する用語を用語 ID で参照）
 content/courses/<course>/course.json            コース定義（lessons の順番が表示順。prerequisites で前提コース ID を指定）
 content/courses/<course>/lessons/<id>/          レッスン 1 件
   meta.json  body.md  exercise.md  starter.js  solution.js

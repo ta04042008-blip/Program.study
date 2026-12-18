@@ -535,6 +535,19 @@ try {
     await page.locator('#terms-list a', { hasText: withLesson.term }).click();
     await page.waitForSelector('#glossary-list dt.highlight');
     check((await page.locator('#glossary-list dt.highlight').getAttribute('id')) === withLesson.id, 'lesson term links back to the highlighted glossary entry');
+    const withRelated = glossary.terms.find((t) => t.related.length && t.term.indexOf(t.related[0].term) === -1 && t.related[0].term.indexOf(t.term) === -1);
+    check(!!withRelated, 'some terms have related terms');
+    await page.goto(base + 'glossary.html');
+    await page.waitForSelector('#glossary-list dt');
+    check(await page.locator('#glossary-list .term-related a').count() === glossary.terms.reduce((n, t) => n + t.related.length, 0), 'every related term is linked');
+    await page.fill('#glossary-search', withRelated.term);
+    const rel = withRelated.related[0];
+    const relDt = page.locator(`dt[id="${rel.id}"]`);
+    const hiddenBefore = !(await relDt.isVisible());
+    await page.locator(`dt[id="${withRelated.id}"] + dd .term-related a`, { hasText: rel.term }).first().click();
+    await page.waitForSelector(`dt[id="${rel.id}"].highlight`, { timeout: 3000 }).catch(() => {});
+    check(await relDt.isVisible() && (await relDt.getAttribute('class') || '').includes('highlight'), 'a related term link shows and highlights that term' + (hiddenBefore ? ' (the filter is cleared)' : ''));
+    check(await page.locator('#glossary-list dt.highlight').count() === 1, 'only one term is highlighted at a time');
   }
 
   console.log('Site search');
