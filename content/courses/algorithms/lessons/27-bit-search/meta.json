@@ -1,0 +1,91 @@
+{
+  "id": "27-bit-search",
+  "title": "ビット全探索：選ぶ・選ばないを全部ためす",
+  "status": "published",
+  "objectives": [
+    "選び方を 2 進数のビットで表し、0〜2^n−1 の数で全部の選び方を調べられる",
+    "<< と & を使って、i 番目を選ぶかどうかを判定できる",
+    "ビット全探索の手間が 2^n で増えることを説明できる"
+  ],
+  "introduces": ["bitwise"],
+  "quiz": [
+    {
+      "question": "品物が 4 つのとき、選び方（何も選ばないを含む）は何通り？",
+      "choices": [
+        "16 通り",
+        "8 通り",
+        "24 通り"
+      ],
+      "answer": 0,
+      "explanation": "4 つそれぞれに「選ぶ・選ばない」の 2 通りがあるので、2 × 2 × 2 × 2 = 16 通りです。24 通りは 4 つの並べ方（順列）の数です。"
+    },
+    {
+      "question": "mask = 6（2 進数で 110）のとき、items = [\"A\", \"B\", \"C\"] で選ぶのは？",
+      "choices": [
+        "B と C",
+        "A と B",
+        "A と C"
+      ],
+      "answer": 0,
+      "explanation": "右から 0 番目（A）が 0、1 番目（B）が 1、2 番目（C）が 1 なので、B と C を選びます。"
+    },
+    {
+      "question": "(mask & (1 << i)) !== 0 が調べているのは？",
+      "choices": [
+        "mask の i 番目のビットが 1 かどうか",
+        "mask が i より大きいかどうか",
+        "mask と i が両方 0 でないかどうか"
+      ],
+      "answer": 0,
+      "explanation": "1 << i は i 番目のビットだけが 1 の数です。& で、mask のそのビットだけを取り出しています。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "全部の選び方",
+      "hints": [
+        "内側に for (let i = 0; i < items.length; i++) のループを書き、(mask & (1 << i)) !== 0 なら chosen.push(items[i]); とします。",
+        "内側のループのあとで result.push(chosen); をします。"
+      ],
+      "tests": [
+        {
+          "name": "3 つから選ぶ",
+          "code": "assert.deepEqual(allSubsets([\"A\", \"B\", \"C\"]), [[], [\"A\"], [\"B\"], [\"A\", \"B\"], [\"C\"], [\"A\", \"C\"], [\"B\", \"C\"], [\"A\", \"B\", \"C\"]]);"
+        },
+        {
+          "name": "1 つ・0 個",
+          "code": "assert.deepEqual(allSubsets([7]), [[], [7]]); assert.deepEqual(allSubsets([]), [[]]);"
+        },
+        {
+          "name": "選び方は 2 の n 乗通り",
+          "code": "const r = allSubsets([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); assert.equal(r.length, 1024); assert.deepEqual(r[1023], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); assert.deepEqual(r[5], [1, 3]);"
+        }
+      ]
+    },
+    {
+      "title": "重さの上限の中で値段を最大に",
+      "hints": [
+        "内側の for で (mask & (1 << i)) !== 0 なら weight += items[i].weight; value += items[i].value; とします。",
+        "内側のループのあとで、weight <= limit && value > best なら best = value; とします。"
+      ],
+      "tests": [
+        {
+          "name": "いちばん高い組み合わせ",
+          "code": "const items = [{ weight: 3, value: 30 }, { weight: 4, value: 50 }, { weight: 2, value: 15 }]; assert.equal(bestValue(items, 6), 65); assert.equal(bestValue(items, 7), 80); assert.equal(bestValue(items, 9), 95);"
+        },
+        {
+          "name": "何も入らない",
+          "code": "assert.equal(bestValue([{ weight: 5, value: 10 }], 4), 0); assert.equal(bestValue([], 10), 0);"
+        },
+        {
+          "name": "重いものを 1 つより、軽いものをいくつか",
+          "code": "const items = [{ weight: 10, value: 60 }, { weight: 4, value: 25 }, { weight: 3, value: 20 }, { weight: 3, value: 20 }]; assert.equal(bestValue(items, 10), 65);"
+        },
+        {
+          "name": "20 個でも答えが出る",
+          "code": "const items = []; for (let i = 1; i <= 20; i++) { items.push({ weight: i, value: i * i }); } assert.equal(bestValue(items, 20), 400); assert.equal(bestValue(items, 210), 2870);"
+        }
+      ]
+    }
+  ]
+}

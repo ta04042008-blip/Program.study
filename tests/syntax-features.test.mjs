@@ -204,3 +204,11 @@ test('array-create: Array.from / fill / flat', () => {
   assert.ok(detectFeatures('const all = grid.flat();').includes('array-create'));
   assert.ok(!detectFeatures('const fill = 1; const flatten = 2; arr.flatMap').includes('array-create'));
 });
+
+test('bitwise: shifts, & and |, but not && or ||', () => {
+  assert.ok(detectFeatures('const all = 1 << n;').includes('bitwise'));
+  assert.ok(detectFeatures('if (mask & (1 << i)) {}').includes('bitwise'));
+  assert.ok(detectFeatures('const half = x >> 1;').includes('bitwise'));
+  assert.ok(detectFeatures('const both = a | b;').includes('bitwise'));
+  assert.ok(!detectFeatures('if (a && b || c) {} const s = "x & y | z";').includes('bitwise'));
+});

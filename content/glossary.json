@@ -943,6 +943,15 @@
       "lessons": [
         "js-intermediate/26-set-operations"
       ]
+    },
+    {
+      "id": "bit-search",
+      "term": "ビット全探索",
+      "reading": "びっとぜんたんさく",
+      "description": "いくつかのものから「選ぶ・選ばない」のすべての組み合わせを、0 から 2 の n 乗 − 1 までの数のビット（2 進数のけた）で表して、順に調べる方法。",
+      "lessons": [
+        "algorithms/27-bit-search"
+      ]
     }
   ]
 }

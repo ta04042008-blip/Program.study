@@ -125,6 +125,7 @@
 - レッスン「総合演習 5：成績表を作る」（js-intermediate/25-practice-gradebook）。クラス・Map・sort（2 段階の順番）・文字列の整形を組み合わせる 3 演習
 - レッスン「ダイクストラ法：いちばん早い行き方を探す」（algorithms/26-dijkstra）。用語集に「ダイクストラ法」「重みつきグラフ」
 - レッスン「Set で集合演算：共通部分・和・差」（js-intermediate/26-set-operations）。用語集に「集合演算」
+- レッスン「ビット全探索：選ぶ・選ばないを全部ためす」（algorithms/27-bit-search）。文法 ID bitwise（<< / >> / & / |）を追加。用語集に「ビット全探索」
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）
