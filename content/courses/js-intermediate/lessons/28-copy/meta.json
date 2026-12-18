@@ -1,0 +1,87 @@
+{
+  "id": "28-copy",
+  "title": "オブジェクトのコピー：浅いコピーと深いコピー",
+  "status": "published",
+  "objectives": [
+    "代入では同じものを指すだけで、コピーにならないことを説明できる",
+    "スプレッドで浅いコピーを作り、中の配列も作り直して元を変えない関数を書ける",
+    "再帰で深いコピーを作れる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "const b = a; のあと b.x = 1; とすると、a.x は？",
+      "choices": [
+        "1 になる（a と b は同じオブジェクトを指す）",
+        "変わらない（b は a のコピー）",
+        "エラーになる"
+      ],
+      "answer": 0,
+      "explanation": "オブジェクトの代入はコピーを作りません。a と b は同じ 1 つのオブジェクトです。"
+    },
+    {
+      "question": "const c = { ...post }; のあと c.tags.push(\"x\") とすると、post.tags は？",
+      "choices": [
+        "\"x\" が追加される（tags は同じ配列のまま）",
+        "変わらない",
+        "空になる"
+      ],
+      "answer": 0,
+      "explanation": "スプレッドは浅いコピーです。外側のオブジェクトは新しくなりますが、中の tags 配列は元と同じものです。"
+    },
+    {
+      "question": "JSON.parse(JSON.stringify(値)) で深いコピーを作るときの注意は？",
+      "choices": [
+        "関数や undefined、Date などはそのまま写せない",
+        "数字が文字列になる",
+        "配列が使えない"
+      ],
+      "answer": 0,
+      "explanation": "JSON で表せないもの（関数・undefined など）は消えたり、Date は文字列になったりします。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "元を変えずにタグを足す",
+      "hints": [
+        "新しい記事は { ...post, tags: [...post.tags, tag] } で作れます。",
+        "post.tags.includes(tag) なら、{ ...post, tags: [...post.tags] } を返します。"
+      ],
+      "tests": [
+        {
+          "name": "タグを足した新しい記事",
+          "code": "const post = { title: \"日記\", tags: [\"js\"] }; const next = addTag(post, \"css\"); assert.deepEqual(next, { title: \"日記\", tags: [\"js\", \"css\"] });"
+        },
+        {
+          "name": "元の記事と tags は変えない",
+          "code": "const tags = [\"js\"]; const post = { title: \"日記\", tags }; const next = addTag(post, \"css\"); assert.deepEqual(post, { title: \"日記\", tags: [\"js\"] }); assert.ok(next !== post, '新しいオブジェクトを返しましょう'); assert.ok(next.tags !== tags, 'tags も新しい配列にしましょう');"
+        },
+        {
+          "name": "すでにあるタグは足さない",
+          "code": "const post = { title: \"a\", tags: [\"js\", \"css\"] }; const next = addTag(post, \"js\"); assert.deepEqual(next.tags, [\"js\", \"css\"]); assert.ok(next !== post && next.tags !== post.tags, 'このときも新しいオブジェクトを返しましょう');"
+        }
+      ]
+    },
+    {
+      "title": "深いコピー",
+      "hints": [
+        "配列なら return value.map((item) => deepCopy(item)); です。",
+        "オブジェクトなら const result = {}; として、for (const key of Object.keys(value)) で result[key] = deepCopy(value[key]); とします。"
+      ],
+      "tests": [
+        {
+          "name": "同じ中身の新しい値",
+          "code": "const data = { user: { name: \"Aoi\", tags: [\"a\"] }, scores: [1, [2, 3]] }; const copy = deepCopy(data); assert.deepEqual(copy, data); assert.ok(copy !== data && copy.user !== data.user && copy.user.tags !== data.user.tags && copy.scores[1] !== data.scores[1], '中の中まで新しく作りましょう');"
+        },
+        {
+          "name": "コピーを変えても元は変わらない",
+          "code": "const data = { user: { name: \"Aoi\" }, list: [{ n: 1 }] }; const copy = deepCopy(data); copy.user.name = \"Ren\"; copy.list[0].n = 99; copy.list.push(5); assert.deepEqual(data, { user: { name: \"Aoi\" }, list: [{ n: 1 }] });"
+        },
+        {
+          "name": "そのまま返す値",
+          "code": "assert.equal(deepCopy(5), 5); assert.equal(deepCopy(\"x\"), \"x\"); assert.equal(deepCopy(null), null); assert.equal(deepCopy(undefined), undefined); const f = () => 1; assert.equal(deepCopy(f), f); assert.deepEqual(deepCopy({ a: null, b: undefined }), { a: null, b: undefined });"
+        }
+      ]
+    }
+  ]
+}

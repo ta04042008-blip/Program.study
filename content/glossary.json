@@ -979,6 +979,15 @@
       "lessons": [
         "js-intermediate/27-async-iteration"
       ]
+    },
+    {
+      "id": "shallow-copy",
+      "term": "浅いコピー・深いコピー",
+      "reading": "あさいこぴー",
+      "description": "浅いコピーは、いちばん外側のオブジェクトや配列だけを新しく作るコピー（中のオブジェクトは元と同じものを指す）。深いコピーは、中の中まですべて新しく作るコピー。",
+      "lessons": [
+        "js-intermediate/28-copy"
+      ]
     }
   ]
 }
