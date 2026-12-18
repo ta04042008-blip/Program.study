@@ -934,6 +934,15 @@
       "lessons": [
         "algorithms/26-dijkstra"
       ]
+    },
+    {
+      "id": "set-operations",
+      "term": "集合演算",
+      "reading": "しゅうごうえんざん",
+      "description": "2 つの集まりから、両方にあるもの（共通部分）、どちらかにあるもの（和）、片方にだけあるもの（差）などを求める計算。JavaScript では Set と has を使うと速く書ける。",
+      "lessons": [
+        "js-intermediate/26-set-operations"
+      ]
     }
   ]
 }

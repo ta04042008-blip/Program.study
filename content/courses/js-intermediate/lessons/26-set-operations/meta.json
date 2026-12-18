@@ -1,0 +1,95 @@
+{
+  "id": "26-set-operations",
+  "title": "Set で集合演算：共通部分・和・差",
+  "status": "published",
+  "objectives": [
+    "Set と has を使って、2 つの集まりの共通部分・差を求められる",
+    "Set に全部入れて、重なりのない和を求められる",
+    "includes で調べる方法とくらべて、Set が速い理由を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "a = [1, 2, 3]、b = [2, 3, 4] の共通部分は？",
+      "choices": [
+        "[2, 3]",
+        "[1, 2, 3, 4]",
+        "[1]"
+      ],
+      "answer": 0,
+      "explanation": "両方にあるのは 2 と 3 です。[1, 2, 3, 4] は和、[1] は a から b を引いた差です。"
+    },
+    {
+      "question": "[...new Set([...a, ...b])] で求められるのは？",
+      "choices": [
+        "a と b の和（重なりなし）",
+        "a と b の共通部分",
+        "a にあって b にないもの"
+      ],
+      "answer": 0,
+      "explanation": "両方の要素を全部 Set に入れると、同じ値は 1 つにまとまります。"
+    },
+    {
+      "question": "10 万個ずつの配列で共通部分を求めるとき、b.includes(x) より new Set(b) の has(x) がよいのはなぜ？",
+      "choices": [
+        "includes は毎回 b を先頭から調べるが、Set の has は 1 回ごとにほぼ一定の手間ですむから",
+        "Set のほうが重複を多く残せるから",
+        "includes では文字列を調べられないから"
+      ],
+      "answer": 0,
+      "explanation": "includes を 10 万回使うと、最大で 100 億回くらべます。Set は作るときの手間だけで、そのあとはすぐに調べられます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "共通部分と和",
+      "hints": [
+        "intersection は a.filter((x) => setB.has(x)) で集めてから、[...new Set(...)] で重なりを取ります。",
+        "union は return [...new Set([...a, ...b])]; です。"
+      ],
+      "tests": [
+        {
+          "name": "共通部分",
+          "code": "assert.deepEqual(intersection([\"Aoi\", \"Ren\", \"Mio\"], [\"Ren\", \"Kai\", \"Mio\"]), [\"Ren\", \"Mio\"]); assert.deepEqual(intersection([3, 1, 2], [2, 3]), [3, 2]); assert.deepEqual(intersection([1, 2], [3]), []);"
+        },
+        {
+          "name": "和",
+          "code": "assert.deepEqual(union([\"Aoi\", \"Ren\"], [\"Ren\", \"Kai\"]), [\"Aoi\", \"Ren\", \"Kai\"]); assert.deepEqual(union([], [2, 1]), [2, 1]); assert.deepEqual(union([], []), []);"
+        },
+        {
+          "name": "同じ値は 1 つだけ・元の配列は変えない",
+          "code": "const a = [1, 1, 2, 2]; const b = [2, 2, 1]; assert.deepEqual(intersection(a, b), [1, 2]); assert.deepEqual(union(a, b), [1, 2]); assert.deepEqual(a, [1, 1, 2, 2]); assert.deepEqual(b, [2, 2, 1]);"
+        },
+        {
+          "name": "10 万個ずつでもすぐに終わる",
+          "code": "const a = []; const b = []; for (let i = 0; i < 100000; i++) { a.push(i * 2); b.push(i * 3); } const both = intersection(a, b); assert.equal(both.length, 33334); assert.equal(both[1], 6); assert.equal(union(a, b).length, 166666);"
+        }
+      ]
+    },
+    {
+      "title": "タグの変化",
+      "hints": [
+        "[...afterSet] で after の重なりのない配列ができます。そこから !beforeSet.has(tag) のものを filter すると added です。",
+        "removed は [...beforeSet].filter((tag) => !afterSet.has(tag)) です。return { added, removed }; で返します。"
+      ],
+      "tests": [
+        {
+          "name": "足したタグと消したタグ",
+          "code": "assert.deepEqual(diffTags([\"js\", \"css\", \"html\"], [\"js\", \"react\", \"css\"]), { added: [\"react\"], removed: [\"html\"] });"
+        },
+        {
+          "name": "変わらない・全部変わる",
+          "code": "assert.deepEqual(diffTags([\"a\", \"b\"], [\"b\", \"a\"]), { added: [], removed: [] }); assert.deepEqual(diffTags([\"a\"], [\"x\", \"y\"]), { added: [\"x\", \"y\"], removed: [\"a\"] }); assert.deepEqual(diffTags([], []), { added: [], removed: [] });"
+        },
+        {
+          "name": "同じタグが 2 回あっても 1 つ",
+          "code": "assert.deepEqual(diffTags([\"old\", \"old\", \"keep\"], [\"new\", \"keep\", \"new\"]), { added: [\"new\"], removed: [\"old\"] });"
+        },
+        {
+          "name": "10 万個でもすぐに終わる",
+          "code": "const before = []; const after = []; for (let i = 0; i < 100000; i++) { before.push(\"t\" + i); after.push(\"t\" + (i + 50000)); } const r = diffTags(before, after); assert.equal(r.added.length, 50000); assert.equal(r.removed.length, 50000); assert.equal(r.added[0], \"t100000\"); assert.equal(r.removed[0], \"t0\");"
+        }
+      ]
+    }
+  ]
+}
