@@ -136,6 +136,9 @@ code, pre, textarea { font-family: var(--mono); }
 .search-results .context { font-size: 0.85rem; margin-left: 6px; }
 .search-results .snippet { margin: 4px 0 0; font-size: 0.92rem; color: var(--muted); }
 .search-results mark { background: var(--mark-bg); color: var(--text); border-radius: 3px; padding: 0 2px; }
+.search-recent h2 { font-size: 1rem; margin: 16px 0 6px; }
+.search-recent ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 8px; padding: 0; }
+.search-recent ul a { display: inline-block; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 0.9rem; }
 .search-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
 .search-filter .filter { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
 .search-filter .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }

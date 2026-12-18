@@ -25,6 +25,11 @@
       <input id="search-input" class="search" type="search" name="q" placeholder="例：配列、ループ、console.log" autocomplete="off">
       <button type="submit" class="primary">検索</button>
     </form>
+    <section id="search-recent" class="search-recent" aria-labelledby="search-recent-title" hidden>
+      <h2 id="search-recent-title">最近の検索</h2>
+      <ul id="search-recent-list"></ul>
+      <button id="search-recent-clear" type="button" class="ghost">履歴を消す</button>
+    </section>
     <div id="search-filter" class="search-filter" role="group" aria-label="結果の絞り込み" hidden></div>
     <p id="search-count" class="muted" role="status"></p>
     <ol id="search-results" class="search-results"></ol>
@@ -32,5 +37,6 @@
   <footer class="site-footer"><p>Program.study — ブラウザだけで学べるプログラミング入門。進捗はこのブラウザ内にのみ保存されます。</p></footer>
   <script src="js/search.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/search-page.js"></script>
 </body>
 </html>

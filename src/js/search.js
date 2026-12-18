@@ -177,5 +177,32 @@
     return merged;
   }
 
-  return { highlight: highlight, groups: groups, inGroup: inGroup, kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
+  // Recent searches (newest first). Kept small and plain so a broken or edited value cannot hurt.
+  var RECENT_MAX = 5;
+  var RECENT_LEN = 100;
+  function tidy(query) {
+    return typeof query === 'string' ? query.replace(/\s+/g, ' ').trim() : '';
+  }
+  function cleanRecent(value) {
+    var out = [];
+    var seen = {};
+    (Array.isArray(value) ? value : []).forEach(function (q) {
+      q = tidy(q);
+      var key = normalize(q);
+      if (!q || q.length > RECENT_LEN || seen[key] || out.length >= RECENT_MAX) return;
+      seen[key] = true;
+      out.push(q);
+    });
+    return out;
+  }
+  /** The list with `query` moved to the front (the same words in another kana / width / case replace the old one). */
+  function addRecent(list, query) {
+    var q = tidy(query);
+    var rest = cleanRecent(list);
+    if (!q || q.length > RECENT_LEN) return rest;
+    var key = normalize(q);
+    return cleanRecent([q].concat(rest.filter(function (r) { return normalize(r) !== key; })));
+  }
+
+  return { addRecent: addRecent, cleanRecent: cleanRecent, highlight: highlight, groups: groups, inGroup: inGroup, kanaRow: kanaRow, normalize: normalize, normalizeWithMap: normalizeWithMap, search: search, terms: terms };
 });

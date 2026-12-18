@@ -3,13 +3,13 @@
 ## 現在の状態（2026-12-17）
 
 - フェーズ 0〜2 完了。フェーズ 3（コース拡大）・4（運用・品質）進行中。JavaScript 入門 15・アルゴリズム入門 34・JavaScript 中級 30・DOM 操作入門 11 レッスン（4 コース。DOM 操作入門は H-004 の承認まで非公開）、用語集 113 語。
-- `npm run check`：validate 90/90 合格（本文の出力コメントの照合を含む）、ユニットテスト 253 件合格、ビルド成功。`npm run validate:dom`：DOM 11 レッスン合格。
+- `npm run check`：validate 90/90 合格（本文の出力コメントの照合を含む）、ユニットテスト 255 件合格、ビルド成功。`npm run validate:dom`：DOM 11 レッスン合格。
 - `npm run e2e`：全チェック合格（全教材を UI 上で模範解答により合格、DOM コース、複数ファイルの演習、エラーの場所、修了記録の印刷、目次、復習のおすすめ、学習の継続日数、続きから、コースの進捗の消去、前回の採点結果、文字の大きさ・配色の設定、オフライン、375px、アクセシビリティ、コンソールエラーなし）。
 
 ## 引き継ぎ（次のセッションはここから）
 
-- 現在のタスク：なし（T-150・T-154 まで完了。T-093・T-097 は既存と重複のため取り下げ）
-- 次の一手：`npm run next` → T-155・T-151〜T-153（T-151〜T-155 は 2026-12-18 に起票）。アルゴリズム入門は js-basics だけが前提なので、条件演算子（? :）・sort・Array.from などは使えない（validate が検出）。「エディタに写す」は ```js のコードブロックだけに付く（言語なしの図や ```text には付かない）。テストの期待値は手で計算せず、Python などの別実装で確かめてから書く（T-139 で 2 回まちがえた）。validate の Node の実行環境（scripts/lib/node-runner.mjs の vm）には structuredClone などブラウザだけの関数がない。validate（Node）のタイマーは仮想時計なので Date.now() で待ち時間を測るテストは書けない（T-137。待ったことは wait を包んで数える）。search.json の項目には group（コース ID か glossary）がある。用語集ページは search.js も読み込む（kanaRow）。#glossary-list は div で（用語の related は build で { id, term } にして出力。#用語ID へのリンクは hashchange で強調を移す。E2E は強調の付与を待ってから確かめる）、行ごとの section > dl の中に dt / dd がある。lesson.html も progress.js を読み込む（T-132 から）。進捗エントリの last は採点のたびに上書き（{ passed, total }）。E2E は page.on('dialog') で確認ダイアログを常に承諾する。キャンセルを試すときは removeAllListeners して once で dismiss し、元に戻す（「Clear one course's progress」節）。本文の出力コメントは前後の空白を照合で落とすので、空白を見せたい例は "[" + … + "]" で囲む。読み込み計測（2026-12-17）：search.json は 197 KB（T-124 でコードブロックを名前だけにした。上限 300 KB。1 レッスンあたり約 3 KB）、ほかのページは 90〜152 KB。ダークの色を変えるときは style.css の 2 か所（OS のダークモードと data-theme="dark"）を同じにする（contrast.test が検査）。用語集の変更は、参照するレッスンと同じコミットに入れる（9ba268e で用語集だけ先にコミットし、存在しないレッスンの参照で CI が赤になった。次のコミットで解消）。新しいページを作るときは <head> に js/settings.js を入れる（文字の大きさの設定）。DOM のタイマー演習のテストは実時間で待つ（1 レッスン 3 秒の上限内。許容幅を広めに、validate:dom を同時 2 本でも合格を確認済み）。教材の検査は 4 つのタイムゾーンでも同じ結果になることを content.test が確かめる。ヒントに `name(` を書くと validate が模範解答・初期コードと照合する（checkHints）。日付の教材は TZ に依存しないよう new Date(年, 月, 日) と get〜 だけで採点し、TZ=America/New_York などでも validate する。進捗の completedAt は sanitize で ISO 形式にそろえ、未来（1 日超）・2020 年より前は捨てる。継続日数は PSProgress.activity（ブラウザの日付で計算。今日まだ学習していなければ昨日までの連続を数える）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
+- 現在のタスク：なし（T-150・T-154・T-155 まで完了。T-093・T-097 は既存と重複のため取り下げ）
+- 次の一手：`npm run next` → T-151〜T-153（T-151〜T-155 は 2026-12-18 に起票）。アルゴリズム入門は js-basics だけが前提なので、条件演算子（? :）・sort・Array.from などは使えない（validate が検出）。「エディタに写す」は ```js のコードブロックだけに付く（言語なしの図や ```text には付かない）。テストの期待値は手で計算せず、Python などの別実装で確かめてから書く（T-139 で 2 回まちがえた）。validate の Node の実行環境（scripts/lib/node-runner.mjs の vm）には structuredClone などブラウザだけの関数がない。validate（Node）のタイマーは仮想時計なので Date.now() で待ち時間を測るテストは書けない（T-137。待ったことは wait を包んで数える）。search.json の項目には group（コース ID か glossary）がある。用語集ページは search.js も読み込む（kanaRow）。#glossary-list は div で（用語の related は build で { id, term } にして出力。#用語ID へのリンクは hashchange で強調を移す。E2E は強調の付与を待ってから確かめる）、行ごとの section > dl の中に dt / dd がある。lesson.html も progress.js を読み込む（T-132 から）。進捗エントリの last は採点のたびに上書き（{ passed, total }）。E2E は page.on('dialog') で確認ダイアログを常に承諾する。キャンセルを試すときは removeAllListeners して once で dismiss し、元に戻す（「Clear one course's progress」節）。本文の出力コメントは前後の空白を照合で落とすので、空白を見せたい例は "[" + … + "]" で囲む。読み込み計測（2026-12-17）：search.json は 197 KB（T-124 でコードブロックを名前だけにした。上限 300 KB。1 レッスンあたり約 3 KB）、ほかのページは 90〜152 KB。ダークの色を変えるときは style.css の 2 か所（OS のダークモードと data-theme="dark"）を同じにする（contrast.test が検査）。用語集の変更は、参照するレッスンと同じコミットに入れる（9ba268e で用語集だけ先にコミットし、存在しないレッスンの参照で CI が赤になった。次のコミットで解消）。新しいページを作るときは <head> に js/settings.js を入れる（文字の大きさの設定）。DOM のタイマー演習のテストは実時間で待つ（1 レッスン 3 秒の上限内。許容幅を広めに、validate:dom を同時 2 本でも合格を確認済み）。教材の検査は 4 つのタイムゾーンでも同じ結果になることを content.test が確かめる。ヒントに `name(` を書くと validate が模範解答・初期コードと照合する（checkHints）。日付の教材は TZ に依存しないよう new Date(年, 月, 日) と get〜 だけで採点し、TZ=America/New_York などでも validate する。進捗の completedAt は sanitize で ISO 形式にそろえ、未来（1 日超）・2020 年より前は捨てる。継続日数は PSProgress.activity（ブラウザの日付で計算。今日まだ学習していなければ昨日までの連続を数える）。harness.buildProgram の前置き行を変えたら USER_CODE_LINE も直す（tests/harness.test.mjs が検出）。テストで使える assert は ok / equal / deepEqual / includes / throws / isFunction など harness.js の assert のみ（validate が検査）。サイズの上限は scripts/lib/budget.mjs の LIMITS（app.js は 47 KB で 50 KB の上限に近い。ページ専用の処理は search-page.js のように別ファイルにし、PSApp の補助関数を使う）。T-061 は調査のみで完了（行番号はもともと表示していない）。色を変えたら tests/contrast.test.mjs の組み合わせ（PAIRS）も見直す。
   - 注意：タスクを起こす前に `grep -rn` で既存の教材・機能を必ず確認する（T-093・T-097 は既存と重複して取り下げた）。タスクを起こす前・ファイルを作る前に、既存の実装やファイルがないか確認する（T-062 で既存の contrast.test.mjs を cat > で上書きしかけた。git の差分で気づいて復元済み）。新規作成は存在確認してから。meta の演習に "files": [...]（最後が入口）、ファイルは starter.<名前>.js / solution.<名前>.js（2 つ目の演習は starter-2.<名前>.js）。introduces に module-export / module-import。テストからは入口ファイルの名前がそのまま見え、ほかのファイルは __modules["math.js"].名前 で参照できる。E2E は DOM コースを自動で --dom-verified の一時サイトで検査するので、レッスンを足せば E2E にも含まれる。DOM コースの検査は npm run build → npm run validate:dom。公開確認用の dist は `node scripts/build.mjs --dom-verified --out <dir>` で作れる（通常の build・deploy では DOM レッスンは公開されない）。
 - 注意点：
   - `src/js/package.json` は Node から UMD を CommonJS として読むためのもの。dist にはコピーしない（build.mjs で除外済み）。
@@ -50,6 +50,7 @@
 
 ## 判断ログ（軽微な仕様の補完）
 
+- 2026-12-18：最近の検索は、入力のたびではなく「検索ボタン・Enter」と「結果を開いたとき」だけ保存する（入力途中の語を残さないため）。app.js のサイズ上限は上げずに、検索ページの処理を別ファイルに分けた。
 - 2026-12-18：コースの「残りの目安」は 1 レッスン以上完了してから出す（未着手ではコース全体の目安と同じ値になるため）。演習が複数あるレッスンは、全部済むまで丸ごと残りに数える。
 - 2026-12-18：深いコピーの演習は structuredClone を使わず、JSON と再帰で作る形にした（教材検査の Node の実行環境にないため。本文では紹介のみ）。
 - 2026-12-16：文字の大きさは「標準・大きい（約 1.19 倍）」の 2 段階にした（rem で組んだ全体がそろって大きくなる。段階を増やすと 375px 幅で崩れやすいため）。
@@ -88,7 +89,7 @@
 
 | 日付 | 実行者 | 内容 |
 | --- | --- | --- |
-| 2026-12-18 18:20 UTC | Claude Code（定期実行） | T-146〜T-150 を起票、T-147（トップのカードに残りの目安）・T-146（アルゴリズム 33 ナップサック）・T-149（検索語の強調）・T-148（中級 30 Unicode）・T-150（アルゴリズム 34 LCS）完了、T-151〜T-155 を起票、T-154（関連する用語）完了 |
+| 2026-12-18 18:20 UTC | Claude Code（定期実行） | T-146〜T-150 を起票、T-147（トップのカードに残りの目安）・T-146（アルゴリズム 33 ナップサック）・T-149（検索語の強調）・T-148（中級 30 Unicode）・T-150（アルゴリズム 34 LCS）完了、T-151〜T-155 を起票、T-154（関連する用語）・T-155（最近の検索）完了 |
 | 2026-12-18 18:20 UTC | Claude Code（定期実行） | T-145（コースの残りの目安時間）完了 |
 | 2026-12-18 18:20 UTC | Claude Code（定期実行） | T-144（アルゴリズム 32 最小全域木）完了 |
 | 2026-12-18 18:20 UTC | Claude Code（定期実行） | T-143（アルゴリズム 31 編集距離）完了 |

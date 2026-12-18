@@ -120,3 +120,22 @@ test('highlight keeps the text when nothing matches', () => {
   assert.equal(parts.map((p) => p.text).join(''), '<b>ｶﾀｶﾅ</b>');
   assert.equal(parts.filter((p) => p.match)[0].text, 'ｶﾀｶﾅ');
 });
+
+test('addRecent keeps the newest five, without duplicates', () => {
+  let list = [];
+  for (const q of ['配列', 'ループ', 'map', '関数', 'クラス', '再帰']) list = S.addRecent(list, q);
+  assert.deepEqual(list, ['再帰', 'クラス', '関数', 'map', 'ループ']);
+  // the same words in another kana / width / case move to the front instead of being added twice
+  assert.deepEqual(S.addRecent(list, ' MAP '), ['MAP', '再帰', 'クラス', '関数', 'ループ']);
+  assert.deepEqual(S.addRecent(list, 'るーぷ'), ['るーぷ', '再帰', 'クラス', '関数', 'map']);
+  assert.deepEqual(S.addRecent(['a'], '配列   ループ'), ['配列 ループ', 'a']);
+  // empty or very long queries are not saved
+  assert.deepEqual(S.addRecent(['a'], '   '), ['a']);
+  assert.deepEqual(S.addRecent(['a'], 'x'.repeat(101)), ['a']);
+});
+
+test('cleanRecent drops broken saved values', () => {
+  assert.deepEqual(S.cleanRecent(null), []);
+  assert.deepEqual(S.cleanRecent('配列'), []);
+  assert.deepEqual(S.cleanRecent([1, '', ' 配列 ', null, '配列', 'x'.repeat(101), 'b', 'c', 'd', 'e', 'f']), ['配列', 'b', 'c', 'd', 'e']);
+});

@@ -598,6 +598,38 @@ try {
     check(/lesson\.html|glossary\.html/.test(page.url()), 'clicking a result opens the page');
   }
 
+  console.log('Recent searches');
+  {
+    await page.evaluate(() => localStorage.removeItem('ps.search.recent.v1'));
+    await page.goto(base + 'search.html');
+    await page.waitForSelector('#search-count');
+    check(await page.locator('#search-recent').isHidden(), 'no recent searches at first');
+    for (const q of ['配列', 'ループ', '配列']) {
+      await page.fill('#search-input', q);
+      await page.press('#search-input', 'Enter');
+      await page.waitForSelector('#search-results li');
+    }
+    await page.fill('#search-input', '');
+    await page.waitForSelector('#search-recent:not([hidden])');
+    check(JSON.stringify(await page.locator('#search-recent-list a').allTextContents()) === JSON.stringify(['配列', 'ループ']), 'submitted searches are listed newest first, without duplicates');
+    await page.locator('#search-recent-list a', { hasText: 'ループ' }).click();
+    await page.waitForSelector('#search-results li');
+    check((await page.inputValue('#search-input')) === 'ループ' && page.url().includes('q=' + encodeURIComponent('ループ')), 'a recent search runs again with one click');
+    check(await page.locator('#search-recent').isHidden(), 'recent searches are hidden while showing results');
+    await page.goto(base + 'search.html');
+    await page.waitForSelector('#search-recent:not([hidden])');
+    check((await page.locator('#search-recent-list a').first().textContent()) === 'ループ', 'recent searches are kept after reloading');
+    await page.click('#search-recent-clear');
+    check(await page.locator('#search-recent').isHidden() && await page.evaluate(() => localStorage.getItem('ps.search.recent.v1')) === null, 'the clear button removes the history');
+    await page.goto(base + 'search.html?q=' + encodeURIComponent('<b>x</b>'));
+    await page.waitForSelector('#search-count');
+    await page.press('#search-input', 'Enter');
+    await page.fill('#search-input', '');
+    await page.waitForSelector('#search-recent:not([hidden])');
+    check(await page.locator('#search-recent-list b').count() === 0 && (await page.locator('#search-recent-list a').first().textContent()) === '<b>x</b>', 'saved searches are shown as text');
+    await page.evaluate(() => localStorage.removeItem('ps.search.recent.v1'));
+  }
+
   console.log('Quiz');
   const quizLesson = [...sources.entries()].find(([, l]) => Array.isArray(l.meta.quiz) && l.meta.quiz.length);
   if (quizLesson) {

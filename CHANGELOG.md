@@ -146,8 +146,10 @@
 - レッスン「文字列と Unicode：絵文字も 1 文字ずつ」（js-intermediate/30-unicode）。用語集に「コードポイント」「サロゲートペア」
 - レッスン「最長共通部分列：共通する部分を順番どおりに」（algorithms/34-lcs）。用語集に「最長共通部分列」
 - 用語集に「関連する用語」（glossary.json の related。80 語に設定）。リンクを押すとその用語を強調し、絞り込みで隠れていれば解除する。validate が存在しない ID・自分自身・重複を検出
+- 検索ページに「最近の検索」（検索した語・結果を開いた語を 5 件まで保存。ワンクリックで再検索、履歴を消すボタン付き。PSSearch.addRecent / cleanRecent）
 
 ### Changed
+- 検索ページの処理を app.js から js/search-page.js に分けた（app.js が 1 ファイルの上限 50 KB を超えたため。app.js は PSApp として補助関数を共有）
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）
 - DOM 演習がオフラインでも動くようにした（同一オリジンの中継ページ sandbox.html の中に、srcdoc で隔離フレームを作る構成に変更）
 - DOM 演習のサンドボックスで submit イベントを使えるようにした（allow-forms。実際の送信は CSP の form-action 'none' で禁止）
