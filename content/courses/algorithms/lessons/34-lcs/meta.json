@@ -1,0 +1,95 @@
+{
+  "id": "34-lcs",
+  "title": "最長共通部分列：共通する部分を順番どおりに",
+  "status": "published",
+  "objectives": [
+    "最長共通部分列（とびとびでも順番を保った共通部分）が何かを説明できる",
+    "2 次元の表で、最長共通部分列の長さを求められる",
+    "表を右下から逆にたどって、部分列そのものを取り出せる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "\"abcde\" と \"aec\" の最長共通部分列の長さは？",
+      "choices": [
+        "2",
+        "3",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "順番を変えられないので、\"ae\" か \"ac\" の 2 文字です。\"aec\" の e と c は、\"abcde\" では c が先に来るので両方は使えません。"
+    },
+    {
+      "question": "a[i - 1] と b[j - 1] が違う文字のとき、table[i][j] は？",
+      "choices": [
+        "table[i - 1][j] と table[i][j - 1] の大きい方",
+        "table[i - 1][j - 1] + 1",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "どちらかの最後の文字は共通部分に使えないので、片方を 1 文字短くした 2 つの場合の大きい方になります。"
+    },
+    {
+      "question": "部分列そのものを取り出すとき、表をどこからたどる？",
+      "choices": [
+        "右下のマスから左上へ",
+        "左上のマスから右下へ",
+        "値が一番大きいマスから"
+      ],
+      "answer": 0,
+      "explanation": "答えの入っている右下のマスから、どこから来たかを逆にたどり、文字を答えの前に付けていきます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "最長共通部分列の長さ",
+      "hints": [
+        "for (let i = 1; i <= a.length; i++) { for (let j = 1; j <= b.length; j++) { ... } } で、左上から順にうめます。",
+        "a[i - 1] === b[j - 1] なら table[i][j] = table[i - 1][j - 1] + 1; 違えば table[i][j] = Math.max(table[i - 1][j], table[i][j - 1]); です。"
+      ],
+      "tests": [
+        {
+          "name": "よく知られた例",
+          "code": "assert.equal(lcsLength('ABCBDAB', 'BDCABA'), 4); assert.equal(lcsLength('AGGTAB', 'GXTXAYB'), 4); assert.equal(lcsLength('abcde', 'ace'), 3);"
+        },
+        {
+          "name": "日本語でも",
+          "code": "assert.equal(lcsLength('すいようび', 'もくようび'), 3); assert.equal(lcsLength('きのこのこのこ', 'このこ'), 3);"
+        },
+        {
+          "name": "同じ・共通なし・空",
+          "code": "assert.equal(lcsLength('abc', 'abc'), 3); assert.equal(lcsLength('abc', 'xyz'), 0); assert.equal(lcsLength('', 'abc'), 0); assert.equal(lcsLength('abc', ''), 0);"
+        },
+        {
+          "name": "1000 文字どうしでもすぐに終わる",
+          "code": "let a = ''; let b = ''; for (let i = 0; i < 500; i++) { a += 'ab'; b += 'ba'; } assert.equal(lcsLength(a, b), 999);"
+        }
+      ]
+    },
+    {
+      "title": "部分列を取り出す",
+      "hints": [
+        "while (i > 0 && j > 0) { ... } でたどります。",
+        "a[i - 1] === b[j - 1] なら result = a[i - 1] + result; i--; j--; 違えば table[i - 1][j] >= table[i][j - 1] で i-- か j-- かを決めます。"
+      ],
+      "tests": [
+        {
+          "name": "よく知られた例",
+          "code": "assert.equal(lcsString('ABCBDAB', 'BDCABA'), 'BCBA'); assert.equal(lcsString('AGGTAB', 'GXTXAYB'), 'GTAB'); assert.equal(lcsString('abcde', 'ace'), 'ace');"
+        },
+        {
+          "name": "日本語でも",
+          "code": "assert.equal(lcsString('すいようび', 'もくようび'), 'ようび'); assert.equal(lcsString('きのこのこのこ', 'このこ'), 'このこ');"
+        },
+        {
+          "name": "同じ・共通なし・空",
+          "code": "assert.equal(lcsString('abc', 'abc'), 'abc'); assert.equal(lcsString('abc', 'xyz'), ''); assert.equal(lcsString('', 'abc'), '');"
+        },
+        {
+          "name": "長さが lcsTable の答えと同じ",
+          "code": "const pairs = [['ABCBDAB', 'BDCABA'], ['programming', 'gaming'], ['javascript', 'typescript']]; for (const p of pairs) { const s = lcsString(p[0], p[1]); assert.equal(s.length, lcsTable(p[0], p[1])[p[0].length][p[1].length]); }"
+        }
+      ]
+    }
+  ]
+}

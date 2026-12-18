@@ -717,7 +717,8 @@
       "lessons": [
         "algorithms/11-dp",
         "algorithms/13-greedy",
-        "algorithms/33-knapsack"
+        "algorithms/33-knapsack",
+        "algorithms/34-lcs"
       ]
     },
     {
@@ -1043,6 +1044,15 @@
       "description": "UTF-16 で、絵文字など番号の大きい文字を 2 つの単位の組で表したもの。そのため length では 2 文字と数えられる。for...of やスプレッドを使うと 1 文字として扱える。",
       "lessons": [
         "js-intermediate/30-unicode"
+      ]
+    },
+    {
+      "id": "lcs",
+      "term": "最長共通部分列",
+      "reading": "さいちょうきょうつうぶぶんれつ",
+      "description": "2 つの文字列から、順番を変えずに文字を消して作れる共通の文字列のうち、一番長いもの。LCS とも呼ぶ。2 次元の表を使う動的計画法で求められる。",
+      "lessons": [
+        "algorithms/34-lcs"
       ]
     }
   ]
