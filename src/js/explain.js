@@ -14,6 +14,13 @@
 
   var RULES = [
     {
+      // JSON.parse errors (V8: "... is not valid JSON" / "in JSON at position", Firefox: "JSON.parse: ...", Safari: "JSON Parse error").
+      re: /is not valid JSON|in JSON at position|JSON\.parse:|JSON Parse error|Unexpected end of JSON input/,
+      text: function () {
+        return 'JSON として読めない文字列を JSON.parse に渡しています。JSON では、キーも文字列も "（ダブルクォート）で囲み、最後の要素のあとにカンマを付けません。JSON.stringify で作った文字列を渡しているかも確認しましょう。';
+      }
+    },
+    {
       re: /Invalid regular expression|invalid regexp|Invalid flags supplied to RegExp|invalid regular expression flag/i,
       text: function () {
         return '正規表現の書き方が正しくありません。( ) や [ ] の閉じ忘れがないか、特別な意味を持つ記号（. * + ? ( ) [ ] { } など）そのものを探したいときに前へ \\ を付けているか、フラグ（g・i など）のつづりを確認しましょう。';
@@ -56,6 +63,33 @@
       text: function (m) {
         var name = m[1] || m[2] || m[3];
         return '「' + name + '」を2回宣言しています。2回目以降は let / const を付けずに代入するか、別の名前にしましょう。';
+      }
+    },
+    {
+      re: /(\S+) is not iterable|is not iterable|undefined is not a function \(near '\.\.\./,
+      text: function (m) {
+        var name = m[1] && /^[\w$.]+$/.test(m[1]) ? '「' + m[1] + '」' : 'その値';
+        return name + 'は、for...of やスプレッド構文（...）、分割代入 [a, b] で 1 つずつ取り出せるもの（配列・文字列・Map・Set など）ではありません。値が配列になっているか、undefined や数・ふつうのオブジェクトを渡していないかを確認しましょう。オブジェクトのキーを回したいときは Object.keys(obj) を使います。';
+      }
+    },
+    {
+      re: /Class constructor (\S+) cannot be invoked without 'new'|class constructors must be invoked with 'new'|Cannot call a class constructor without \|new\|/,
+      text: function (m) {
+        return (m[1] ? 'クラス「' + m[1] + '」' : 'クラス') + 'を、new を付けずに呼び出しています。インスタンスを作るときは new クラス名(...) と書きましょう。';
+      }
+    },
+    {
+      re: /Cannot set propert(?:y|ies) of (undefined|null)(?: \(setting '([^']+)'\))?|can't assign to property "([^"]+)" on (undefined|null)/,
+      text: function (m) {
+        var kind = m[1] || m[4];
+        var prop = m[2] || m[3];
+        return kind + ' に' + (prop ? 'プロパティ「' + prop + '」' : 'プロパティ') + 'を書きこもうとしています。書きこむ先のオブジェクトを先に作ってあるか（例: obj.a = {}; のあとで obj.a.b = 1;）、変数に値が入っているかを確認しましょう。';
+      }
+    },
+    {
+      re: /Invalid array length|Invalid count value|Invalid string length|repeat count must be|digits argument must be between|precision .* out of range/,
+      text: function () {
+        return '数の範囲として使えない値を渡しています。配列の長さ・repeat の回数は 0 以上の整数、toFixed の桁数は 0〜100 にしましょう。計算の結果がマイナスや小数、とても大きな数になっていないか確認しましょう。';
       }
     },
     {

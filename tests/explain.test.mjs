@@ -60,3 +60,42 @@ test('real V8 errors from the runner are explained', () => {
     assert.ok(explain(r.error), `no explanation for: ${r.error}`);
   }
 });
+
+test('errors common in the newer lessons are explained', () => {
+  const cases = [
+    ['TypeError: 5 is not iterable', '「5」'],
+    ['TypeError: {(intermediate value)} is not iterable', 'その値'],
+    ["TypeError: Class constructor Counter cannot be invoked without 'new'", 'クラス「Counter」'],
+    ["TypeError: class constructors must be invoked with 'new'", 'new'],
+    ["TypeError: Cannot set properties of undefined (setting 'y')", 'プロパティ「y」'],
+    ['SyntaxError: Expected property name or \'}\' in JSON at position 1 (line 1 column 2)', 'JSON'],
+    ['SyntaxError: Unexpected token \'a\', "abc" is not valid JSON', 'JSON'],
+    ['SyntaxError: JSON.parse: unexpected character at line 1 column 1 of the JSON data', 'JSON'],
+    ['RangeError: Invalid count value: -1', 'repeat'],
+    ['RangeError: Invalid array length', '配列の長さ']
+  ];
+  for (const [message, part] of cases) {
+    const text = explain(message);
+    assert.ok(text && text.includes(part), message + ' → ' + text);
+  }
+  // "x.map is not a function" still gets the function explanation, not the iterable one.
+  assert.ok(explain('TypeError: s.push is not a function').includes('関数ではない'));
+});
+
+test('real V8 errors from the newer lessons are explained', () => {
+  const samples = [
+    'for (const x of 5) {}',
+    'const [a] = 5;',
+    'class A {} A();',
+    'const o = {}; o.x.y = 1;',
+    'JSON.parse("{a:1}");',
+    '"a".repeat(-1);',
+    'const list = new Array(-1);'
+  ];
+  for (const code of samples) {
+    const r = runCode(code, []);
+    assert.ok(r.error, code);
+    const text = explain(r.error);
+    assert.ok(text && !text.startsWith('文法として正しくない'), `no specific explanation for: ${r.error}`);
+  }
+});
