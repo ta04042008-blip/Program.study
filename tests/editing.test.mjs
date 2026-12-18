@@ -49,3 +49,9 @@ test('Tab inserts two spaces and replaces a selection', () => {
   assert.equal(E.apply('abcd', edit), 'a  d');
   assert.equal(edit.caret, 3);
 });
+
+test('appendCode adds code after a blank line and puts the caret at the end', () => {
+  assert.deepEqual(E.appendCode('let a = 1;\n\n\n', 'console.log(a);\n'), { text: 'let a = 1;\n\nconsole.log(a);\n', caret: 'let a = 1;\n\nconsole.log(a);\n'.length });
+  assert.deepEqual(E.appendCode('', 'x();'), { text: 'x();\n', caret: 5 });
+  assert.deepEqual(E.appendCode('   \n', 'x();'), { text: 'x();\n', caret: 5 });
+});

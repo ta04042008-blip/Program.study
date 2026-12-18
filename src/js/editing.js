@@ -66,5 +66,16 @@
     return value.slice(0, edit.start) + edit.text + value.slice(edit.end);
   }
 
-  return { newline: newline, closeBracket: closeBracket, indent: indent, apply: apply };
+  /**
+   * The editor text with `code` added at the end: one blank line between the existing code and the new code,
+   * and a final newline. Returns { text, caret } (caret at the end).
+   */
+  function appendCode(value, code) {
+    var before = String(value || '').replace(/\s+$/, '');
+    var add = String(code || '').replace(/\s+$/, '');
+    var text = (before ? before + '\n\n' : '') + add + '\n';
+    return { text: text, caret: text.length };
+  }
+
+  return { appendCode: appendCode, newline: newline, closeBracket: closeBracket, indent: indent, apply: apply };
 });

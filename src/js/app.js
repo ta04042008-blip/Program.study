@@ -801,6 +801,23 @@
       });
     }
 
+    // "エディタに写す": a button under each JavaScript example in the lesson body adds that code to the end of the editor.
+    Array.prototype.forEach.call(document.querySelectorAll('#lesson-body pre > code.lang-js, #lesson-body pre > code.lang-javascript'), function (code) {
+      var pre = code.parentNode;
+      var btn = el('button', { type: 'button', className: 'ghost copy-to-editor', text: 'エディタに写す' });
+      btn.addEventListener('click', function () {
+        if (editor.readOnly) { announce('このファイルは読み取り専用なので、写せません。'); return; }
+        var next = PSEditing.appendCode(editor.value, code.textContent);
+        editor.value = next.text;
+        editor.dispatchEvent(new Event('input'));
+        editor.focus();
+        editor.setSelectionRange(next.caret, next.caret);
+        editor.scrollTop = editor.scrollHeight;
+        announce('コード例をエディタの最後に写しました。');
+      });
+      pre.parentNode.insertBefore(el('p', { className: 'code-actions' }, [btn]), pre.nextSibling);
+    });
+
     window.addEventListener('pagehide', saveDraftNow);
     select(0);
   }

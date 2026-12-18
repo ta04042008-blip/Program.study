@@ -134,6 +134,7 @@
 - レッスン「非同期のくり返し：for await...of」（js-intermediate/27-async-iteration）。文法 ID async-iteration を追加。用語集に「非同期ジェネレータ」
 - レッスン「オブジェクトのコピー：浅いコピーと深いコピー」（js-intermediate/28-copy）。用語集に「浅いコピー・深いコピー」
 - レッスン「総合演習 2：グラフ・ヒープ・グループ分けを選ぶ」（algorithms/30-practice-2）。島のつながり（Union-Find）・最後に残る石（ヒープ）・+1 と ×2（状態の幅優先探索）
+- レッスン本文の JavaScript のコード例に「エディタに写す」ボタン：押すとエディタの最後に追加し、下書きとして保存（読み取り専用のファイルには写さない。PSEditing.appendCode）
 
 ### Changed
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

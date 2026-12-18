@@ -426,6 +426,27 @@ try {
     check((await text()) === '前回の採点：0 / ' + (solved ? solved[2] : '?') + ' 合格', 'after a failed grading, the page shows 0 passed (' + (await text()) + ')');
   }
 
+  console.log('Copy an example to the editor');
+  {
+    await page.goto(lessonUrl);
+    await page.waitForSelector('#lesson-body p');
+    const buttons = page.locator('#lesson-body .copy-to-editor');
+    const jsBlocks = await page.locator('#lesson-body pre > code.lang-js').count();
+    check(jsBlocks > 0 && await buttons.count() === jsBlocks, 'each JavaScript example has a copy button (' + jsBlocks + ')');
+    const example = (await page.locator('#lesson-body pre > code.lang-js').first().textContent()).trim();
+    await page.fill('#editor', '// mine');
+    await buttons.first().click();
+    const value = await page.inputValue('#editor');
+    check(value === '// mine\n\n' + example + '\n', 'the example is added after the learner\'s code');
+    check(await page.evaluate(() => document.activeElement.id) === 'editor', 'focus moves to the editor');
+    await page.waitForTimeout(600);
+    await page.reload();
+    await page.waitForSelector('#lesson-body p');
+    check((await page.inputValue('#editor')).includes(example), 'the copied code is saved as the draft');
+    await page.click('#reset-btn');
+    await page.waitForFunction(() => !document.querySelector('#editor').value.includes('// mine'));
+  }
+
   console.log('Error handling');
   await page.goto(lessonUrl);
   await page.waitForSelector('#lesson-body p');

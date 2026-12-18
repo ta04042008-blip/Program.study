@@ -278,6 +278,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
 button.ghost { background: transparent; }
+.code-actions { margin: -6px 0 16px; text-align: right; }
+.code-actions .copy-to-editor { font-size: 0.85rem; padding: 2px 10px; }
 button small { font-weight: 400; opacity: 0.8; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--border); }
 .tab { border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; background: transparent; padding: 6px 12px; color: var(--muted); }
