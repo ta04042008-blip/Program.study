@@ -1,0 +1,95 @@
+{
+  "id": "30-unicode",
+  "title": "文字列と Unicode：絵文字も 1 文字ずつ",
+  "status": "published",
+  "objectives": [
+    "絵文字などで length が見た目の文字数とずれる理由を説明できる",
+    "for...of やスプレッドで、文字列を 1 文字ずつに分けて数えたり並べかえたりできる",
+    "codePointAt と String.fromCodePoint で、文字と番号を行き来できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "'あ😀'.length はいくつ？",
+      "choices": [
+        "3",
+        "2",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "あ は 1 単位、😀 は 2 単位（サロゲートペア）なので、length は 3 です。[...'あ😀'].length なら 2 になります。"
+    },
+    {
+      "question": "絵文字を半分に割ってしまうのはどれ？",
+      "choices": [
+        "'😀'.split('')",
+        "[...'😀']",
+        "for (const ch of '😀') { }"
+      ],
+      "answer": 0,
+      "explanation": "split('') は UTF-16 の単位ごとに分けるので、絵文字が 2 つのかけらになります。スプレッドと for...of は 1 文字ずつです。"
+    },
+    {
+      "question": "String.fromCodePoint(65) の結果は？",
+      "choices": [
+        "'A'",
+        "65",
+        "'65'"
+      ],
+      "answer": 0,
+      "explanation": "fromCodePoint は番号から文字を作ります。'A'.codePointAt(0) が 65 なので、その逆です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "数える・逆にする",
+      "hints": [
+        "charCount は return [...text].length; です。",
+        "reverseText は [...text].reverse().join('') で、1 文字ずつの配列を逆にしてつなぎます。"
+      ],
+      "tests": [
+        {
+          "name": "絵文字を 1 文字と数える",
+          "code": "assert.equal(charCount('ねこ😀'), 3); assert.equal(charCount('😀😀😀'), 3); assert.equal(charCount('A🍣B🍺C'), 5);"
+        },
+        {
+          "name": "絵文字がない・空",
+          "code": "assert.equal(charCount('こんにちは'), 5); assert.equal(charCount(''), 0);"
+        },
+        {
+          "name": "絵文字を割らずに逆にする",
+          "code": "assert.equal(reverseText('ねこ😀'), '😀こね'); assert.equal(reverseText('A🍣B🍺C'), 'C🍺B🍣A'); assert.equal(reverseText('😀😀😀'), '😀😀😀');"
+        },
+        {
+          "name": "ふつうの文字列も逆にできる",
+          "code": "assert.equal(reverseText('こんにちは'), 'はちにんこ'); assert.equal(reverseText('abc'), 'cba'); assert.equal(reverseText(''), '');"
+        }
+      ]
+    },
+    {
+      "title": "切り詰める・番号にする",
+      "hints": [
+        "truncate では const chars = [...text]; とし、chars.length <= max ならそのまま返します。多ければ chars.slice(0, max).join('') + '…' です。",
+        "codePoints では for (const ch of text) { result.push(ch.codePointAt(0)); } とします。"
+      ],
+      "tests": [
+        {
+          "name": "長ければ切り詰める",
+          "code": "assert.equal(truncate('今日は😀いい天気', 4), '今日は😀…'); assert.equal(truncate('😀😀😀', 2), '😀😀…'); assert.equal(truncate('abc', 0), '…');"
+        },
+        {
+          "name": "短ければそのまま",
+          "code": "assert.equal(truncate('abc', 3), 'abc'); assert.equal(truncate('😀😀', 2), '😀😀'); assert.equal(truncate('', 0), '');"
+        },
+        {
+          "name": "文字の番号",
+          "code": "assert.deepEqual(codePoints('A😀'), [65, 128512]); assert.deepEqual(codePoints('あ🍣z'), [12354, 127843, 122]); assert.deepEqual(codePoints(''), []);"
+        },
+        {
+          "name": "番号から文字に戻せる",
+          "code": "const text = 'ねこ😀A'; let back = ''; for (const n of codePoints(text)) { back += String.fromCodePoint(n); } assert.equal(back, text);"
+        }
+      ]
+    }
+  ]
+}

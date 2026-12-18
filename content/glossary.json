@@ -1026,6 +1026,24 @@
       "lessons": [
         "algorithms/33-knapsack"
       ]
+    },
+    {
+      "id": "code-point",
+      "term": "コードポイント",
+      "reading": "こーどぽいんと",
+      "description": "Unicode で 1 つ 1 つの文字に決められた番号。'A' は 65、'あ' は 12354。codePointAt で文字から番号を、String.fromCodePoint で番号から文字を得られる。",
+      "lessons": [
+        "js-intermediate/30-unicode"
+      ]
+    },
+    {
+      "id": "surrogate-pair",
+      "term": "サロゲートペア",
+      "reading": "さろげーとぺあ",
+      "description": "UTF-16 で、絵文字など番号の大きい文字を 2 つの単位の組で表したもの。そのため length では 2 文字と数えられる。for...of やスプレッドを使うと 1 文字として扱える。",
+      "lessons": [
+        "js-intermediate/30-unicode"
+      ]
     }
   ]
 }
