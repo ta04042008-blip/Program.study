@@ -102,7 +102,8 @@
           courseMinutes(course) ? el('span', { text: '目安 ' + formatMinutes(courseMinutes(course)) }) : null,
           (course.prerequisites || []).length ? el('span', { text: '前提：' + course.prerequisites.map(function (p) { return p.title; }).join('、') }) : null
         ]),
-        progressBar(done, total)
+        progressBar(done, total),
+        remainingNote(progress, course, done)
       ]);
       list.appendChild(card);
     });
@@ -233,6 +234,12 @@
     return course.lessons.reduce(function (sum, l) { return sum + (l.minutes || 0); }, 0);
   }
 
+  // "残りの目安": shown once a course is started and until it is complete (before that it equals the course total).
+  function remainingNote(progress, course, done) {
+    var left = PSProgress.remainingMinutes(progress, course);
+    return done > 0 && left > 0 ? el('p', { className: 'remaining', text: '残りの目安 ' + formatMinutes(left) }) : null;
+  }
+
   // ---------- course ----------
   function renderCourse(catalog) {
     var course = findCourse(catalog, params().get('c'));
@@ -261,8 +268,8 @@
     var holder = $('#course-progress');
     holder.innerHTML = '';
     holder.appendChild(progressBar(done, course.lessons.length));
-    var left = PSProgress.remainingMinutes(progress, course);
-    if (done > 0 && left > 0) holder.appendChild(el('p', { id: 'course-remaining', className: 'remaining', text: '残りの目安 ' + formatMinutes(left) }));
+    var note = remainingNote(progress, course, done);
+    if (note) { note.id = 'course-remaining'; holder.appendChild(note); }
     renderResume($('#course-resume'), PSProgress.resumeTarget(loadLast(), progress, catalog, course.id), false);
     var list = $('#lesson-list');
     list.innerHTML = '';

@@ -308,6 +308,11 @@ try {
     };
     await show(partial);
     check((await page.locator('#course-remaining').textContent()) === '残りの目安 ' + fmt(left), 'the remaining time is the sum of the incomplete lessons (' + fmt(left) + ')');
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    const card = page.locator('#course-list .card').first();
+    check((await card.locator('.remaining').textContent()) === '残りの目安 ' + fmt(left), 'the started course card shows the remaining time');
+    check(await page.locator('#course-list .card .remaining').count() === 1, 'courses not started show no remaining time');
     await show({});
     check(await page.locator('#course-remaining').count() === 0, 'no remaining time before any lesson is done (the total is already shown)');
     const all = {};

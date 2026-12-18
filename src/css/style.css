@@ -125,7 +125,7 @@ code, pre, textarea { font-family: var(--mono); }
 .progress-track { flex: 1; height: 8px; background: var(--code-bg); border-radius: 99px; overflow: hidden; }
 .progress-fill { height: 100%; background: var(--pass); width: 0; transition: width 0.3s; }
 .progress-label { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
-.remaining { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.remaining, .card p.remaining { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--muted); }
 
 .search { width: 100%; max-width: 32em; font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .search-form { display: flex; gap: 8px; max-width: 40em; }
