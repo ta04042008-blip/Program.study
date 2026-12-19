@@ -150,6 +150,7 @@
 - レッスン「総合演習 3：動的計画法を選んで使う」（algorithms/35-practice-3。予算と満足度・予定の共通部分・おつりの最少枚数）
 - レッスン「ランレングス圧縮：続く文字を数で書く」（algorithms/36-run-length）。用語集に「ランレングス圧縮」
 - レッスン「数の表示：カンマ区切り・小数・パーセント」（js-intermediate/31-number-format）。用語集に「Intl.NumberFormat」
+- トップページのコースカードに、全レッスンを終えたコースの「✓ 修了」の印（✓ は読み上げない）
 
 ### Changed
 - 検索ページの処理を app.js から js/search-page.js に分けた（app.js が 1 ファイルの上限 50 KB を超えたため。app.js は PSApp として補助関数を共有）

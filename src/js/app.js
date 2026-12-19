@@ -98,6 +98,7 @@
         el('p', { text: course.description }),
         el('div', { className: 'meta' }, [
           el('span', { className: 'badge', text: course.level }),
+          total > 0 && done === total ? el('span', { className: 'badge done course-done' }, [el('span', { 'aria-hidden': 'true', text: '✓ ' }), document.createTextNode('修了')]) : null,
           el('span', { text: total + ' レッスン' }),
           courseMinutes(course) ? el('span', { text: '目安 ' + formatMinutes(courseMinutes(course)) }) : null,
           (course.prerequisites || []).length ? el('span', { text: '前提：' + course.prerequisites.map(function (p) { return p.title; }).join('、') }) : null

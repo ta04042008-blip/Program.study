@@ -319,6 +319,15 @@ try {
     for (const l of course.lessons) for (let x = 0; x < Math.max(1, l.exercises || 1); x++) all[course.id + '/' + l.id + (x === 0 ? '' : '#' + (x + 1))] = { completed: true };
     await show(all);
     check(await page.locator('#course-remaining').count() === 0, 'no remaining time when the course is complete');
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check((await page.locator('#course-list .card').first().locator('.course-done').textContent()) === '✓ 修了', 'a completed course card shows 修了');
+    check(await page.locator('#course-list .card .course-done').count() === 1, 'courses not completed show no 修了 mark');
+    check(await page.locator('#course-list .card').first().locator('.remaining').count() === 0, 'a completed course card shows no remaining time');
+    await show(partial);
+    await page.goto(base + 'index.html');
+    await page.waitForSelector('#course-list .card');
+    check(await page.locator('#course-list .card .course-done').count() === 0, 'a started but unfinished course has no 修了 mark');
     await page.evaluate((v) => localStorage.setItem('ps.progress.v1', v), snapshot);
   }
 
