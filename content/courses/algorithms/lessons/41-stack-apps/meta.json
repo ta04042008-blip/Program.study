@@ -1,0 +1,87 @@
+{
+  "id": "41-stack-apps",
+  "title": "スタックの応用：式の計算と「戻る・進む」",
+  "status": "published",
+  "objectives": [
+    "逆ポーランド記法の式を、スタックで計算できる",
+    "引き算・割り算で、スタックから取り出す順番と左右の関係を説明できる",
+    "2 つのスタックで、ブラウザの「戻る」「進む」を作れる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "逆ポーランド記法の \"6 2 /\" の計算結果は？",
+      "choices": [
+        "3",
+        "0.333…",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "先に取り出した 2 が右側なので、6 ÷ 2 = 3 です。"
+    },
+    {
+      "question": "\"2 3 4 * +\" を計算すると？",
+      "choices": [
+        "14",
+        "20",
+        "9"
+      ],
+      "answer": 0,
+      "explanation": "2・3・4 を積み、* で 3 × 4 = 12、+ で 2 + 12 = 14 です。"
+    },
+    {
+      "question": "ブラウザで「戻る」をしたあと、新しいページを開くと「進む」スタックは？",
+      "choices": [
+        "空になる",
+        "そのまま残る",
+        "「戻る」スタックと入れかわる"
+      ],
+      "answer": 0,
+      "explanation": "新しいページを開くと、前に進めたページへの道はなくなるので、「進む」スタックは空にします。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "逆ポーランド記法の計算",
+      "hints": [
+        "for (const token of tokens) で 1 つずつ見ます。演算子でなければ stack.push(Number(token)); です。",
+        "演算子なら const b = stack.pop(); const a = stack.pop(); として、a と b を計算した結果を stack.push します。"
+      ],
+      "tests": [
+        {
+          "name": "かけ算と足し算",
+          "code": "assert.equal(evalRPN(['3', '4', '+', '2', '*']), 14); assert.equal(evalRPN(['2', '3', '4', '*', '+']), 14); assert.equal(evalRPN(['5', '1', '2', '+', '4', '*', '+', '3', '-']), 14);"
+        },
+        {
+          "name": "引き算と割り算は順番に注意",
+          "code": "assert.equal(evalRPN(['10', '4', '-']), 6); assert.equal(evalRPN(['1', '2', '-']), -1); assert.equal(evalRPN(['8', '2', '/']), 4); assert.equal(evalRPN(['7', '2', '/']), 3.5);"
+        },
+        {
+          "name": "数が 1 つだけ",
+          "code": "assert.equal(evalRPN(['42']), 42);"
+        }
+      ]
+    },
+    {
+      "title": "戻る・進む",
+      "hints": [
+        "visit では backStack.push(current); current = action[1]; forwardStack = []; とします。",
+        "back では backStack.length > 0 のときだけ、forwardStack.push(current); current = backStack.pop(); とします。forward はその逆です。"
+      ],
+      "tests": [
+        {
+          "name": "戻る・進む",
+          "code": "assert.equal(navigate('home', [['visit', 'a'], ['visit', 'b'], ['back']]), 'a'); assert.equal(navigate('home', [['visit', 'a'], ['visit', 'b'], ['back'], ['back'], ['forward']]), 'a');"
+        },
+        {
+          "name": "新しいページを開くと進めない",
+          "code": "assert.equal(navigate('home', [['visit', 'a'], ['back'], ['visit', 'c'], ['forward']]), 'c');"
+        },
+        {
+          "name": "空のときは何も変わらない",
+          "code": "assert.equal(navigate('home', [['back'], ['forward']]), 'home'); assert.equal(navigate('home', []), 'home'); assert.equal(navigate('home', [['visit', 'a'], ['visit', 'b'], ['visit', 'c'], ['back'], ['back'], ['back'], ['back'], ['forward'], ['forward'], ['forward'], ['forward']]), 'c');"
+        }
+      ]
+    }
+  ]
+}
