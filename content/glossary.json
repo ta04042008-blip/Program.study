@@ -1271,6 +1271,20 @@
         "js-intermediate/28-copy"
       ],
       "related": [
+        "spread-syntax",
+        "object-freeze"
+      ]
+    },
+    {
+      "id": "object-freeze",
+      "term": "Object.freeze（イミュータブル）",
+      "reading": "おぶじぇくとふりーず",
+      "description": "オブジェクトをこおらせて、プロパティの書きかえ・追加・削除をできなくする。こおるのはそのオブジェクトだけ（浅い）。作ったあと変更できないデータをイミュータブル（不変）という。",
+      "lessons": [
+        "js-intermediate/35-immutable"
+      ],
+      "related": [
+        "shallow-copy",
         "spread-syntax"
       ]
     },

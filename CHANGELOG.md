@@ -166,6 +166,7 @@
 - レッスン「2 次元の累積和：長方形の合計をすぐに」（algorithms/43-prefix-sum-2d）
 - レッスン「二分探索木：左は小さく、右は大きく」（algorithms/44-bst）。用語集に「二分探索木」
 - レッスン「総合演習 5：データの形を選ぶ」（algorithms/45-practice-5。パスを簡単にする・連結リストから取り除く・合計がいちばん大きい正方形）
+- レッスン「変更できないオブジェクト：freeze と新しく作る書き方」（js-intermediate/35-immutable。中までこおらせる・変えずに新しい状態を返す）と用語「Object.freeze（イミュータブル）」
 
 ### Changed
 - コースページの処理を app.js から js/course-page.js に分けた（app.js 49 KB → 42 KB。1 ファイルの上限 50 KB に余裕を作るため）

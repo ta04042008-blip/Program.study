@@ -1,0 +1,87 @@
+{
+  "id": "35-immutable",
+  "title": "変更できないオブジェクト：freeze と新しく作る書き方",
+  "status": "published",
+  "objectives": [
+    "const と Object.freeze の違いを説明できる",
+    "Object.freeze が浅いことを理解し、再帰で中までこおらせられる",
+    "元を変えずに、一部だけ違う新しいオブジェクトを作れる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "const user = { age: 10 }; user.age = 11; のあと、user.age は？",
+      "choices": [
+        "11",
+        "10",
+        "エラーで止まる"
+      ],
+      "answer": 0,
+      "explanation": "const は変数の代入し直しを防ぐだけです。オブジェクトの中身は変えられます。"
+    },
+    {
+      "question": "const c = Object.freeze({ list: [1] }); c.list.push(2); のあと、c.list は？",
+      "choices": [
+        "[1, 2]",
+        "[1]",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "freeze は浅いので、中の配列はこおっていません。push で中身が変わります。"
+    },
+    {
+      "question": "const key = \"b\"; { ...obj, [key]: 2 } の [key] は何を表す？",
+      "choices": [
+        "変数 key の中身（\"b\"）をキーにする",
+        "\"key\" という名前のキー",
+        "配列のキー"
+      ],
+      "answer": 0,
+      "explanation": "[ ] で囲むと、中の式を計算した値がキーになります（計算したキー）。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "中までこおらせる",
+      "hints": [
+        "for (const key of Object.keys(obj)) { const value = obj[key]; ... } で、各プロパティを見ます。",
+        "typeof value === \"object\" && value !== null なら deepFreeze(value); とします。"
+      ],
+      "tests": [
+        {
+          "name": "中までこおる",
+          "code": "const s = deepFreeze({ theme: 'dark', sizes: [12, 14], sound: { volume: 5, tags: ['a'] } }); assert.ok(Object.isFrozen(s)); assert.ok(Object.isFrozen(s.sizes), '配列もこおらせましょう'); assert.ok(Object.isFrozen(s.sound)); assert.ok(Object.isFrozen(s.sound.tags));"
+        },
+        {
+          "name": "書きかえても変わらない",
+          "code": "const s = deepFreeze({ sound: { volume: 5 }, list: [1] }); try { s.sound.volume = 10; } catch (e) { } try { s.list.push(2); } catch (e) { } assert.equal(s.sound.volume, 5); assert.deepEqual(s.list, [1]);"
+        },
+        {
+          "name": "同じオブジェクトを返す・null を含む",
+          "code": "const o = { a: null, b: 1 }; assert.ok(deepFreeze(o) === o); assert.ok(Object.isFrozen(o));"
+        }
+      ]
+    },
+    {
+      "title": "変えずに新しく作る",
+      "hints": [
+        "{ ...state, players: ... } で、players だけ新しいオブジェクトにします。",
+        "players は { ...state.players, [name]: score } です。"
+      ],
+      "tests": [
+        {
+          "name": "新しい状態",
+          "code": "const state = deepFreeze({ round: 1, players: { あおい: 10, けん: 7 } }); const next = withScore(state, 'けん', 12); assert.deepEqual(next, { round: 1, players: { あおい: 10, けん: 12 } });"
+        },
+        {
+          "name": "元は変わらない",
+          "code": "const state = { round: 2, players: { あおい: 10 } }; const next = withScore(state, 'あおい', 15); assert.deepEqual(state, { round: 2, players: { あおい: 10 } }); assert.ok(next !== state && next.players !== state.players, '新しいオブジェクトを作りましょう');"
+        },
+        {
+          "name": "新しい名前を加える",
+          "code": "const state = deepFreeze({ round: 3, players: {} }); assert.deepEqual(withScore(state, 'みさき', 1), { round: 3, players: { みさき: 1 } });"
+        }
+      ]
+    }
+  ]
+}

@@ -42,6 +42,7 @@
     "31-number-format",
     "32-practice-report",
     "33-regex-groups",
-    "34-retry"
+    "34-retry",
+    "35-immutable"
   ]
 }
