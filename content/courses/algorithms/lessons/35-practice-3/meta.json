@@ -1,0 +1,117 @@
+{
+  "id": "35-practice-3",
+  "title": "総合演習 3：動的計画法を選んで使う",
+  "status": "published",
+  "objectives": [
+    "問題の特徴から、ナップサック問題・最長共通部分列などの合う表を選べる",
+    "表のマスの意味・小さい問題からの式・はじめの値を自分で決められる",
+    "最少を求める表で、はじめの値を大きな数にして使える"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "「各品物は 1 回だけ、予算の中で満足度を最大に」に合う方法は？",
+      "choices": [
+        "ナップサック問題の表を、予算の大きい方から更新する",
+        "最長共通部分列の表",
+        "値段の安い順に買えるだけ買う"
+      ],
+      "answer": 0,
+      "explanation": "上限の中で合計を最大にし、各品物を 1 回だけ使うので、ナップサック問題の表を大きい方から更新します。"
+    },
+    {
+      "question": "硬貨 [1, 3, 4] で 6 円を払う最少の枚数は？",
+      "choices": [
+        "2 枚",
+        "3 枚",
+        "6 枚"
+      ],
+      "answer": 0,
+      "explanation": "3 + 3 の 2 枚です。大きい硬貨から使う貪欲法だと 4 + 1 + 1 の 3 枚になってしまいます。"
+    },
+    {
+      "question": "最少の枚数を求める表で、はじめの値を「とても大きい数」にするのはなぜ？",
+      "choices": [
+        "小さい値が見つかったら書きかえ、最後まで大きいままなら払えないと分かるため",
+        "答えを大きくするため",
+        "表の大きさを決めるため"
+      ],
+      "answer": 0,
+      "explanation": "0 で始めると、それより小さい枚数は見つからず書きかわりません。大きな数で始め、見つかった小さい値で書きかえます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "予算の中で満足度を最大に",
+      "hints": [
+        "ナップサック問題（33）です。best[c] を「予算 c 以下での満足度の最大」とします。",
+        "品物ごとに for (let c = budget; c >= price; c--) で大きい方から、best[c - price] + value が大きければ書きかえます。"
+      ],
+      "tests": [
+        {
+          "name": "予算の中で選ぶ",
+          "code": "assert.equal(maxSatisfaction([[300, 5], [500, 8], [200, 4], [400, 6]], 900), 15); assert.equal(maxSatisfaction([[300, 5], [500, 8], [200, 4], [400, 6]], 1000), 17);"
+        },
+        {
+          "name": "何も買えない",
+          "code": "assert.equal(maxSatisfaction([[600, 9]], 500), 0); assert.equal(maxSatisfaction([], 1000), 0);"
+        },
+        {
+          "name": "同じ品物は 1 回だけ",
+          "code": "assert.equal(maxSatisfaction([[100, 3]], 1000), 3);"
+        },
+        {
+          "name": "品物 60 個・予算 2000 でもすぐに終わる",
+          "code": "const items = []; for (let i = 0; i < 60; i++) { items.push([(i * 37) % 200 + 10, (i * 53) % 31 + 1]); } assert.equal(maxSatisfaction(items, 2000), 594);"
+        }
+      ]
+    },
+    {
+      "title": "2 人の予定の共通部分",
+      "hints": [
+        "最長共通部分列（34）を、文字列ではなく配列で作ります。a[i - 1] === b[j - 1] で要素を比べます。",
+        "たどるときは、同じ要素なら result.unshift(a[i - 1]); で前に付けて、i と j を 1 ずつ減らします。"
+      ],
+      "tests": [
+        {
+          "name": "共通の予定",
+          "code": "assert.deepEqual(commonPlan(['起床', '朝食', '散歩', '勉強', '昼食', '読書'], ['起床', '勉強', '散歩', '昼食', '読書']), ['起床', '散歩', '昼食', '読書']); assert.deepEqual(commonPlan(['国語', '数学', '英語'], ['数学', '英語', '国語']), ['数学', '英語']);"
+        },
+        {
+          "name": "共通なし・空",
+          "code": "assert.deepEqual(commonPlan(['a', 'b'], ['c']), []); assert.deepEqual(commonPlan([], ['a']), []);"
+        },
+        {
+          "name": "同じ予定表",
+          "code": "assert.deepEqual(commonPlan(['朝', '昼', '夜'], ['朝', '昼', '夜']), ['朝', '昼', '夜']);"
+        }
+      ]
+    },
+    {
+      "title": "おつりの最少枚数",
+      "hints": [
+        "fewest[a] を「a 円を払う最少の枚数」とし、fewest[0] = 0、ほかははじめ amount + 1 にします。",
+        "a を 1 から amount まで回し、各硬貨で fewest[a - coin] + 1 が小さければ書きかえます。最後に amount より大きければ -1 です。"
+      ],
+      "tests": [
+        {
+          "name": "貪欲法ではうまくいかない例",
+          "code": "assert.equal(minCoins([1, 3, 4], 6), 2); assert.equal(minCoins([1, 7, 10], 14), 2);"
+        },
+        {
+          "name": "日本の硬貨",
+          "code": "assert.equal(minCoins([1, 5, 10, 50, 100, 500], 1234), 11);"
+        },
+        {
+          "name": "払えない・0 円",
+          "code": "assert.equal(minCoins([5, 10], 3), -1); assert.equal(minCoins([3, 7], 11), -1); assert.equal(minCoins([2], 0), 0); assert.equal(minCoins([7, 3], 20), 4);"
+        },
+        {
+          "name": "5000 円でもすぐに終わる",
+          "code": "assert.equal(minCoins([3, 7, 11], 5000), 456);"
+        }
+      ]
+    }
+  ]
+}
