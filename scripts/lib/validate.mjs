@@ -48,6 +48,17 @@ function isNonEmptyString(v) {
   return typeof v === 'string' && v.trim().length > 0;
 }
 
+/**
+ * HTML tags written in the prose of a Markdown text (code blocks and inline code are skipped).
+ * PSMarkdown escapes raw HTML, so a tag such as <sup> would show up as text (T-161).
+ */
+export function rawHtmlTags(src) {
+  const prose = String(src || '')
+    .replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, ' ')
+    .replace(/`[^`\n]*`/g, ' ');
+  return (prose.match(/<\/?[A-Za-z][A-Za-z0-9-]*(\s[^<>\n]*)?\/?>/g) || []);
+}
+
 function checkMarkdown(label, src, errors) {
   if (!isNonEmptyString(src)) {
     errors.push(`${label} が空です`);
@@ -57,6 +68,8 @@ function checkMarkdown(label, src, errors) {
   if (fences % 2 !== 0) errors.push(`${label}: コードブロック（\`\`\`）が閉じられていません`);
   if (/<\s*script/i.test(markdown.render(src))) errors.push(`${label}: 描画結果に <script> が含まれています`);
   if (/\b(TODO|FIXME|TBD)\b/.test(src)) errors.push(`${label}: TODO/FIXME などの未完成マーカーが残っています`);
+  const tags = rawHtmlTags(src);
+  if (tags.length) errors.push(`${label}: HTML のタグ ${tags.slice(0, 3).join(' ')} は使えません（文字のまま表示されます。インラインコードにするか、言葉で書いてください）`);
 }
 
 /** Lessons from loadContent() carry `exercises`; hand-built fixtures may use the legacy flat shape. */

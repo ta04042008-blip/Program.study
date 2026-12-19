@@ -283,3 +283,13 @@ test('validateQuiz rejects repeated questions and choices that rely on their pos
   assert.deepEqual(run([q('どうする？', ['コードを全部消して最初から書き直す', 'まだどれも決まっていない', '上の行から順に読む'])]), []);
   assert.match(run([q('正しいのは？', ['同じ', '同じ '])]).join(), /同じ選択肢があります/);
 });
+
+test('raw HTML in lesson Markdown is reported (it would show as text)', async () => {
+  const { rawHtmlTags } = await import('../scripts/lib/validate.mjs');
+  assert.deepEqual(rawHtmlTags('p<sup>a</sup> × q'), ['<sup>', '</sup>']);
+  assert.deepEqual(rawHtmlTags('改行<br>と <img src="x.png" /> と <div class="a">'), ['<br>', '<img src="x.png" />', '<div class="a">']);
+  // code, comparisons and arrows are fine
+  assert.deepEqual(rawHtmlTags('`<sup>` と a < b と x <= y と <-- と 1<2'), []);
+  assert.deepEqual(rawHtmlTags('```js\nel.innerHTML = "<b>x</b>";\n```\n本文'), []);
+  assert.deepEqual(rawHtmlTags(''), []);
+});
