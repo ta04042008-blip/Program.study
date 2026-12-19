@@ -1,0 +1,87 @@
+{
+  "id": "34-retry",
+  "title": "非同期の再試行：失敗したら待ってもう一度",
+  "status": "published",
+  "objectives": [
+    "try...catch とくり返しで、失敗した非同期の処理を決まった回数まで試せる",
+    "return await でないと失敗を受け止められない理由を説明できる",
+    "失敗のたびに待ち時間を 2 倍にする指数バックオフを書ける"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "retry で times 回とも失敗したとき、投げるのは？",
+      "choices": [
+        "最後に起きたエラー",
+        "最初に起きたエラー",
+        "何も投げずに undefined を返す"
+      ],
+      "answer": 0,
+      "explanation": "いちばん新しい失敗の理由が分かるように、最後のエラーを投げます。"
+    },
+    {
+      "question": "try の中で return task(); と書き、await を付けないと何が困る？",
+      "choices": [
+        "失敗が try の外で起きるので、catch で受け止められない",
+        "成功しても結果が返らない",
+        "task が 2 回呼ばれる"
+      ],
+      "answer": 0,
+      "explanation": "await を付けないと、失敗する Promise がそのまま呼んだ側に返り、そこで失敗します。"
+    },
+    {
+      "question": "最初の待ち時間 50 ミリ秒の指数バックオフで、3 回目に待つ時間は？",
+      "choices": [
+        "200 ミリ秒",
+        "150 ミリ秒",
+        "100 ミリ秒"
+      ],
+      "answer": 0,
+      "explanation": "50 → 100 → 200 と、待つたびに 2 倍になります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "決まった回数まで試す",
+      "hints": [
+        "for (let i = 0; i < times; i++) { try { return await task(); } catch (error) { lastError = error; } } とします。",
+        "ループを抜けたら throw lastError; です。"
+      ],
+      "tests": [
+        {
+          "name": "成功するまで試す",
+          "code": "let n = 0; const result = await retry(async () => { n++; if (n < 3) { throw new Error('失敗 ' + n); } return 'OK'; }, 5); assert.equal(result, 'OK'); assert.equal(n, 3, '成功したらそれ以上呼ばない');"
+        },
+        {
+          "name": "1 回目で成功",
+          "code": "let n = 0; assert.equal(await retry(async () => { n++; return 42; }, 3), 42); assert.equal(n, 1);"
+        },
+        {
+          "name": "全部失敗したら最後のエラー",
+          "code": "let n = 0; let caught = null; try { await retry(async () => { n++; throw new Error('失敗 ' + n); }, 4); } catch (e) { caught = e; } assert.ok(caught, 'エラーを投げましょう'); assert.equal(caught.message, '失敗 4'); assert.equal(n, 4, 'times 回まで試す');"
+        }
+      ]
+    },
+    {
+      "title": "待ち時間を延ばす",
+      "hints": [
+        "catch の中で if (i < times - 1) { ... } として、最後の 1 回のあとは待たないようにします。",
+        "中で await wait(delay); delay = delay * 2; とします。"
+      ],
+      "tests": [
+        {
+          "name": "待ち時間が 2 倍になる",
+          "code": "const original = wait; const waits = []; wait = function (ms) { if (ms % 37 === 0) { waits.push(ms); } return original(ms); }; let n = 0; let result; try { result = await retryWithBackoff(async () => { n++; if (n < 4) { throw new Error('x'); } return 'OK'; }, 5, 37); } finally { wait = original; } assert.equal(result, 'OK'); assert.deepEqual(waits, [37, 74, 148], '失敗のたびに await wait(delay) で待ち、delay を 2 倍にしましょう');"
+        },
+        {
+          "name": "最後の失敗のあとは待たない",
+          "code": "const original = wait; const waits = []; wait = function (ms) { if (ms % 13 === 0) { waits.push(ms); } return original(ms); }; let caught = null; try { await retryWithBackoff(async () => { throw new Error('ずっと失敗'); }, 3, 13); } catch (e) { caught = e; } finally { wait = original; } assert.ok(caught && caught.message === 'ずっと失敗', '最後のエラーを投げましょう'); assert.deepEqual(waits, [13, 26]);"
+        },
+        {
+          "name": "成功したら待たない",
+          "code": "const original = wait; const waits = []; wait = function (ms) { if (ms % 13 === 0) { waits.push(ms); } return original(ms); }; let result; try { result = await retryWithBackoff(async () => 'すぐ成功', 3, 13); } finally { wait = original; } assert.equal(result, 'すぐ成功'); assert.deepEqual(waits, []);"
+        }
+      ]
+    }
+  ]
+}

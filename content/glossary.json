@@ -1469,6 +1469,19 @@
         "bfs",
         "priority-queue"
       ]
+    },
+    {
+      "id": "retry",
+      "term": "リトライ",
+      "reading": "りとらい",
+      "description": "失敗した処理を、もう一度試すこと（再試行）。回数に上限を付け、失敗のたびに待ち時間を 2 倍に延ばす方法（指数バックオフ）がよく使われる。",
+      "lessons": [
+        "js-intermediate/34-retry"
+      ],
+      "related": [
+        "try-catch",
+        "async-await"
+      ]
     }
   ]
 }
