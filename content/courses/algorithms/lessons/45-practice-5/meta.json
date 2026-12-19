@@ -1,0 +1,113 @@
+{
+  "id": "45-practice-5",
+  "title": "総合演習 5：データの形を選ぶ",
+  "status": "published",
+  "objectives": [
+    "問題の特徴から、スタック・連結リスト・2 次元の累積和などの合う形を選べる",
+    "「取り消す」操作をスタックで、「取り除く」操作を連結リストのつなぎかえで書ける",
+    "何度もくり返す計算を、前もって作った表で速くできる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "\"/a/b/../../c\" を簡単にすると？",
+      "choices": [
+        "\"/c\"",
+        "\"/a/c\"",
+        "\"/a/b/c\""
+      ],
+      "answer": 0,
+      "explanation": "a と b を積み、.. で b、もう一度 .. で a を取り消して、c を積みます。"
+    },
+    {
+      "question": "連結リストでノード node の次のノードを取り除くには？",
+      "choices": [
+        "node.next = node.next.next;",
+        "node = node.next;",
+        "node.next = null;"
+      ],
+      "answer": 0,
+      "explanation": "次のノードを 1 つ飛ばしてつなぎかえます。node.next = null だと、それより後ろが全部なくなります。"
+    },
+    {
+      "question": "表の正方形の合計を何万回も求めるときに合う方法は？",
+      "choices": [
+        "2 次元の累積和の表を先に作る",
+        "毎回マスを 1 つずつ足す",
+        "二分探索木に入れる"
+      ],
+      "answer": 0,
+      "explanation": "累積和の表があれば、どの正方形も 4 つの値の足し引きで求まります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "パスを簡単にする",
+      "hints": [
+        "スタック（07・41）です。for (const part of path.split(\"/\")) で区切りを 1 つずつ見ます。",
+        "\"\" と \".\" は continue、\"..\" は stack.length > 0 なら stack.pop()、それ以外は stack.push(part)。最後に \"/\" + stack.join(\"/\") です。"
+      ],
+      "tests": [
+        {
+          "name": "簡単にする",
+          "code": "assert.equal(simplifyPath('/a/./b/../c'), '/a/c'); assert.equal(simplifyPath('/a/b/c/../../d'), '/a/d'); assert.equal(simplifyPath('/写真/2026/../2025/./旅行'), '/写真/2025/旅行');"
+        },
+        {
+          "name": "空の区切り・最後の /",
+          "code": "assert.equal(simplifyPath('/home//user/'), '/home/user');"
+        },
+        {
+          "name": "いちばん上より上には行かない",
+          "code": "assert.equal(simplifyPath('/../'), '/'); assert.equal(simplifyPath('/'), '/'); assert.equal(simplifyPath('/a/../..'), '/');"
+        }
+      ]
+    },
+    {
+      "title": "連結リストから取り除く",
+      "hints": [
+        "連結リスト（42）です。まず while (head !== null && head.value === value) { head = head.next; } で先頭を進めます。",
+        "残りは let node = head; で、node.next.value === value なら node.next = node.next.next; 違えば node = node.next; と進みます。"
+      ],
+      "tests": [
+        {
+          "name": "取り除く",
+          "code": "assert.deepEqual(toArray(removeAll(fromArray([1, 2, 1, 3, 1]), 1)), [2, 3]); assert.deepEqual(toArray(removeAll(fromArray([2, 3]), 1)), [2, 3]);"
+        },
+        {
+          "name": "続けて並んでいる",
+          "code": "assert.deepEqual(toArray(removeAll(fromArray([4, 5, 5, 5, 6]), 5)), [4, 6]);"
+        },
+        {
+          "name": "全部・空",
+          "code": "assert.equal(removeAll(fromArray([1, 1]), 1), null); assert.equal(removeAll(null, 1), null);"
+        },
+        {
+          "name": "新しいノードは作らない",
+          "code": "const head = fromArray([1, 2, 3]); const two = head.next; assert.ok(removeAll(head, 1) === two);"
+        }
+      ]
+    },
+    {
+      "title": "合計がいちばん大きい正方形",
+      "hints": [
+        "2 次元の累積和（43）です。先に sum の表を作ります。",
+        "左上 (r, c) の k × k の合計は sum[r + k][c + k] - sum[r][c + k] - sum[r + k][c] + sum[r][c] です。r + k <= rows、c + k <= cols の範囲で最大を探します。"
+      ],
+      "tests": [
+        {
+          "name": "いちばん大きい正方形",
+          "code": "assert.equal(bestSquare([[5, 1, 0, 2], [1, 9, 3, 1], [0, 2, 8, 7]], 2), 22); assert.equal(bestSquare([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 2), 28);"
+        },
+        {
+          "name": "1 マス・表全体・マイナス",
+          "code": "assert.equal(bestSquare([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 1), 9); assert.equal(bestSquare([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 3), 45); assert.equal(bestSquare([[-1, -2], [-3, -4]], 1), -1);"
+        },
+        {
+          "name": "200 × 200 でもすぐに終わる",
+          "code": "const g = []; for (let r = 0; r < 200; r++) { const row = []; for (let c = 0; c < 200; c++) { row.push((r * 37 + c * 91) % 23 - 11); } g.push(row); } assert.equal(bestSquare(g, 10), 28); assert.equal(bestSquare(g, 50), 40);"
+        }
+      ]
+    }
+  ]
+}

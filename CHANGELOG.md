@@ -165,6 +165,7 @@
 - レッスン「連結リスト：次を指してつなぐ」（algorithms/42-linked-list）。用語集に「連結リスト」
 - レッスン「2 次元の累積和：長方形の合計をすぐに」（algorithms/43-prefix-sum-2d）
 - レッスン「二分探索木：左は小さく、右は大きく」（algorithms/44-bst）。用語集に「二分探索木」
+- レッスン「総合演習 5：データの形を選ぶ」（algorithms/45-practice-5。パスを簡単にする・連結リストから取り除く・合計がいちばん大きい正方形）
 
 ### Changed
 - コースページの処理を app.js から js/course-page.js に分けた（app.js 49 KB → 42 KB。1 ファイルの上限 50 KB に余裕を作るため）
