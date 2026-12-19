@@ -276,6 +276,7 @@
     list.innerHTML = '';
     renderCourseComplete(catalog, course, progress, done === course.lessons.length && done > 0);
     setupCourseReset(catalog, course, progress);
+    setupLessonFilter(done, course.lessons.length);
     course.lessons.forEach(function (lesson, idx) {
       var completed = isCompleted(progress, course.id, lesson);
       var stats = PSProgress.lessonStats(progress, course.id, lesson.id, lesson.exercises);
@@ -291,6 +292,31 @@
           el('span', { className: 'status' }, completed ? [el('span', { 'aria-hidden': 'true', text: '✓ ' }), document.createTextNode('完了')] : [])
         ])
       ]));
+    });
+  }
+
+  // "未完了だけ表示": hides completed lessons in the list. Offered only while the course is partly done.
+  function setupLessonFilter(done, total) {
+    var holder = $('#lesson-filter');
+    var btn = $('#lesson-filter-btn');
+    var list = $('#lesson-list');
+    var useful = done > 0 && done < total;
+    holder.hidden = !useful;
+    function apply(on) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      list.classList.toggle('hide-completed', on);
+      $('#lesson-filter-status').textContent = on ? '完了した ' + done + ' レッスンを隠しています' : '';
+    }
+    if (!useful) apply(false);
+    else apply(btn.getAttribute('aria-pressed') === 'true');
+    if (btn.getAttribute('data-ready')) return;
+    btn.setAttribute('data-ready', '1');
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      var count = list.querySelectorAll('li.completed').length;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      list.classList.toggle('hide-completed', on);
+      $('#lesson-filter-status').textContent = on ? '完了した ' + count + ' レッスンを隠しています' : '';
     });
   }
 

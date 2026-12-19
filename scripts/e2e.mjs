@@ -308,6 +308,13 @@ try {
     };
     await show(partial);
     check((await page.locator('#course-remaining').textContent()) === '残りの目安 ' + fmt(left), 'the remaining time is the sum of the incomplete lessons (' + fmt(left) + ')');
+    check(await page.locator('#lesson-filter-btn').isVisible(), 'the "未完了だけ表示" button is shown while the course is partly done');
+    await page.click('#lesson-filter-btn');
+    check((await page.getAttribute('#lesson-filter-btn', 'aria-pressed')) === 'true', 'the filter button is pressed');
+    check(await page.locator('#lesson-list li:visible').count() === course.lessons.length - 1 && await page.locator('#lesson-list li.completed:visible').count() === 0, 'completed lessons are hidden');
+    check((await page.textContent('#lesson-filter-status')).includes('1 レッスン'), 'the hidden count is announced');
+    await page.click('#lesson-filter-btn');
+    check(await page.locator('#lesson-list li:visible').count() === course.lessons.length, 'pressing again shows every lesson');
     await page.goto(base + 'index.html');
     await page.waitForSelector('#course-list .card');
     const card = page.locator('#course-list .card').first();
@@ -315,10 +322,12 @@ try {
     check(await page.locator('#course-list .card .remaining').count() === 1, 'courses not started show no remaining time');
     await show({});
     check(await page.locator('#course-remaining').count() === 0, 'no remaining time before any lesson is done (the total is already shown)');
+    check(await page.locator('#lesson-filter').isHidden(), 'no filter before any lesson is done');
     const all = {};
     for (const l of course.lessons) for (let x = 0; x < Math.max(1, l.exercises || 1); x++) all[course.id + '/' + l.id + (x === 0 ? '' : '#' + (x + 1))] = { completed: true };
     await show(all);
     check(await page.locator('#course-remaining').count() === 0, 'no remaining time when the course is complete');
+    check(await page.locator('#lesson-filter').isHidden(), 'no filter when the course is complete');
     await page.goto(base + 'index.html');
     await page.waitForSelector('#course-list .card');
     check((await page.locator('#course-list .card').first().locator('.course-done').textContent()) === '✓ 修了', 'a completed course card shows 修了');
