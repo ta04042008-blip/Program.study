@@ -1386,6 +1386,18 @@
       "related": [
         "greedy"
       ]
+    },
+    {
+      "id": "prime-factorization",
+      "term": "素因数分解",
+      "reading": "そいんすうぶんかい",
+      "description": "整数を素数だけのかけ算に分けること。60 = 2 × 2 × 3 × 5。小さい数から割れるだけ割り、√n まで試せば求められる。",
+      "lessons": [
+        "algorithms/38-prime-factors"
+      ],
+      "related": [
+        "sieve"
+      ]
     }
   ]
 }

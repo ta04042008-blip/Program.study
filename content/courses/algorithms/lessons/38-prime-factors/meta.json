@@ -1,0 +1,87 @@
+{
+  "id": "38-prime-factors",
+  "title": "素因数分解：素数のかけ算に分ける",
+  "status": "published",
+  "objectives": [
+    "割れるだけ割る方法で、数を素因数分解できる",
+    "√n まで試せば十分な理由と、最後に残った数の扱いを説明できる",
+    "素因数分解から約数の個数を求められる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "84 の素因数分解は？",
+      "choices": [
+        "2 × 2 × 3 × 7",
+        "4 × 3 × 7",
+        "2 × 6 × 7"
+      ],
+      "answer": 0,
+      "explanation": "84 = 2 × 42 = 2 × 2 × 21 = 2 × 2 × 3 × 7。4 や 6 は素数ではないので素因数ではありません。"
+    },
+    {
+      "question": "d * d <= n の間だけ試して、最後に n が 1 より大きく残ったら？",
+      "choices": [
+        "残った n は素数なので、それも素因数に入れる",
+        "n はもう割れないので捨てる",
+        "d を 1 からやり直す"
+      ],
+      "answer": 0,
+      "explanation": "残った n が合成数なら d 以下の素因数を持つはずですが、それはもう取り出しています。だから残った n は素数です。"
+    },
+    {
+      "question": "72 = 2 × 2 × 2 × 3 × 3 の約数はいくつ？",
+      "choices": [
+        "12 個",
+        "6 個",
+        "5 個"
+      ],
+      "answer": 0,
+      "explanation": "2 が 3 個、3 が 2 個なので (3 + 1) × (2 + 1) = 12 個です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "素因数分解",
+      "hints": [
+        "while (d * d <= n) { while (n % d === 0) { factors.push(d); n = n / d; } d++; } とします。",
+        "ループのあと、if (n > 1) { factors.push(n); } で残った素因数を入れます。"
+      ],
+      "tests": [
+        {
+          "name": "素因数に分ける",
+          "code": "assert.deepEqual(factorize(60), [2, 2, 3, 5]); assert.deepEqual(factorize(12), [2, 2, 3]); assert.deepEqual(factorize(360), [2, 2, 2, 3, 3, 5]);"
+        },
+        {
+          "name": "素数・1・2 のべき",
+          "code": "assert.deepEqual(factorize(97), [97]); assert.deepEqual(factorize(2), [2]); assert.deepEqual(factorize(1), []); assert.deepEqual(factorize(1024), [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);"
+        },
+        {
+          "name": "大きな数でもすぐに終わる",
+          "code": "assert.deepEqual(factorize(999999937), [999999937]); assert.deepEqual(factorize(600851475143), [71, 839, 1471, 6857]);"
+        }
+      ]
+    },
+    {
+      "title": "約数の個数",
+      "hints": [
+        "let i = 0; while (i < factors.length) { ... } で、同じ素因数が続く個数 count を数えます。",
+        "result = result * (count + 1); i += count; とします。"
+      ],
+      "tests": [
+        {
+          "name": "約数の個数",
+          "code": "assert.equal(countDivisors(12), 6); assert.equal(countDivisors(60), 12); assert.equal(countDivisors(360), 24);"
+        },
+        {
+          "name": "1・素数・べき",
+          "code": "assert.equal(countDivisors(1), 1); assert.equal(countDivisors(97), 2); assert.equal(countDivisors(1024), 11); assert.equal(countDivisors(1000000), 49);"
+        },
+        {
+          "name": "大きな数でもすぐに終わる",
+          "code": "assert.equal(countDivisors(600851475143), 16); assert.equal(countDivisors(999999937), 2);"
+        }
+      ]
+    }
+  ]
+}
