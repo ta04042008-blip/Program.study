@@ -166,6 +166,7 @@
 - レッスン「2 次元の累積和：長方形の合計をすぐに」（algorithms/43-prefix-sum-2d）
 
 ### Changed
+- コースページの処理を app.js から js/course-page.js に分けた（app.js 49 KB → 42 KB。1 ファイルの上限 50 KB に余裕を作るため）
 - 検索の索引で、演習の説明文は全文ではなくコード名（関数名など）だけを入れるようにした。search.json が 1 ファイルの上限 300 KB を超えたため（DOM コース込みで 311 KB → 229 KB）
 - 検索ページの処理を app.js から js/search-page.js に分けた（app.js が 1 ファイルの上限 50 KB を超えたため。app.js は PSApp として補助関数を共有）
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）

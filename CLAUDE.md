@@ -79,6 +79,7 @@ src/                 静的サイト本体（ビルド不要の素の HTML/CSS/J
   js/settings.js    表示の設定（文字の大きさ・配色。localStorage に保存し、全ページの <head> で <html data-font-size / data-theme> に適用）
   js/search.js       サイト内検索（ビルド時に生成する data/search.json を検索。かな・全半角・大小文字を同一視。純粋関数）
   js/search-page.js  検索ページの画面（app.js が共有する PSApp の補助関数を使う。app.js の 1 ファイル 50 KB の上限のため分割）
+  js/course-page.js  コースページの画面（同上。修了・進捗の消去・未完了だけ表示を含む）
   js/app.js          画面ロジック（進捗は localStorage に保存）
   manifest.webmanifest / icons/  ホーム画面に追加するための設定とアイコン
   sw.js              Service Worker（オフライン対応。build.mjs がバージョンと事前キャッシュ一覧を埋め込む）
