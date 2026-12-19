@@ -1365,6 +1365,15 @@
       "lessons": [
         "algorithms/36-run-length"
       ]
+    },
+    {
+      "id": "intl-number-format",
+      "term": "Intl.NumberFormat",
+      "reading": "いんとるなんばーふぉーまっと",
+      "description": "数を、地域の書き方やオプションに合わせて文字列にする道具を作る仕組み。3 けたごとの区切り・小数のけた・パーセント・通貨などの表示を決められる。",
+      "lessons": [
+        "js-intermediate/31-number-format"
+      ]
     }
   ]
 }
