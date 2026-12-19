@@ -1,0 +1,105 @@
+{
+  "id": "32-practice-report",
+  "title": "総合演習 7：売上の集計表を作る",
+  "status": "published",
+  "objectives": [
+    "Map で商品ごとに金額を集計できる",
+    "絵文字を含む文字列の長さをそろえ、数をカンマ区切りやパーセントで表示できる",
+    "小さな関数を組み合わせて、並べかえた表の行を作れる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "\"もも🍑\" を 5 文字にそろえるには、後ろに空白をいくつ足す？（文字数はスプレッドで数える）",
+      "choices": [
+        "2 つ",
+        "1 つ",
+        "3 つ"
+      ],
+      "answer": 0,
+      "explanation": "[...\"もも🍑\"].length は 3 なので、5 − 3 = 2 つ足します。length（4）で数えると 1 つになり、ずれてしまいます。"
+    },
+    {
+      "question": "Map にまだないキーを get すると何が返る？",
+      "choices": [
+        "undefined",
+        "0",
+        "null"
+      ],
+      "answer": 0,
+      "explanation": "ないキーの get は undefined です。だから ?? 0 で 0 から数え始めます。"
+    },
+    {
+      "question": "金額の大きい順に並べるとき、同じ金額の商品の順番は？",
+      "choices": [
+        "並べる前の順番のまま",
+        "商品名のあいうえお順",
+        "毎回ばらばらに変わる"
+      ],
+      "answer": 0,
+      "explanation": "sort は同じ値の要素の順番を変えません（安定なソート）。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "商品ごとに集計する",
+      "hints": [
+        "for (const sale of sales) { ... } で 1 件ずつ見ます。",
+        "result.set(sale.name, (result.get(sale.name) ?? 0) + sale.price * sale.qty); で足していきます。"
+      ],
+      "tests": [
+        {
+          "name": "同じ商品をまとめる",
+          "code": "const m = totals([{ name: 'りんご🍎', price: 150, qty: 10 }, { name: 'みかん', price: 80, qty: 25 }, { name: 'りんご🍎', price: 150, qty: 4 }]); assert.ok(m instanceof Map, 'Map を返しましょう'); assert.deepEqual([...m], [['りんご🍎', 2100], ['みかん', 2000]]);"
+        },
+        {
+          "name": "個数 0・記録なし",
+          "code": "assert.deepEqual([...totals([{ name: 'もも', price: 500, qty: 0 }])], [['もも', 0]]); assert.deepEqual([...totals([])], []);"
+        }
+      ]
+    },
+    {
+      "title": "表の 1 行",
+      "hints": [
+        "const length = [...name].length; とし、length < width なら \" \".repeat(width - length) を足します。",
+        "割合は new Intl.NumberFormat(\"ja-JP\", { style: \"percent\", maximumFractionDigits: 1 }) の format(amount / total) です。total が 0 なら \"-\" にします。"
+      ],
+      "tests": [
+        {
+          "name": "長さをそろえる",
+          "code": "assert.equal(formatRow('りんご🍎', 2100, 7700, 6), 'りんご🍎   | 2,100 円 | 27.3%'); assert.equal(formatRow('もも', 0, 7700, 4), 'もも   | 0 円 | 0%');"
+        },
+        {
+          "name": "すでに長い名前",
+          "code": "assert.equal(formatRow('ぶどう', 3600, 7700, 2), 'ぶどう | 3,600 円 | 46.8%');"
+        },
+        {
+          "name": "合計が 0",
+          "code": "assert.equal(formatRow('x', 5, 0, 1), 'x | 5 円 | -');"
+        }
+      ]
+    },
+    {
+      "title": "集計表",
+      "hints": [
+        "totals(sales) の値を for...of で足して total を求めます。",
+        "[...map].sort((a, b) => b[1] - a[1]) で大きい順に並べ、map で formatRow(row[0], row[1], total, width) にします。"
+      ],
+      "tests": [
+        {
+          "name": "大きい順の表",
+          "code": "const s = [{ name: 'りんご🍎', price: 150, qty: 10 }, { name: 'みかん', price: 80, qty: 25 }, { name: 'りんご🍎', price: 150, qty: 4 }, { name: 'ぶどう', price: 1200, qty: 3 }, { name: 'もも', price: 500, qty: 0 }]; assert.deepEqual(report(s, 6), ['ぶどう    | 3,600 円 | 46.8%', 'りんご🍎   | 2,100 円 | 27.3%', 'みかん    | 2,000 円 | 26%', 'もも     | 0 円 | 0%']);"
+        },
+        {
+          "name": "同じ金額は出てきた順",
+          "code": "assert.deepEqual(report([{ name: 'A', price: 100, qty: 1 }, { name: 'B', price: 50, qty: 2 }, { name: 'C', price: 1000, qty: 1 }], 1), ['C | 1,000 円 | 83.3%', 'A | 100 円 | 8.3%', 'B | 100 円 | 8.3%']);"
+        },
+        {
+          "name": "売上なし",
+          "code": "assert.deepEqual(report([], 5), []);"
+        }
+      ]
+    }
+  ]
+}
