@@ -1,0 +1,95 @@
+{
+  "id": "42-linked-list",
+  "title": "連結リスト：次を指してつなぐ",
+  "status": "published",
+  "objectives": [
+    "連結リストのノードと、next をたどる方法を説明できる",
+    "配列から連結リストを作り、連結リストを配列に戻せる",
+    "next を向けかえて、連結リストを逆順にできる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "連結リストの最後のノードの next は？",
+      "choices": [
+        "null",
+        "先頭のノード",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "次のノードがないことを null で表します。たどるときは null になったら止まります。"
+    },
+    {
+      "question": "長い連結リストで、すぐにできる操作は？",
+      "choices": [
+        "先頭に値を足す",
+        "1000 番目の値を見る",
+        "最後の値を見る（先頭だけ分かっているとき）"
+      ],
+      "answer": 0,
+      "explanation": "先頭に足すのは、新しいノードの next を今の先頭にするだけです。ほかは先頭からたどる必要があります。"
+    },
+    {
+      "question": "逆順にするとき、node.next = prev; の前に next を変数に取っておくのはなぜ？",
+      "choices": [
+        "向けかえたあとでは、次のノードが分からなくなるため",
+        "prev が null になるため",
+        "ノードの値を消さないため"
+      ],
+      "answer": 0,
+      "explanation": "node.next を書きかえると、元の次のノードへの道がなくなります。先に const next = node.next; で覚えておきます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "作る・配列に戻す",
+      "hints": [
+        "fromArray では for (let i = values.length - 1; i >= 0; i--) { head = { value: values[i], next: head }; } とします。",
+        "toArray では let node = head; while (node !== null) { values.push(node.value); node = node.next; } とします。"
+      ],
+      "tests": [
+        {
+          "name": "つないで戻す",
+          "code": "assert.deepEqual(toArray(fromArray([1, 2, 3])), [1, 2, 3]); assert.deepEqual(toArray(fromArray(['あ', 'い'])), ['あ', 'い']);"
+        },
+        {
+          "name": "ノードの形",
+          "code": "const head = fromArray([5, 6]); assert.equal(head.value, 5); assert.equal(head.next.value, 6); assert.equal(head.next.next, null);"
+        },
+        {
+          "name": "空のリスト",
+          "code": "assert.equal(fromArray([]), null); assert.deepEqual(toArray(null), []);"
+        },
+        {
+          "name": "手で作ったリストもたどれる",
+          "code": "assert.deepEqual(toArray({ value: 'x', next: { value: 'y', next: { value: 'z', next: null } } }), ['x', 'y', 'z']);"
+        }
+      ]
+    },
+    {
+      "title": "逆順にする",
+      "hints": [
+        "while (node !== null) { const next = node.next; node.next = prev; prev = node; node = next; } とします。",
+        "最後に prev が新しい先頭なので、return prev; です。"
+      ],
+      "tests": [
+        {
+          "name": "逆順",
+          "code": "assert.deepEqual(toArray(reverseList(fromArray([1, 2, 3]))), [3, 2, 1]); assert.deepEqual(toArray(reverseList(fromArray([7]))), [7]);"
+        },
+        {
+          "name": "空のリスト",
+          "code": "assert.equal(reverseList(null), null);"
+        },
+        {
+          "name": "新しいノードは作らない",
+          "code": "const head = fromArray([1, 2, 3]); const last = head.next.next; const r = reverseList(head); assert.ok(r === last, '元の最後のノードが新しい先頭になる'); assert.equal(head.next, null);"
+        },
+        {
+          "name": "長いリストでもすぐに終わる",
+          "code": "const values = []; for (let i = 0; i < 100000; i++) { values.push(i); } const out = toArray(reverseList(fromArray(values))); assert.equal(out.length, 100000); assert.equal(out[0], 99999); assert.equal(out[99999], 0);"
+        }
+      ]
+    }
+  ]
+}

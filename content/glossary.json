@@ -1482,6 +1482,18 @@
         "try-catch",
         "async-await"
       ]
+    },
+    {
+      "id": "linked-list",
+      "term": "連結リスト",
+      "reading": "れんけつりすと",
+      "description": "値を入れたノードが、それぞれ次のノードを指してつながったデータの形。先頭に足すのは速いが、i 番目を見るには先頭からたどる必要がある。",
+      "lessons": [
+        "algorithms/42-linked-list"
+      ],
+      "related": [
+        "array"
+      ]
     }
   ]
 }
