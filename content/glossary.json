@@ -1495,6 +1495,20 @@
       "related": [
         "array"
       ]
+    },
+    {
+      "id": "bst",
+      "term": "二分探索木",
+      "reading": "にぶんたんさくぎ",
+      "description": "どのノードでも、左の木の値はすべて小さく、右の木の値はすべて大きい二分木。根から比べて左右へ進むので、値をすばやく探したり入れたりできる。",
+      "lessons": [
+        "algorithms/44-bst"
+      ],
+      "related": [
+        "binary-search",
+        "linked-list",
+        "recursion"
+      ]
     }
   ]
 }

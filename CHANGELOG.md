@@ -164,6 +164,7 @@
 - レッスン「非同期の再試行：失敗したら待ってもう一度」（js-intermediate/34-retry。リトライと指数バックオフ）。用語集に「リトライ」
 - レッスン「連結リスト：次を指してつなぐ」（algorithms/42-linked-list）。用語集に「連結リスト」
 - レッスン「2 次元の累積和：長方形の合計をすぐに」（algorithms/43-prefix-sum-2d）
+- レッスン「二分探索木：左は小さく、右は大きく」（algorithms/44-bst）。用語集に「二分探索木」
 
 ### Changed
 - コースページの処理を app.js から js/course-page.js に分けた（app.js 49 KB → 42 KB。1 ファイルの上限 50 KB に余裕を作るため）

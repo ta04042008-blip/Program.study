@@ -1,0 +1,91 @@
+{
+  "id": "44-bst",
+  "title": "二分探索木：左は小さく、右は大きく",
+  "status": "published",
+  "objectives": [
+    "二分探索木の決まり（左の木は小さく、右の木は大きい）を説明できる",
+    "根から左右へ進んで、値を探したり入れたりできる",
+    "左 → 根 → 右 の順に見て、値を小さい順に取り出せる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "根が 8、その左が 3 の二分探索木に 5 を入れると、どこに入る？",
+      "choices": [
+        "3 の右",
+        "3 の左",
+        "8 の右"
+      ],
+      "answer": 0,
+      "explanation": "5 は 8 より小さいので左の 3 へ、3 より大きいので 3 の右に入ります。"
+    },
+    {
+      "question": "二分探索木で、値を小さい順に取り出す見る順番は？",
+      "choices": [
+        "左の木 → 根 → 右の木",
+        "根 → 左の木 → 右の木",
+        "右の木 → 根 → 左の木"
+      ],
+      "answer": 0,
+      "explanation": "左の木の値は根より小さく、右の木の値は根より大きいので、左 → 根 → 右 の順で小さい順になります。"
+    },
+    {
+      "question": "1, 2, 3, 4, 5 の順に入れた二分探索木は、どんな形になる？",
+      "choices": [
+        "右にばかり伸びた一本道",
+        "左右にバランスよく広がった形",
+        "左にばかり伸びた一本道"
+      ],
+      "answer": 0,
+      "explanation": "入れる値がいつも今までより大きいので、右へ右へと伸びます。探すのが遅くなる形です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "入れる・探す",
+      "hints": [
+        "insert では、value < root.value なら root.left = insert(root.left, value); 大きければ root.right = insert(root.right, value); として、最後に return root; です。",
+        "contains では let node = root; while (node !== null) { ... } で、同じなら true、小さければ node = node.left; 大きければ node = node.right; です。"
+      ],
+      "tests": [
+        {
+          "name": "入れた値を探す",
+          "code": "let root = null; for (const v of [8, 3, 10, 1, 6]) { root = insert(root, v); } assert.equal(contains(root, 6), true); assert.equal(contains(root, 8), true); assert.equal(contains(root, 1), true); assert.equal(contains(root, 7), false); assert.equal(contains(root, 11), false);"
+        },
+        {
+          "name": "木の形",
+          "code": "let root = null; for (const v of [8, 3, 10, 6]) { root = insert(root, v); } assert.equal(root.value, 8); assert.equal(root.left.value, 3); assert.equal(root.right.value, 10); assert.equal(root.left.right.value, 6); assert.equal(root.left.left, null);"
+        },
+        {
+          "name": "空の木・同じ値",
+          "code": "assert.equal(contains(null, 1), false); let root = insert(null, 5); root = insert(root, 5); assert.equal(root.left, null); assert.equal(root.right, null);"
+        },
+        {
+          "name": "たくさん入れてもすぐに探せる",
+          "code": "let root = null; let x = 7; for (let i = 0; i < 20000; i++) { x = (x * 1103 + 12345) % 100003; root = insert(root, x); } let found = 0; for (let v = 0; v < 100003; v++) { if (contains(root, v)) { found++; } } assert.equal(found, 20000);"
+        }
+      ]
+    },
+    {
+      "title": "小さい順に取り出す",
+      "hints": [
+        "root が null なら [] を返します。そうでなければ inOrder(root.left) の値を result に入れます。",
+        "続けて result.push(root.value); とし、inOrder(root.right) の値も入れます。"
+      ],
+      "tests": [
+        {
+          "name": "小さい順",
+          "code": "let root = null; for (const v of [8, 3, 10, 1, 6, 14, 4]) { root = insert(root, v); } assert.deepEqual(inOrder(root), [1, 3, 4, 6, 8, 10, 14]);"
+        },
+        {
+          "name": "文字列も・同じ値は 1 つ",
+          "code": "let root = null; for (const v of ['なし', 'いちご', 'もも', 'いちご']) { root = insert(root, v); } assert.deepEqual(inOrder(root), ['いちご', 'なし', 'もも']);"
+        },
+        {
+          "name": "空の木・1 つだけ",
+          "code": "assert.deepEqual(inOrder(null), []); assert.deepEqual(inOrder({ value: 1, left: null, right: null }), [1]);"
+        }
+      ]
+    }
+  ]
+}
