@@ -1,0 +1,87 @@
+{
+  "id": "39-matrix",
+  "title": "行列の転置と回転：盤面を回す",
+  "status": "published",
+  "objectives": [
+    "2 次元配列の行と列を入れかえた新しい配列を作れる",
+    "2 次元配列を時計回りに 90 度回した新しい配列を作れる",
+    "形の変わる変換を、元の配列を変えずに新しい配列で作る理由を説明できる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "3 行 5 列の 2 次元配列を転置すると、何行何列？",
+      "choices": [
+        "5 行 3 列",
+        "3 行 5 列",
+        "15 行 1 列"
+      ],
+      "answer": 0,
+      "explanation": "行と列が入れかわるので、5 行 3 列になります。"
+    },
+    {
+      "question": "[[1, 2], [3, 4]] を時計回りに 90 度回すと？",
+      "choices": [
+        "[[3, 1], [4, 2]]",
+        "[[2, 4], [1, 3]]",
+        "[[1, 3], [2, 4]]"
+      ],
+      "answer": 0,
+      "explanation": "新しい 0 行目は元の 0 列目（1, 3）を下から読んだ 3, 1。1 行目は 4, 2 です。[[1, 3], [2, 4]] は転置です。"
+    },
+    {
+      "question": "時計回りに 90 度回すのを何回くり返すと元に戻る？",
+      "choices": [
+        "4 回",
+        "2 回",
+        "3 回"
+      ],
+      "answer": 0,
+      "explanation": "90 度 × 4 = 360 度で、ひと回りして元に戻ります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "転置",
+      "hints": [
+        "for (let c = 0; c < matrix[0].length; c++) で、元の列ごとに新しい行 row を作ります。",
+        "中で for (let r = 0; r < matrix.length; r++) { row.push(matrix[r][c]); } とし、最後に result.push(row); です。"
+      ],
+      "tests": [
+        {
+          "name": "2 行 3 列",
+          "code": "assert.deepEqual(transpose([[1, 2, 3], [4, 5, 6]]), [[1, 4], [2, 5], [3, 6]]);"
+        },
+        {
+          "name": "正方形・1 マス・空",
+          "code": "assert.deepEqual(transpose([[1, 2], [3, 4]]), [[1, 3], [2, 4]]); assert.deepEqual(transpose([[7]]), [[7]]); assert.deepEqual(transpose([]), []);"
+        },
+        {
+          "name": "2 回で元に戻り、元の配列は変わらない",
+          "code": "const m = [[1, 2, 3], [4, 5, 6]]; assert.deepEqual(transpose(transpose(m)), m); assert.deepEqual(m, [[1, 2, 3], [4, 5, 6]]);"
+        }
+      ]
+    },
+    {
+      "title": "90 度回す",
+      "hints": [
+        "for (let c = 0; c < matrix[0].length; c++) で、元の列ごとに新しい行を作ります。",
+        "中は for (let r = matrix.length - 1; r >= 0; r--) { row.push(matrix[r][c]); } で、下から上へ読みます。"
+      ],
+      "tests": [
+        {
+          "name": "2 行 3 列",
+          "code": "assert.deepEqual(rotate([[1, 2, 3], [4, 5, 6]]), [[4, 1], [5, 2], [6, 3]]);"
+        },
+        {
+          "name": "盤面を回す",
+          "code": "assert.deepEqual(rotate([[1, 2], [3, 4]]), [[3, 1], [4, 2]]); assert.deepEqual(rotate([['.', '#'], ['.', '.'], ['#', '.']]), [['#', '.', '.'], ['.', '.', '#']]); assert.deepEqual(rotate([]), []);"
+        },
+        {
+          "name": "4 回で元に戻り、元の配列は変わらない",
+          "code": "const m = [[1, 2, 3], [4, 5, 6]]; assert.deepEqual(rotate(rotate(rotate(rotate(m)))), m); assert.deepEqual(m, [[1, 2, 3], [4, 5, 6]]);"
+        }
+      ]
+    }
+  ]
+}

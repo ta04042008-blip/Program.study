@@ -903,7 +903,11 @@
       "description": "配列の要素が配列になっているもの。`grid[行][列]` のように 2 つの番号で表や盤面のマスを表せる。",
       "lessons": [
         "algorithms/10-bfs",
-        "algorithms/12-dfs"
+        "algorithms/12-dfs",
+        "algorithms/39-matrix"
+      ],
+      "related": [
+        "transpose"
       ]
     },
     {
@@ -1397,6 +1401,18 @@
       ],
       "related": [
         "sieve"
+      ]
+    },
+    {
+      "id": "transpose",
+      "term": "転置",
+      "reading": "てんち",
+      "description": "2 次元配列（行列）の行と列を入れかえること。r 行 c 列のマスが c 行 r 列に移る。2 行 3 列は 3 行 2 列になる。",
+      "lessons": [
+        "algorithms/39-matrix"
+      ],
+      "related": [
+        "2d-array"
       ]
     }
   ]
