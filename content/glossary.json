@@ -893,7 +893,8 @@
       ],
       "related": [
         "dfs",
-        "graph"
+        "graph",
+        "queue"
       ]
     },
     {
@@ -961,7 +962,8 @@
       "related": [
         "bfs",
         "graph",
-        "backtracking"
+        "backtracking",
+        "stack"
       ]
     },
     {
@@ -1434,6 +1436,38 @@
       "description": "演算子を数の後ろに書く式の書き方。(3 + 4) × 2 は 3 4 + 2 × と書く。かっこがなくても計算の順番が決まり、スタックで計算できる。",
       "lessons": [
         "algorithms/41-stack-apps"
+      ],
+      "related": [
+        "stack"
+      ]
+    },
+    {
+      "id": "stack",
+      "term": "スタック",
+      "reading": "すたっく",
+      "description": "最後に入れたものから先に取り出す入れ物（後入れ先出し）。JavaScript では配列の push と pop で使える。かっこの対応・式の計算・「戻る」の記録などに使う。",
+      "lessons": [
+        "algorithms/07-stack-queue",
+        "algorithms/41-stack-apps"
+      ],
+      "related": [
+        "queue",
+        "rpn",
+        "dfs"
+      ]
+    },
+    {
+      "id": "queue",
+      "term": "キュー",
+      "reading": "きゅー",
+      "description": "先に入れたものから先に取り出す入れ物（先入れ先出し）。店の行列のように使う。配列の push と shift で使え、幅優先探索でも使う。",
+      "lessons": [
+        "algorithms/07-stack-queue"
+      ],
+      "related": [
+        "stack",
+        "bfs",
+        "priority-queue"
       ]
     }
   ]

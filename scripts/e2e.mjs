@@ -529,7 +529,8 @@ try {
     await page.goto(base + 'glossary.html');
     await page.waitForSelector('#glossary-list dt');
     check(await page.locator('#glossary-list dt').count() === glossary.terms.length, 'glossary lists every term');
-    await page.fill('#glossary-search', '配列');
+    // A query that matches only a few terms (a common word such as 配列 now appears in every kana row).
+    await page.fill('#glossary-search', 'ヒープ');
     const visible = await page.locator('#glossary-list dt:visible').count();
     check(visible > 0 && visible < glossary.terms.length, 'glossary search filters terms');
     const indexLinks = await page.locator('#glossary-index a').count();
