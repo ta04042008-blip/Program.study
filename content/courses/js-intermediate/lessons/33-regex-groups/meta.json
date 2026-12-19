@@ -1,0 +1,87 @@
+{
+  "id": "33-regex-groups",
+  "title": "正規表現の応用：グループで取り出す・関数で置き換える",
+  "status": "published",
+  "objectives": [
+    "( ) のグループと名前付きグループで、合った部分の一部を取り出せる",
+    "matchAll で、合ったものを 1 つずつグループ付きで取り出せる",
+    "replace に関数を渡して、合った部分ごとに計算した文字列で置き換えられる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "\"10:45\".match(/(?<h>\\d+):(?<m>\\d+)/).groups.m の値は？",
+      "choices": [
+        "\"45\"",
+        "45",
+        "\"10:45\""
+      ],
+      "answer": 0,
+      "explanation": "名前付きグループ m に合った部分の文字列 \"45\" です。数にするときは Number で変換します。"
+    },
+    {
+      "question": "matchAll を使うときに必要なものは？",
+      "choices": [
+        "正規表現の g フラグ",
+        "正規表現の i フラグ",
+        "名前付きグループ"
+      ],
+      "answer": 0,
+      "explanation": "matchAll は全部を 1 つずつ取り出すので、g フラグが必要です（ないとエラーになります）。"
+    },
+    {
+      "question": "replace に渡した関数で、名前付きグループの値が入っている引数は？",
+      "choices": [
+        "最後の引数",
+        "最初の引数",
+        "2 番目の引数"
+      ],
+      "answer": 0,
+      "explanation": "最初は合った文字列全体、続いて各グループ・位置・元の文字列で、名前付きグループがあるときは最後が groups です。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "日付を取り出す",
+      "hints": [
+        "for (const m of text.matchAll(/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/g)) { ... } で 1 つずつ見ます。",
+        "result.push({ year: Number(m.groups.year), month: Number(m.groups.month), day: Number(m.groups.day) }); とします。"
+      ],
+      "tests": [
+        {
+          "name": "日付を取り出す",
+          "code": "assert.deepEqual(parseDates('集合は 2026-12-19、予備日は 2027-01-05 です'), [{ year: 2026, month: 12, day: 19 }, { year: 2027, month: 1, day: 5 }]);"
+        },
+        {
+          "name": "日付がない・形が違う",
+          "code": "assert.deepEqual(parseDates('日付なし'), []); assert.deepEqual(parseDates('26-12-19 や 2026/12/19 は対象外'), []);"
+        },
+        {
+          "name": "続けて並んでいても取り出す",
+          "code": "assert.deepEqual(parseDates('2020-02-29,2024-02-29'), [{ year: 2020, month: 2, day: 29 }, { year: 2024, month: 2, day: 29 }]);"
+        }
+      ]
+    },
+    {
+      "title": "日付を書きかえる",
+      "hints": [
+        "text.replace(/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/g, (...args) => { ... }) とします。",
+        "関数の中で const groups = args[args.length - 1]; とし、Number(groups.month) + \"月\" + Number(groups.day) + \"日\" を返します。"
+      ],
+      "tests": [
+        {
+          "name": "日付を書きかえる",
+          "code": "assert.equal(toJapaneseDates('集合は 2026-12-19、予備日は 2027-01-05 です'), '集合は 12月19日、予備日は 1月5日 です');"
+        },
+        {
+          "name": "日付がない・形が違う",
+          "code": "assert.equal(toJapaneseDates('日付なし'), '日付なし'); assert.equal(toJapaneseDates('2026/12/19'), '2026/12/19');"
+        },
+        {
+          "name": "文の最初と最後",
+          "code": "assert.equal(toJapaneseDates('2026-10-01'), '10月1日'); assert.equal(toJapaneseDates('2026-04-01〜2026-04-30'), '4月1日〜4月30日');"
+        }
+      ]
+    }
+  ]
+}

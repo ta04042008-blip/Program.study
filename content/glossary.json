@@ -1414,6 +1414,18 @@
       "related": [
         "2d-array"
       ]
+    },
+    {
+      "id": "named-group",
+      "term": "名前付きグループ",
+      "reading": "なまえつきぐるーぷ",
+      "description": "正規表現の一部を (?<名前>…) で囲んだもの。合った部分のその一部を、groups.名前 で取り出せる。matchAll や replace の関数と組み合わせて使う。",
+      "lessons": [
+        "js-intermediate/33-regex-groups"
+      ],
+      "related": [
+        "regex"
+      ]
     }
   ]
 }
