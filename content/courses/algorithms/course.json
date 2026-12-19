@@ -44,6 +44,7 @@
     "33-knapsack",
     "34-lcs",
     "35-practice-3",
-    "36-run-length"
+    "36-run-length",
+    "37-interval-scheduling"
   ]
 }

@@ -100,8 +100,8 @@ const glossary = {
 fs.writeFileSync(path.join(DIST, 'data', 'glossary.json'), JSON.stringify(glossary));
 
 // Search index: published lessons (body + exercise instructions; code blocks only as names) and glossary terms.
-function lessonEntry(md) {
-  const { text, keywords } = lessonSearchText(md);
+function lessonEntry(md, extra) {
+  const { text, keywords } = lessonSearchText(md, extra);
   return keywords ? { text, keywords } : { text };
 }
 const searchIndex = [];
@@ -116,7 +116,7 @@ for (const c of content.courses) {
       title: l.meta.title,
       context: courseMeta.title,
       url: `lesson.html?c=${encodeURIComponent(c.course.id)}&l=${encodeURIComponent(l.meta.id)}`,
-      ...lessonEntry([l.body, ...l.exercises.map((ex) => ex.instructions)].join('\n'))
+      ...lessonEntry(l.body, l.exercises.map((ex) => ex.instructions).join('\n'))
     });
   }
 }

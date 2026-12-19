@@ -1374,6 +1374,18 @@
       "lessons": [
         "js-intermediate/31-number-format"
       ]
+    },
+    {
+      "id": "interval-scheduling",
+      "term": "区間スケジューリング",
+      "reading": "くかんすけじゅーりんぐ",
+      "description": "重ならない区間（予定）をできるだけ多く選ぶ問題。終わる時刻の早い順に見て、重ならないものを選ぶ貪欲法で最大になる。",
+      "lessons": [
+        "algorithms/37-interval-scheduling"
+      ],
+      "related": [
+        "greedy"
+      ]
     }
   ]
 }

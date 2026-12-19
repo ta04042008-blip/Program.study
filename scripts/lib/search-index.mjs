@@ -42,10 +42,31 @@ export function codeNames(md) {
   return names;
 }
 
-/** { text, keywords } for one lesson: its prose, plus the code names that the prose does not already contain. */
-export function lessonSearchText(md) {
+/** Names in the `inline code` of a Markdown text (outside fenced blocks), in first-use order. */
+export function inlineNames(md) {
+  const names = [];
+  const seen = new Set();
+  const prose = String(md || '').replace(FENCE, ' ');
+  for (const m of prose.matchAll(/`([^`\n]+)`/g)) {
+    const code = m[1].replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+    for (const n of code.match(/[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g) || []) {
+      if (n.length < 2 || KEYWORDS.has(n) || seen.has(n)) continue;
+      seen.add(n);
+      names.push(n);
+    }
+  }
+  return names;
+}
+
+/**
+ * { text, keywords } for one lesson: the prose of its body, plus the code names that the prose does not already
+ * contain. Exercise instructions (`extra`) mostly repeat the body, so only their code names are kept (T-156:
+ * keeps search.json within its size limit as lessons are added).
+ */
+export function lessonSearchText(md, extra = '') {
   const text = plainText(md);
   const lower = text.toLowerCase();
-  const keywords = codeNames(md).filter((n) => !lower.includes(n.toLowerCase()));
+  const names = [...codeNames(md), ...codeNames(extra), ...inlineNames(extra)];
+  const keywords = [...new Set(names)].filter((n) => !lower.includes(n.toLowerCase()));
   return { text, keywords: keywords.join(' ') };
 }

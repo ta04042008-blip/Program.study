@@ -151,8 +151,10 @@
 - レッスン「ランレングス圧縮：続く文字を数で書く」（algorithms/36-run-length）。用語集に「ランレングス圧縮」
 - レッスン「数の表示：カンマ区切り・小数・パーセント」（js-intermediate/31-number-format）。用語集に「Intl.NumberFormat」
 - トップページのコースカードに、全レッスンを終えたコースの「✓ 修了」の印（✓ は読み上げない）
+- レッスン「区間スケジューリング：重ならない予定を多く選ぶ」（algorithms/37-interval-scheduling）。用語集に「区間スケジューリング」
 
 ### Changed
+- 検索の索引で、演習の説明文は全文ではなくコード名（関数名など）だけを入れるようにした。search.json が 1 ファイルの上限 300 KB を超えたため（DOM コース込みで 311 KB → 229 KB）
 - 検索ページの処理を app.js から js/search-page.js に分けた（app.js が 1 ファイルの上限 50 KB を超えたため。app.js は PSApp として補助関数を共有）
 - 検索の索引を軽く：本文のコードブロックは文章から外し、使われている名前（関数名・メソッド名など）だけを keywords に残す（search.json 231 KB → 197 KB。scripts/lib/search-index.mjs。コード中の名前で引けることを全レッスンでテスト）
 - DOM 演習がオフラインでも動くようにした（同一オリジンの中継ページ sandbox.html の中に、srcdoc で隔離フレームを作る構成に変更）
