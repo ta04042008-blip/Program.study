@@ -1078,7 +1078,8 @@
       "reading": "るいせきわ",
       "description": "配列の先頭から i 個目までの合計を並べたもの。先に作っておくと、どの区間の合計も引き算 1 回で求められる。",
       "lessons": [
-        "algorithms/18-prefix-sum"
+        "algorithms/18-prefix-sum",
+        "algorithms/43-prefix-sum-2d"
       ],
       "related": [
         "sliding-window"

@@ -1,0 +1,83 @@
+{
+  "id": "43-prefix-sum-2d",
+  "title": "2 次元の累積和：長方形の合計をすぐに",
+  "status": "published",
+  "objectives": [
+    "2 次元の累積和の表のマスが表すものを説明できる",
+    "上・左・左上の値から、累積和の表を左上から順に作れる",
+    "4 つの値の足し引きで、長方形の範囲の合計を求められる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "累積和の表を作るとき、sum[r][c] を引くのはなぜ？",
+      "choices": [
+        "上と左の長方形の両方に入っていて、2 回数えているため",
+        "自分のマスを数えないため",
+        "表の外を読まないため"
+      ],
+      "answer": 0,
+      "explanation": "上の長方形と左の長方形は、左上の部分が重なっています。2 回足した分を 1 回引きます。"
+    },
+    {
+      "question": "長方形の合計を求めるのに使う、累積和の表の値はいくつ？",
+      "choices": [
+        "4 つ",
+        "2 つ",
+        "長方形のマスの数だけ"
+      ],
+      "answer": 0,
+      "explanation": "右下・上・左・左上の 4 つです。長方形がどれだけ大きくても変わりません。"
+    },
+    {
+      "question": "3 行 4 列の表から作る累積和の表の大きさは？",
+      "choices": [
+        "4 行 5 列",
+        "3 行 4 列",
+        "12 行 1 列"
+      ],
+      "answer": 0,
+      "explanation": "0 行目と 0 列目（すべて 0）を足すので、1 行・1 列大きくなります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "累積和の表を作る",
+      "hints": [
+        "for (let r = 0; r < rows; r++) { for (let c = 0; c < cols; c++) { ... } } で左上から順にうめます。",
+        "中は sum[r + 1][c + 1] = grid[r][c] + sum[r][c + 1] + sum[r + 1][c] - sum[r][c]; です。"
+      ],
+      "tests": [
+        {
+          "name": "3 × 3 の表",
+          "code": "assert.deepEqual(buildSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), [[0, 0, 0, 0], [0, 1, 3, 6], [0, 5, 12, 21], [0, 12, 27, 45]]);"
+        },
+        {
+          "name": "1 行・1 列・空",
+          "code": "assert.deepEqual(buildSum([[2, 5, 1]]), [[0, 0, 0, 0], [0, 2, 7, 8]]); assert.deepEqual(buildSum([[3], [4]]), [[0, 0], [0, 3], [0, 7]]); assert.deepEqual(buildSum([]), [[0]]);"
+        }
+      ]
+    },
+    {
+      "title": "長方形の合計",
+      "hints": [
+        "右下までの合計 sum[r2 + 1][c2 + 1] から、上 sum[r1][c2 + 1] と左 sum[r2 + 1][c1] を引きます。",
+        "2 回引いた左上 sum[r1][c1] を足して返します。"
+      ],
+      "tests": [
+        {
+          "name": "長方形の合計",
+          "code": "const s = buildSum([[1, 2, 3], [4, 5, 6], [7, 8, 9]]); assert.equal(rectSum(s, 1, 1, 2, 2), 28); assert.equal(rectSum(s, 0, 0, 2, 2), 45); assert.equal(rectSum(s, 0, 1, 1, 2), 16);"
+        },
+        {
+          "name": "1 マス・1 行・1 列",
+          "code": "const s = buildSum([[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1]]); assert.equal(rectSum(s, 2, 0, 2, 0), 1); assert.equal(rectSum(s, 0, 0, 1, 1), 14); assert.equal(rectSum(s, 1, 1, 2, 3), 14); assert.equal(rectSum(s, 0, 3, 2, 3), 7);"
+        },
+        {
+          "name": "何万回聞かれてもすぐに終わる",
+          "code": "const g = []; for (let r = 0; r < 300; r++) { const row = []; for (let c = 0; c < 300; c++) { row.push((r * 7 + c * 3) % 10); } g.push(row); } const s = buildSum(g); let total = 0; for (let k = 0; k < 100000; k++) { total += rectSum(s, 10, 20, 250, 299); } assert.equal(total, 303660 * 100000); assert.equal(rectSum(s, 0, 0, 299, 299), 405000);"
+        }
+      ]
+    }
+  ]
+}
