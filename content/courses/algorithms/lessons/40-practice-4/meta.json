@@ -1,0 +1,105 @@
+{
+  "id": "40-practice-4",
+  "title": "総合演習 4：区間・素因数・盤面を選んで使う",
+  "status": "published",
+  "objectives": [
+    "問題の特徴から、区間スケジューリング・素因数分解・回転などの合う方法を選べる",
+    "選んだものを、その場で記録して答えにできる",
+    "試す数が少ないときに、全部試す方法で確実に答えを出せる"
+  ],
+  "introduces": [],
+  "allowDifficultyStep": true,
+  "quiz": [
+    {
+      "question": "「1 つの部屋で、重ならない予約をできるだけ多く入れる」に合う方法は？",
+      "choices": [
+        "終わる時刻の早い順に見て、重ならないものを選ぶ",
+        "始まる時刻の早い順にすべて入れる",
+        "時間の長い予約から選ぶ"
+      ],
+      "answer": 0,
+      "explanation": "区間スケジューリング（37）です。早く終わるものを選ぶほど、残りの時間が長く残ります。"
+    },
+    {
+      "question": "盤面を時計回りに 90 度ずつ回して比べるとき、試すのは何通りで十分？",
+      "choices": [
+        "4 通り（0〜3 回）",
+        "2 通り",
+        "回してみるまで分からない"
+      ],
+      "answer": 0,
+      "explanation": "4 回回すと元に戻るので、0・1・2・3 回の 4 通りを試せば十分です。"
+    },
+    {
+      "question": "[[1, 2]] === [[1, 2]] の結果は？",
+      "choices": [
+        "false",
+        "true",
+        "エラーになる"
+      ],
+      "answer": 0,
+      "explanation": "別々に作った配列は、中身が同じでも === では false です。マスを 1 つずつ比べます。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "発表を選ぶ",
+      "hints": [
+        "区間スケジューリング（37）です。let lastEnd = -1; として、前から順に見ます。",
+        "talk[1] >= lastEnd なら chosen.push(talk[0]); lastEnd = talk[2]; とします。"
+      ],
+      "tests": [
+        {
+          "name": "発表の名前",
+          "code": "assert.deepEqual(chooseTalks([['開会', 9, 10], ['A', 9, 11], ['B', 10, 11], ['C', 10, 12], ['D', 11, 13], ['閉会', 13, 14]]), ['開会', 'B', 'D', '閉会']);"
+        },
+        {
+          "name": "続けて入る・1 つだけ・なし",
+          "code": "assert.deepEqual(chooseTalks([['a', 1, 2], ['b', 2, 3], ['c', 3, 4]]), ['a', 'b', 'c']); assert.deepEqual(chooseTalks([['x', 0, 10]]), ['x']); assert.deepEqual(chooseTalks([]), []);"
+        }
+      ]
+    },
+    {
+      "title": "いちばん大きい素因数",
+      "hints": [
+        "素因数分解（38）と同じく、d * d <= n の間、割れるだけ割ります。割れたときの d を覚えておきます。",
+        "最後に n > 1 なら、残った n がいちばん大きい素因数です。"
+      ],
+      "tests": [
+        {
+          "name": "いちばん大きい素因数",
+          "code": "assert.equal(largestPrimeFactor(60), 5); assert.equal(largestPrimeFactor(13195), 29); assert.equal(largestPrimeFactor(49), 7); assert.equal(largestPrimeFactor(1024), 2);"
+        },
+        {
+          "name": "素数・1・2",
+          "code": "assert.equal(largestPrimeFactor(97), 97); assert.equal(largestPrimeFactor(1), 1); assert.equal(largestPrimeFactor(2), 2);"
+        },
+        {
+          "name": "大きな数でもすぐに終わる",
+          "code": "assert.equal(largestPrimeFactor(600851475143), 6857); assert.equal(largestPrimeFactor(999999937), 999999937);"
+        }
+      ]
+    },
+    {
+      "title": "回すと同じ盤面？",
+      "hints": [
+        "39 の rotate と、2 つの 2 次元配列が同じかを調べる関数を作ります。",
+        "let current = a; として 4 回、同じなら true、違えば current = rotate(current); をくり返します。"
+      ],
+      "tests": [
+        {
+          "name": "回すと同じ",
+          "code": "const a = [['#', '.'], ['.', '.']]; assert.equal(sameAfterRotation(a, [['.', '#'], ['.', '.']]), true); assert.equal(sameAfterRotation(a, [['.', '.'], ['#', '.']]), true); assert.equal(sameAfterRotation([[1, 2], [3, 4]], [[4, 3], [2, 1]]), true);"
+        },
+        {
+          "name": "回しても同じにならない",
+          "code": "assert.equal(sameAfterRotation([['#', '.'], ['.', '.']], [['#', '#'], ['.', '.']]), false); assert.equal(sameAfterRotation([[1, 2], [3, 4]], [[1, 3], [2, 4]]), false);"
+        },
+        {
+          "name": "形が変わる・回さなくても同じ",
+          "code": "assert.equal(sameAfterRotation([[1, 2, 3]], [[3], [2], [1]]), true); assert.equal(sameAfterRotation([[1, 2, 3]], [[1], [2], [3]]), true); assert.equal(sameAfterRotation([[1, 2, 3]], [[1, 2, 3]]), true); assert.equal(sameAfterRotation([[1, 2, 3]], [[1, 2]]), false);"
+        }
+      ]
+    }
+  ]
+}
