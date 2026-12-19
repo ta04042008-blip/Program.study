@@ -1356,6 +1356,15 @@
         "edit-distance",
         "dynamic-programming"
       ]
+    },
+    {
+      "id": "run-length",
+      "term": "ランレングス圧縮",
+      "reading": "らんれんぐすあっしゅく",
+      "description": "同じ値の連続を「値と個数」に置きかえてデータを短くする方法。\"aaabcc\" を \"a3b1c2\" のように書く。同じ値が続かないデータでは、かえって長くなる。",
+      "lessons": [
+        "algorithms/36-run-length"
+      ]
     }
   ]
 }

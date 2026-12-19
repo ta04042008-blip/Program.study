@@ -1,0 +1,95 @@
+{
+  "id": "36-run-length",
+  "title": "ランレングス圧縮：続く文字を数で書く",
+  "status": "published",
+  "objectives": [
+    "ランレングス圧縮の考え方と、向いているデータ・向いていないデータを説明できる",
+    "同じ文字の連続を数えて、「文字 + 個数」の文字列を作れる",
+    "2 けた以上の個数も読んで、元の文字列に戻せる"
+  ],
+  "introduces": [],
+  "quiz": [
+    {
+      "question": "\"bbbbcaa\" をランレングス圧縮すると？",
+      "choices": [
+        "\"b4c1a2\"",
+        "\"b4ca2\"",
+        "\"4b1c2a\""
+      ],
+      "answer": 0,
+      "explanation": "b が 4 個、c が 1 個、a が 2 個です。この講座の形では、1 個の文字にも 1 を付けます。"
+    },
+    {
+      "question": "\"x12\" を元に戻すとき、正しい読み方は？",
+      "choices": [
+        "x のあとの数字 1 と 2 を両方読んで、x を 12 個",
+        "x を 1 個読み、次の文字は 2",
+        "x を 1 個と 2 個で、合わせて 3 個"
+      ],
+      "answer": 0,
+      "explanation": "文字のあとに続く数字を全部読んでから、個数にします。"
+    },
+    {
+      "question": "ランレングス圧縮で、かえって長くなるのはどれ？",
+      "choices": [
+        "\"abcdef\"",
+        "\"aaaaaaaa\"",
+        "\"aaaabbbb\""
+      ],
+      "answer": 0,
+      "explanation": "\"abcdef\" は \"a1b1c1d1e1f1\" になり、2 倍の長さになります。"
+    }
+  ],
+  "exercises": [
+    {
+      "title": "圧縮する",
+      "hints": [
+        "let i = 0; while (i < text.length) { ... } で、連続のはじめの位置 i を進めます。",
+        "let count = 1; から、text[i + count] === text[i] の間 count++; し、result += text[i] + count; i += count; とします。"
+      ],
+      "tests": [
+        {
+          "name": "連続を数える",
+          "code": "assert.equal(encode('aaabcc'), 'a3b1c2'); assert.equal(encode('aabbaa'), 'a2b2a2'); assert.equal(encode('ああいいいう'), 'あ2い3う1');"
+        },
+        {
+          "name": "1 個ずつ・10 個以上",
+          "code": "assert.equal(encode('abc'), 'a1b1c1'); assert.equal(encode('zzzzzzzzzzzz'), 'z12');"
+        },
+        {
+          "name": "空の文字列",
+          "code": "assert.equal(encode(''), '');"
+        },
+        {
+          "name": "5 万文字でもすぐに終わる",
+          "code": "let text = ''; for (let i = 0; i < 50000; i++) { text += 'a'; } text += 'bbb'; assert.equal(encode(text), 'a50000b3');"
+        }
+      ]
+    },
+    {
+      "title": "元に戻す",
+      "hints": [
+        "文字 const ch = code[i]; を読んで i++; したら、code[i] >= \"0\" && code[i] <= \"9\" の間、数字を digits につなげます。",
+        "const count = Number(digits); とし、for で count 回 result += ch; します。"
+      ],
+      "tests": [
+        {
+          "name": "元に戻す",
+          "code": "assert.equal(decode('a3b1c2'), 'aaabcc'); assert.equal(decode('あ2い3'), 'ああいいい');"
+        },
+        {
+          "name": "2 けた以上の個数",
+          "code": "assert.equal(decode('x12'), 'xxxxxxxxxxxx'); assert.equal(decode('a1b10'), 'abbbbbbbbbb');"
+        },
+        {
+          "name": "空の文字列",
+          "code": "assert.equal(decode(''), '');"
+        },
+        {
+          "name": "圧縮して戻すと元どおり",
+          "code": "const enc = (t) => { let r = ''; let i = 0; while (i < t.length) { let c = 1; while (i + c < t.length && t[i + c] === t[i]) { c++; } r += t[i] + c; i += c; } return r; }; for (const t of ['aaabcc', 'abc', 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', 'ねねこ']) { assert.equal(decode(enc(t)), t); }"
+        }
+      ]
+    }
+  ]
+}
